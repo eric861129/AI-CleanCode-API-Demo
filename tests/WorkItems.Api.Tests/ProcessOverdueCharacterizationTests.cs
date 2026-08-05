@@ -17,16 +17,20 @@ public sealed class ProcessOverdueCharacterizationTests
     [Fact]
     public async Task ProcessOverdue_ChangesOnlyDueIncompleteItems_AndReturnsCurrentContract()
     {
+        var cancellationToken = TestContext.Current.CancellationToken;
         using var factory = new WorkItemsApiFactory();
         using var client = factory.CreateClient();
         var dueOpenItem = CreateWorkItem("已到期", "Open", DateTimeOffset.UtcNow.AddDays(-2));
         var dueOverdueItem = CreateWorkItem("已逾期", "Overdue", DateTimeOffset.UtcNow.AddDays(-1));
         var futureItem = CreateWorkItem("尚未到期", "Open", DateTimeOffset.UtcNow.AddDays(1));
         var completedItem = CreateWorkItem("已完成", "Completed", DateTimeOffset.UtcNow.AddDays(-3));
-        await SeedAsync(factory, dueOpenItem, dueOverdueItem, futureItem, completedItem);
+        await SeedAsync(factory, cancellationToken, dueOpenItem, dueOverdueItem, futureItem, completedItem);
 
-        using var response = await client.PostAsync("/api/work-items/process-overdue", null);
-        var body = await response.Content.ReadAsStringAsync();
+        using var response = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
         using var json = JsonDocument.Parse(body);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -37,7 +41,7 @@ public sealed class ProcessOverdueCharacterizationTests
         Assert.Equal(2, json.RootElement.GetProperty("notificationAttemptCount").GetInt32());
         Assert.Equal(0, json.RootElement.GetProperty("notificationFailureCount").GetInt32());
 
-        var statuses = await ReadStatusesAsync(factory);
+        var statuses = await ReadStatusesAsync(factory, cancellationToken);
         Assert.Equal("Overdue", statuses[dueOpenItem.Id]);
         Assert.Equal("Overdue", statuses[dueOverdueItem.Id]);
         Assert.Equal("Open", statuses[futureItem.Id]);
@@ -47,16 +51,26 @@ public sealed class ProcessOverdueCharacterizationTests
     [Fact]
     public async Task ProcessOverdue_WhenRunAgain_AttemptsNotificationAgainWithoutProcessingAgain()
     {
+        var cancellationToken = TestContext.Current.CancellationToken;
         using var factory = new WorkItemsApiFactory();
         using var client = factory.CreateClient();
         await SeedAsync(
             factory,
+            cancellationToken,
             CreateWorkItem("重跑範例", "Open", DateTimeOffset.UtcNow.AddDays(-1)));
 
-        using var firstResponse = await client.PostAsync("/api/work-items/process-overdue", null);
-        using var secondResponse = await client.PostAsync("/api/work-items/process-overdue", null);
-        var firstResult = await firstResponse.Content.ReadFromJsonAsync<ProcessOverdueContract>();
-        var secondResult = await secondResponse.Content.ReadFromJsonAsync<ProcessOverdueContract>();
+        using var firstResponse = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+        using var secondResponse = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+        var firstResult = await firstResponse.Content.ReadFromJsonAsync<ProcessOverdueContract>(
+            cancellationToken);
+        var secondResult = await secondResponse.Content.ReadFromJsonAsync<ProcessOverdueContract>(
+            cancellationToken);
 
         Assert.Equal(new ProcessOverdueContract(1, 1, 0), firstResult);
         Assert.Equal(new ProcessOverdueContract(0, 1, 0), secondResult);
@@ -65,14 +79,20 @@ public sealed class ProcessOverdueCharacterizationTests
     [Fact]
     public async Task ProcessOverdue_WhenNotificationFails_IncrementsFailureCount()
     {
+        var cancellationToken = TestContext.Current.CancellationToken;
         using var factory = new WorkItemsApiFactory();
         using var client = factory.CreateClient();
         await SeedAsync(
             factory,
+            cancellationToken,
             CreateWorkItem("[notify-fail] 通知失敗", "Open", DateTimeOffset.UtcNow.AddDays(-1)));
 
-        using var response = await client.PostAsync("/api/work-items/process-overdue", null);
-        var result = await response.Content.ReadFromJsonAsync<ProcessOverdueContract>();
+        using var response = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+        var result = await response.Content.ReadFromJsonAsync<ProcessOverdueContract>(
+            cancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(new ProcessOverdueContract(1, 1, 1), result);
@@ -91,19 +111,25 @@ public sealed class ProcessOverdueCharacterizationTests
 
     private static async Task SeedAsync(
         WorkItemsApiFactory factory,
+        CancellationToken cancellationToken,
         params WorkItem[] workItems)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
         database.WorkItems.AddRange(workItems);
-        await database.SaveChangesAsync();
+        await database.SaveChangesAsync(cancellationToken);
     }
 
-    private static async Task<Dictionary<Guid, string>> ReadStatusesAsync(WorkItemsApiFactory factory)
+    private static async Task<Dictionary<Guid, string>> ReadStatusesAsync(
+        WorkItemsApiFactory factory,
+        CancellationToken cancellationToken)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
-        return await database.WorkItems.ToDictionaryAsync(item => item.Id, item => item.Status);
+        return await database.WorkItems.ToDictionaryAsync(
+            item => item.Id,
+            item => item.Status,
+            cancellationToken);
     }
 
     private sealed record ProcessOverdueContract(
