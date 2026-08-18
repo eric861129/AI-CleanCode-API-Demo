@@ -162,21 +162,16 @@ public sealed class WorkItemsController(
 
         foreach (var item in items)
         {
-            // 如果還不是逾期，就把狀態改成逾期。
-            if (item.Status != "Overdue")
+            var processingResult = await ProcessOverdueItemAsync(item, cancellationToken);
+
+            if (processingResult.StatusChanged)
             {
-                item.Status = "Overdue";
                 processedCount++;
             }
 
-            // 每一筆到期資料都傳送通知。
             notificationAttemptCount++;
 
-            var notificationSucceeded = await notificationGateway.SendOverdueAsync(
-                item,
-                cancellationToken);
-
-            if (!notificationSucceeded)
+            if (!processingResult.NotificationSucceeded)
             {
                 notificationFailureCount++;
             }
@@ -188,6 +183,24 @@ public sealed class WorkItemsController(
             processedCount,
             notificationAttemptCount,
             notificationFailureCount));
+    }
+
+    private async Task<(bool StatusChanged, bool NotificationSucceeded)> ProcessOverdueItemAsync(
+        WorkItem item,
+        CancellationToken cancellationToken)
+    {
+        var statusChanged = item.Status != "Overdue";
+
+        if (statusChanged)
+        {
+            item.Status = "Overdue";
+        }
+
+        var notificationSucceeded = await notificationGateway.SendOverdueAsync(
+            item,
+            cancellationToken);
+
+        return (statusChanged, notificationSucceeded);
     }
 
     private static WorkItemResponse ToResponse(WorkItem item) =>
