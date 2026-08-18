@@ -152,6 +152,7 @@ public sealed class WorkItemsController(
         CancellationToken cancellationToken)
     {
         var currentUtc = timeProvider.GetUtcNow();
+        // 不可排除已是 Overdue 的項目；重複執行仍須再次嘗試通知。
         var dueIncompleteWorkItems = await database.WorkItems
             .Where(workItem => workItem.Status != "Completed" && workItem.DueAtUtc <= currentUtc)
             .ToListAsync(cancellationToken);
@@ -177,6 +178,7 @@ public sealed class WorkItemsController(
             }
         }
 
+        // 通知必須先於狀態儲存；即使通知回報失敗，仍須儲存 Overdue 狀態。
         await database.SaveChangesAsync(cancellationToken);
 
         return Ok(new ProcessOverdueResponse(
