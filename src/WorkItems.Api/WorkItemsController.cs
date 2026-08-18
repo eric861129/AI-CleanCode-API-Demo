@@ -151,27 +151,27 @@ public sealed class WorkItemsController(
     public async Task<ActionResult<ProcessOverdueResponse>> ProcessOverdue(
         CancellationToken cancellationToken)
     {
-        var now = timeProvider.GetUtcNow();
-        var items = await database.WorkItems
-            .Where(item => item.Status != "Completed" && item.DueAtUtc <= now)
+        var currentUtc = timeProvider.GetUtcNow();
+        var dueIncompleteWorkItems = await database.WorkItems
+            .Where(workItem => workItem.Status != "Completed" && workItem.DueAtUtc <= currentUtc)
             .ToListAsync(cancellationToken);
 
-        var processedCount = 0;
+        var overdueStatusChangeCount = 0;
         var notificationAttemptCount = 0;
         var notificationFailureCount = 0;
 
-        foreach (var item in items)
+        foreach (var workItem in dueIncompleteWorkItems)
         {
-            var processingResult = await ProcessOverdueItemAsync(item, cancellationToken);
+            var overdueProcessingResult = await ApplyOverdueStatusAndAttemptNotificationAsync(workItem, cancellationToken);
 
-            if (processingResult.StatusChanged)
+            if (overdueProcessingResult.StatusChangedToOverdue)
             {
-                processedCount++;
+                overdueStatusChangeCount++;
             }
 
             notificationAttemptCount++;
 
-            if (!processingResult.NotificationSucceeded)
+            if (!overdueProcessingResult.NotificationSucceeded)
             {
                 notificationFailureCount++;
             }
@@ -180,27 +180,27 @@ public sealed class WorkItemsController(
         await database.SaveChangesAsync(cancellationToken);
 
         return Ok(new ProcessOverdueResponse(
-            processedCount,
+            overdueStatusChangeCount,
             notificationAttemptCount,
             notificationFailureCount));
     }
 
-    private async Task<(bool StatusChanged, bool NotificationSucceeded)> ProcessOverdueItemAsync(
-        WorkItem item,
+    private async Task<(bool StatusChangedToOverdue, bool NotificationSucceeded)> ApplyOverdueStatusAndAttemptNotificationAsync(
+        WorkItem workItem,
         CancellationToken cancellationToken)
     {
-        var statusChanged = item.Status != "Overdue";
+        var statusChangedToOverdue = workItem.Status != "Overdue";
 
-        if (statusChanged)
+        if (statusChangedToOverdue)
         {
-            item.Status = "Overdue";
+            workItem.Status = "Overdue";
         }
 
         var notificationSucceeded = await notificationGateway.SendOverdueAsync(
-            item,
+            workItem,
             cancellationToken);
 
-        return (statusChanged, notificationSucceeded);
+        return (statusChangedToOverdue, notificationSucceeded);
     }
 
     private static WorkItemResponse ToResponse(WorkItem item) =>
