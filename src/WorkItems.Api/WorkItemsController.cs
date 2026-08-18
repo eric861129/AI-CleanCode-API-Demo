@@ -151,12 +151,32 @@ public sealed class WorkItemsController(
     public async Task<ActionResult<ProcessOverdueResponse>> ProcessOverdue(
         CancellationToken cancellationToken)
     {
+        var dueIncompleteWorkItems = await FindDueIncompleteWorkItemsAsync(cancellationToken);
+        var processingSummary = await ProcessDueIncompleteWorkItemsAsync(
+            dueIncompleteWorkItems,
+            cancellationToken);
+
+        // 通知必須先於狀態儲存；即使通知回報失敗，仍須儲存 Overdue 狀態。
+        await database.SaveChangesAsync(cancellationToken);
+
+        return Ok(processingSummary);
+    }
+
+    private async Task<List<WorkItem>> FindDueIncompleteWorkItemsAsync(
+        CancellationToken cancellationToken)
+    {
         var currentUtc = timeProvider.GetUtcNow();
+
         // 不可排除已是 Overdue 的項目；重複執行仍須再次嘗試通知。
-        var dueIncompleteWorkItems = await database.WorkItems
+        return await database.WorkItems
             .Where(workItem => workItem.Status != "Completed" && workItem.DueAtUtc <= currentUtc)
             .ToListAsync(cancellationToken);
+    }
 
+    private async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync(
+        IReadOnlyCollection<WorkItem> dueIncompleteWorkItems,
+        CancellationToken cancellationToken)
+    {
         var overdueStatusChangeCount = 0;
         var notificationAttemptCount = 0;
         var notificationFailureCount = 0;
@@ -178,13 +198,10 @@ public sealed class WorkItemsController(
             }
         }
 
-        // 通知必須先於狀態儲存；即使通知回報失敗，仍須儲存 Overdue 狀態。
-        await database.SaveChangesAsync(cancellationToken);
-
-        return Ok(new ProcessOverdueResponse(
+        return new ProcessOverdueResponse(
             overdueStatusChangeCount,
             notificationAttemptCount,
-            notificationFailureCount));
+            notificationFailureCount);
     }
 
     private async Task<(bool StatusChangedToOverdue, bool NotificationSucceeded)> ApplyOverdueStatusAndAttemptNotificationAsync(
