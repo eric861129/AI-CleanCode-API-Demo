@@ -162,16 +162,16 @@ public sealed class WorkItemsController(
 
         foreach (var item in items)
         {
-            var processingResult = await ProcessOverdueItemAsync(item, cancellationToken);
+            var outcome = await HandleOverdueAsync(item, cancellationToken);
 
-            if (processingResult.StatusChanged)
+            if (outcome.Changed)
             {
                 processedCount++;
             }
 
             notificationAttemptCount++;
 
-            if (!processingResult.NotificationSucceeded)
+            if (!outcome.Notified)
             {
                 notificationFailureCount++;
             }
@@ -185,22 +185,22 @@ public sealed class WorkItemsController(
             notificationFailureCount));
     }
 
-    private async Task<(bool StatusChanged, bool NotificationSucceeded)> ProcessOverdueItemAsync(
+    private async Task<(bool Changed, bool Notified)> HandleOverdueAsync(
         WorkItem item,
         CancellationToken cancellationToken)
     {
-        var statusChanged = item.Status != "Overdue";
+        var changed = item.Status != "Overdue";
 
-        if (statusChanged)
+        if (changed)
         {
             item.Status = "Overdue";
         }
 
-        var notificationSucceeded = await notificationGateway.SendOverdueAsync(
+        var notified = await notificationGateway.SendOverdueAsync(
             item,
             cancellationToken);
 
-        return (statusChanged, notificationSucceeded);
+        return (changed, notified);
     }
 
     private static WorkItemResponse ToResponse(WorkItem item) =>
