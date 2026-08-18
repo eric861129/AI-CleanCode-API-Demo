@@ -151,18 +151,25 @@ public sealed class WorkItemsController(
     public async Task<ActionResult<ProcessOverdueResponse>> ProcessOverdue(
         CancellationToken cancellationToken)
     {
+        // 固定本次批次的時間基準，只選取已到期且尚未完成的項目。
         var currentUtc = timeProvider.GetUtcNow();
         var dueIncompleteWorkItems = await database.WorkItems
-            .Where(workItem => workItem.Status != "Completed" && workItem.DueAtUtc <= currentUtc)
+            .Where(workItem =>
+                workItem.Status != "Completed" &&
+                workItem.DueAtUtc <= currentUtc)
             .ToListAsync(cancellationToken);
 
+        // 狀態轉換、通知嘗試與通知失敗分開統計，避免混淆各自的摘要語意。
         var overdueStatusChangeCount = 0;
         var notificationAttemptCount = 0;
         var notificationFailureCount = 0;
 
+        // 每個符合條件的項目都會嘗試通知；原本已逾期的項目也會再次通知。
         foreach (var workItem in dueIncompleteWorkItems)
         {
-            var overdueProcessingResult = await ApplyOverdueStatusAndAttemptNotificationAsync(workItem, cancellationToken);
+            var overdueProcessingResult = await ApplyOverdueStatusAndAttemptNotificationAsync(
+                workItem,
+                cancellationToken);
 
             if (overdueProcessingResult.StatusChangedToOverdue)
             {
@@ -177,8 +184,10 @@ public sealed class WorkItemsController(
             }
         }
 
+        // 所有通知嘗試完成後才儲存狀態，維持通知早於資料寫入的既有順序。
         await database.SaveChangesAsync(cancellationToken);
 
+        // ProcessedCount 只計算本次實際轉為 Overdue 的項目。
         return Ok(new ProcessOverdueResponse(
             overdueStatusChangeCount,
             notificationAttemptCount,
