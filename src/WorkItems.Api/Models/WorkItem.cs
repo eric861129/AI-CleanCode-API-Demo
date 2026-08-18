@@ -16,12 +16,12 @@ public sealed class WorkItem
     public string Title { get; set; } = string.Empty;
 
     /// <summary>
-    /// 取得或設定優先序。Day 5 基準刻意使用字串保存。
+    /// 取得或設定優先序。系列行為基準刻意使用字串保存。
     /// </summary>
     public string Priority { get; set; } = string.Empty;
 
     /// <summary>
-    /// 取得或設定目前狀態。Day 5 基準刻意使用字串保存。
+    /// 取得或設定目前狀態。系列行為基準刻意使用字串保存。
     /// </summary>
     public string Status { get; set; } = string.Empty;
 

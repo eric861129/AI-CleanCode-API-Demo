@@ -33,12 +33,12 @@ function Invoke-JsonRequest {
     )
 
     $request = @{
-        Method      = $Method
-        Uri         = "$BaseUrl$Path"
-        Headers     = @{ Accept = "application/json" }
-        TimeoutSec  = 10
+        Method          = $Method
+        Uri             = "$BaseUrl$Path"
+        Headers         = @{ Accept = "application/json" }
+        TimeoutSec      = 10
         UseBasicParsing = $true
-        ErrorAction = "Stop"
+        ErrorAction     = "Stop"
     }
 
     if ($null -ne $Body) {
@@ -130,16 +130,16 @@ $secondProcess = $secondProcessResponse.Content | ConvertFrom-Json
 
 Assert-Equal -Expected 200 -Actual ([int]$secondProcessResponse.StatusCode) -Message "Unexpected second overdue-processing status"
 Assert-Equal -Expected 0 -Actual $secondProcess.processedCount -Message "The second run should not transition item states again"
-Assert-Equal -Expected 2 -Actual $secondProcess.notificationAttemptCount -Message "The Day 5 baseline must preserve the known duplicate-notification behavior"
+Assert-Equal -Expected 2 -Actual $secondProcess.notificationAttemptCount -Message "The series behavior baseline must preserve duplicate notification attempts"
 Assert-Equal -Expected 0 -Actual $secondProcess.notificationFailureCount -Message "The second run should have no notification failures"
 
 [pscustomobject]@{
-    baseUrl                        = $BaseUrl
-    runId                          = $runId
-    createdIds                     = @($normal.id, $high.id, $future.id)
-    firstProcessedCount            = $firstProcess.processedCount
-    firstNotificationAttempts      = $firstProcess.notificationAttemptCount
-    secondProcessedCount           = $secondProcess.processedCount
-    secondNotificationAttempts     = $secondProcess.notificationAttemptCount
-    knownBaselineDuplicateObserved = $true
+    baseUrl                            = $BaseUrl
+    runId                              = $runId
+    createdIds                         = @($normal.id, $high.id, $future.id)
+    firstProcessedCount                = $firstProcess.processedCount
+    firstNotificationAttempts          = $firstProcess.notificationAttemptCount
+    secondProcessedCount               = $secondProcess.processedCount
+    secondNotificationAttempts         = $secondProcess.notificationAttemptCount
+    knownDuplicateNotificationObserved = $true
 } | ConvertTo-Json -Depth 5

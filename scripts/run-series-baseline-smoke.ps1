@@ -7,11 +7,11 @@ $ErrorActionPreference = "Stop"
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $runtimeDirectory = Join-Path $repositoryRoot "artifacts\runtime"
 $runId = [Guid]::NewGuid().ToString("N").Substring(0, 8)
-$databasePath = Join-Path $runtimeDirectory "day05-smoke-$runId.db"
-$standardOutputPath = Join-Path $runtimeDirectory "day05-api-$runId.stdout.log"
-$standardErrorPath = Join-Path $runtimeDirectory "day05-api-$runId.stderr.log"
+$databasePath = Join-Path $runtimeDirectory "series-baseline-smoke-$runId.db"
+$standardOutputPath = Join-Path $runtimeDirectory "series-baseline-api-$runId.stdout.log"
+$standardErrorPath = Join-Path $runtimeDirectory "series-baseline-api-$runId.stderr.log"
 $projectPath = Join-Path $repositoryRoot "src\WorkItems.Api\WorkItems.Api.csproj"
-$smokeScriptPath = Join-Path $PSScriptRoot "test-day05-api.ps1"
+$smokeScriptPath = Join-Path $PSScriptRoot "test-series-baseline-api.ps1"
 
 New-Item -ItemType Directory -Path $runtimeDirectory -Force | Out-Null
 

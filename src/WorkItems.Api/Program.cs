@@ -9,6 +9,14 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<WorkItemsDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("WorkItems")));
+builder.Services
+    .AddOptions<DemoNotificationOptions>()
+    .BindConfiguration(DemoNotificationOptions.SectionName)
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.FailureTitleMarker),
+        "通知失敗標記不可為空白。")
+    .ValidateOnStart();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<INotificationGateway, DemoNotificationGateway>();
 
 var app = builder.Build();
@@ -30,6 +38,6 @@ app.MapControllers();
 app.Run();
 
 /// <summary>
-/// 提供整合測試建立 ASP.NET Core Host 時使用的入口型別。
+/// 提供整合測試建立 ASP.NET Core Host 的公開進入點。
 /// </summary>
 public partial class Program;

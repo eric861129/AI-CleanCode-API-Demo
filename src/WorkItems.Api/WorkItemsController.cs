@@ -14,7 +14,8 @@ namespace WorkItems.Api;
 [Route("api/work-items")]
 public sealed class WorkItemsController(
     WorkItemsDbContext database,
-    INotificationGateway notificationGateway) : ControllerBase
+    INotificationGateway notificationGateway,
+    TimeProvider timeProvider) : ControllerBase
 {
     /// <summary>
     /// 建立工作項目。
@@ -63,7 +64,7 @@ public sealed class WorkItemsController(
             Status = "Open",
             DueAtUtc = request.DueAtUtc,
             Assignee = null,
-            CreatedAtUtc = DateTimeOffset.UtcNow
+            CreatedAtUtc = timeProvider.GetUtcNow()
         };
 
         database.WorkItems.Add(item);
@@ -150,7 +151,7 @@ public sealed class WorkItemsController(
     public async Task<ActionResult<ProcessOverdueResponse>> ProcessOverdue(
         CancellationToken cancellationToken)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = timeProvider.GetUtcNow();
         var items = await database.WorkItems
             .Where(item => item.Status != "Completed" && item.DueAtUtc <= now)
             .ToListAsync(cancellationToken);
