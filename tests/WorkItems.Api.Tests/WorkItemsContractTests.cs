@@ -29,9 +29,10 @@ public sealed class WorkItemsContractTests
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal(
-            ["assignee", "createdAtUtc", "dueAtUtc", "id", "priority", "status", "title"],
+            ["assignee", "createdAtUtc", "dueAtUtc", "id", "kind", "priority", "status", "title"],
             json.RootElement.EnumerateObject().Select(property => property.Name).Order().ToArray());
         Assert.Equal("準備系列行為基準", json.RootElement.GetProperty("title").GetString());
+        Assert.Equal("Standard", json.RootElement.GetProperty("kind").GetString());
         Assert.Equal("High", json.RootElement.GetProperty("priority").GetString());
         Assert.Equal("Open", json.RootElement.GetProperty("status").GetString());
         Assert.Equal(JsonValueKind.Null, json.RootElement.GetProperty("assignee").ValueKind);
@@ -83,6 +84,116 @@ public sealed class WorkItemsContractTests
         Assert.Equal(HttpStatusCode.NotFound, missingCompleteResponse.StatusCode);
     }
 
+    [Theory]
+    [InlineData("  ")]
+    [InlineData("sTaNdArD")]
+    public async Task Create_WhenKindDefaultsOrMatchesStandard_UsesCanonicalStandard(string kind)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(
+            "/api/work-items",
+            new
+            {
+                title = "空白種類沿用標準項目",
+                priority = "Normal",
+                dueAtUtc = factory.UtcNow.AddDays(1),
+                kind
+            },
+            cancellationToken);
+        var workItem = await response.Content.ReadFromJsonAsync<WorkItemContract>(
+            cancellationToken: cancellationToken);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.NotNull(workItem);
+        Assert.Equal("Standard", workItem.Kind);
+    }
+
+    [Fact]
+    public async Task Approval_RequiresAssigneeBeforeCompletion()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory();
+        using var client = factory.CreateClient();
+
+        using var createResponse = await client.PostAsJsonAsync(
+            "/api/work-items",
+            new
+            {
+                title = "需要核准的項目",
+                priority = "High",
+                dueAtUtc = factory.UtcNow.AddDays(1),
+                kind = "approval"
+            },
+            cancellationToken);
+        var approval = await createResponse.Content.ReadFromJsonAsync<WorkItemContract>(
+            cancellationToken: cancellationToken);
+
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+        Assert.NotNull(approval);
+        Assert.Equal("Approval", approval.Kind);
+
+        using var rejectedCompleteResponse = await client.PutAsync(
+            $"/api/work-items/{approval.Id}/complete",
+            null,
+            cancellationToken);
+
+        Assert.Equal(HttpStatusCode.Conflict, rejectedCompleteResponse.StatusCode);
+
+        using var assignResponse = await client.PutAsJsonAsync(
+            $"/api/work-items/{approval.Id}/assignee",
+            new { assignee = "approver@example.test" },
+            cancellationToken);
+        var assignedApproval = await assignResponse.Content.ReadFromJsonAsync<WorkItemContract>(
+            cancellationToken: cancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, assignResponse.StatusCode);
+        Assert.NotNull(assignedApproval);
+        Assert.Equal("Open", assignedApproval.Status);
+
+        using var completeResponse = await client.PutAsync(
+            $"/api/work-items/{approval.Id}/complete",
+            null,
+            cancellationToken);
+        var completedApproval = await completeResponse.Content.ReadFromJsonAsync<WorkItemContract>(
+            cancellationToken: cancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, completeResponse.StatusCode);
+        Assert.NotNull(completedApproval);
+        Assert.Equal("Approval", completedApproval.Kind);
+        Assert.Equal("Completed", completedApproval.Status);
+    }
+
+    [Theory]
+    [InlineData("Review")]
+    [InlineData(" Approval ")]
+    public async Task Create_WhenKindIsInvalid_ReturnsStableValidationMessage(string kind)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(
+            "/api/work-items",
+            new
+            {
+                title = "無效種類",
+                priority = "Normal",
+                dueAtUtc = factory.UtcNow.AddDays(1),
+                kind
+            },
+            cancellationToken);
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        using var json = JsonDocument.Parse(body);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(
+            "種類只接受 Standard 或 Approval。",
+            json.RootElement.GetProperty("errors").GetProperty("Kind")[0].GetString());
+    }
+
     [Fact]
     public async Task Create_WhenInputIsInvalid_ReturnsStableValidationMessages()
     {
@@ -129,12 +240,15 @@ public sealed class WorkItemsContractTests
             cancellationToken: cancellationToken);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return Assert.IsType<WorkItemContract>(workItem);
+        var createdWorkItem = Assert.IsType<WorkItemContract>(workItem);
+        Assert.Equal("Standard", createdWorkItem.Kind);
+        return createdWorkItem;
     }
 
     private sealed record WorkItemContract(
         Guid Id,
         string Title,
+        string Kind,
         string Priority,
         string Status,
         DateTimeOffset DueAtUtc,

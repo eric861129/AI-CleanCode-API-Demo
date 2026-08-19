@@ -31,6 +31,7 @@ public sealed class WorkItemsController(
         CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string[]>();
+        var kind = WorkItemKind.Standard;
 
         if (string.IsNullOrWhiteSpace(request.Title))
         {
@@ -44,6 +45,28 @@ public sealed class WorkItemsController(
         if (request.Priority != "Normal" && request.Priority != "High")
         {
             errors[nameof(request.Priority)] = ["優先序只接受 Normal 或 High。"];
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Kind))
+        {
+            if (string.Equals(
+                request.Kind,
+                nameof(WorkItemKind.Standard),
+                StringComparison.OrdinalIgnoreCase))
+            {
+                kind = WorkItemKind.Standard;
+            }
+            else if (string.Equals(
+                request.Kind,
+                nameof(WorkItemKind.Approval),
+                StringComparison.OrdinalIgnoreCase))
+            {
+                kind = WorkItemKind.Approval;
+            }
+            else
+            {
+                errors[nameof(request.Kind)] = ["種類只接受 Standard 或 Approval。"];
+            }
         }
 
         if (request.DueAtUtc == default)
@@ -61,7 +84,8 @@ public sealed class WorkItemsController(
             request.Title,
             request.Priority,
             request.DueAtUtc,
-            timeProvider.GetUtcNow());
+            timeProvider.GetUtcNow(),
+            kind);
 
         database.WorkItems.Add(item);
         await database.SaveChangesAsync(cancellationToken);
@@ -118,6 +142,7 @@ public sealed class WorkItemsController(
     [HttpPut("{id:guid}/complete")]
     [ProducesResponseType<WorkItemResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<WorkItemResponse>> Complete(
         Guid id,
         CancellationToken cancellationToken)
@@ -131,7 +156,11 @@ public sealed class WorkItemsController(
             return NotFound();
         }
 
-        item.Complete();
+        if (!item.Complete())
+        {
+            return Conflict();
+        }
+
         await database.SaveChangesAsync(cancellationToken);
 
         return Ok(ToResponse(item));
@@ -226,6 +255,7 @@ public sealed class WorkItemsController(
         new(
             item.Id,
             item.Title,
+            item.Kind.ToString(),
             item.Priority,
             item.Status,
             item.DueAtUtc,
