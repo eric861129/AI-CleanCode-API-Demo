@@ -180,6 +180,7 @@ public sealed class WorkItemsController(
         var overdueStatusChangeCount = 0;
         var notificationAttemptCount = 0;
         var notificationFailureCount = 0;
+        var failedNotificationWorkItemIds = new List<Guid>();
 
         foreach (var workItem in dueIncompleteWorkItems)
         {
@@ -199,13 +200,15 @@ public sealed class WorkItemsController(
             if (!notificationSucceeded)
             {
                 notificationFailureCount++;
+                failedNotificationWorkItemIds.Add(workItem.Id);
             }
         }
 
         return new ProcessOverdueResponse(
             overdueStatusChangeCount,
             notificationAttemptCount,
-            notificationFailureCount);
+            notificationFailureCount,
+            failedNotificationWorkItemIds.ToArray());
     }
 
     private static bool RequiresOverdueStatusChange(WorkItem workItem) =>
