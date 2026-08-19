@@ -76,6 +76,8 @@ Agent 保留既有 `WorkItem` 作為 EF Tracked Model，Request／Response DTO �
 
 這不是完整 Domain Model，而是符合目前證據的混合角色：資料欄位仍供 EF 與查詢使用，已存在的狀態轉換則由物件方法表達。
 
+`MarkOverdue()` 只處理目前流程已有的寫入判斷；排除 `Completed` 的前置條件仍由資料庫查詢負責。若未來新增第二個呼叫入口，必須重新判斷這項限制是否應升級為物件本身的不變量。
+
 ## 主流程重新驗證
 
 三份 Agent 輸出完成後，主流程在正常 Host 環境逐份重新執行相同 Gate。Smoke 使用不同連接埠並逐份執行，避免平行 API Process 互相污染結果。
