@@ -185,7 +185,7 @@ public sealed class WorkItemsController(
     {
         public async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync()
         {
-            var summary = new OverdueProcessingSummary();
+            var summary = new OverdueProcessingSummary(0, 0, 0, []);
 
             foreach (var workItem in dueIncompleteWorkItems)
             {
@@ -210,7 +210,10 @@ public sealed class WorkItemsController(
                 workItem,
                 cancellationToken);
 
-            return new OverdueProcessingResult(statusChangedToOverdue, notificationSucceeded);
+            return new OverdueProcessingResult(
+                workItem.Id,
+                statusChangedToOverdue,
+                notificationSucceeded);
         }
     }
 
@@ -220,22 +223,28 @@ public sealed class WorkItemsController(
     private readonly record struct OverdueProcessingSummary(
         int OverdueStatusChangeCount,
         int NotificationAttemptCount,
-        int NotificationFailureCount)
+        int NotificationFailureCount,
+        Guid[] FailedNotificationWorkItemIds)
     {
         public OverdueProcessingSummary Record(OverdueProcessingResult result) =>
             new(
                 OverdueStatusChangeCount + (result.StatusChangedToOverdue ? 1 : 0),
                 NotificationAttemptCount + 1,
-                NotificationFailureCount + (result.NotificationSucceeded ? 0 : 1));
+                NotificationFailureCount + (result.NotificationSucceeded ? 0 : 1),
+                result.NotificationSucceeded
+                    ? FailedNotificationWorkItemIds
+                    : [.. FailedNotificationWorkItemIds, result.WorkItemId]);
 
         public ProcessOverdueResponse ToResponse() =>
             new(
                 OverdueStatusChangeCount,
                 NotificationAttemptCount,
-                NotificationFailureCount);
+                NotificationFailureCount,
+                FailedNotificationWorkItemIds);
     }
 
     private readonly record struct OverdueProcessingResult(
+        Guid WorkItemId,
         bool StatusChangedToOverdue,
         bool NotificationSucceeded);
 
