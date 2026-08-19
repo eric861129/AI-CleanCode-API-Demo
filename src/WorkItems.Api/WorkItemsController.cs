@@ -8,7 +8,7 @@ using WorkItems.Api.Notifications;
 namespace WorkItems.Api;
 
 /// <summary>
-/// 提供工作項目的建立、指派、完成與逾期處理 API。
+/// 提供工作項目的建立、指派、重新排定、完成與逾期處理 API。
 /// </summary>
 [ApiController]
 [Route("api/work-items")]
@@ -61,9 +61,9 @@ public sealed class WorkItemsController(
             Id = Guid.NewGuid(),
             Title = request.Title.Trim(),
             Priority = request.Priority,
-            DueAtUtc = request.DueAtUtc,
             CreatedAtUtc = timeProvider.GetUtcNow()
         };
+        item.Reschedule(request.DueAtUtc);
 
         database.WorkItems.Add(item);
         await database.SaveChangesAsync(cancellationToken);
@@ -106,6 +106,46 @@ public sealed class WorkItemsController(
         }
 
         item.AssignTo(request.Assignee);
+        await database.SaveChangesAsync(cancellationToken);
+
+        return Ok(ToResponse(item));
+    }
+
+    /// <summary>
+    /// 重新排定工作項目的到期時間。
+    /// </summary>
+    /// <param name="id">工作項目識別碼。</param>
+    /// <param name="request">新的到期時間。</param>
+    /// <param name="cancellationToken">取消權杖。</param>
+    /// <returns>更新後的工作項目；找不到資料時回傳 404。</returns>
+    [HttpPut("{id:guid}/due-at")]
+    [ProducesResponseType<WorkItemResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<WorkItemResponse>> Reschedule(
+        Guid id,
+        RescheduleWorkItemRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request.DueAtUtc == default)
+        {
+            return ValidationProblem(new ValidationProblemDetails(
+                new Dictionary<string, string[]>
+                {
+                    [nameof(request.DueAtUtc)] = ["到期時間為必填欄位。"]
+                }));
+        }
+
+        var item = await database.WorkItems.FirstOrDefaultAsync(
+            workItem => workItem.Id == id,
+            cancellationToken);
+
+        if (item is null)
+        {
+            return NotFound();
+        }
+
+        item.Reschedule(request.DueAtUtc);
         await database.SaveChangesAsync(cancellationToken);
 
         return Ok(ToResponse(item));

@@ -229,9 +229,9 @@ public sealed class ProcessOverdueBehaviorTests
             Id = Guid.NewGuid(),
             Title = title,
             Priority = "Normal",
-            DueAtUtc = dueAtUtc,
             CreatedAtUtc = dueAtUtc.AddDays(-1)
         };
+        workItem.Reschedule(dueAtUtc);
 
         switch (status)
         {
