@@ -183,16 +183,20 @@ public sealed class WorkItemsController(
 
         foreach (var workItem in dueIncompleteWorkItems)
         {
-            var overdueProcessingResult = await ApplyOverdueStatusAndAttemptNotificationAsync(workItem, cancellationToken);
-
-            if (overdueProcessingResult.StatusChangedToOverdue)
+            if (RequiresOverdueStatusChange(workItem))
             {
+                ChangeStatusToOverdue(workItem);
                 overdueStatusChangeCount++;
             }
 
+            // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
+            var notificationSucceeded = await notificationGateway.SendOverdueAsync(
+                workItem,
+                cancellationToken);
+
             notificationAttemptCount++;
 
-            if (!overdueProcessingResult.NotificationSucceeded)
+            if (!notificationSucceeded)
             {
                 notificationFailureCount++;
             }
@@ -204,22 +208,12 @@ public sealed class WorkItemsController(
             notificationFailureCount);
     }
 
-    private async Task<(bool StatusChangedToOverdue, bool NotificationSucceeded)> ApplyOverdueStatusAndAttemptNotificationAsync(
-        WorkItem workItem,
-        CancellationToken cancellationToken)
+    private static bool RequiresOverdueStatusChange(WorkItem workItem) =>
+        workItem.Status != "Overdue";
+
+    private static void ChangeStatusToOverdue(WorkItem workItem)
     {
-        var statusChangedToOverdue = workItem.Status != "Overdue";
-
-        if (statusChangedToOverdue)
-        {
-            workItem.Status = "Overdue";
-        }
-
-        var notificationSucceeded = await notificationGateway.SendOverdueAsync(
-            workItem,
-            cancellationToken);
-
-        return (statusChangedToOverdue, notificationSucceeded);
+        workItem.Status = "Overdue";
     }
 
     private static WorkItemResponse ToResponse(WorkItem item) =>
