@@ -4,6 +4,18 @@
 
 Work Item API 是可重跑的證據實驗室。它保留足以討論命名、函式、物件、測試、設計、並行與架構邊界的真實變更壓力，同時限制在一個小型 API，不延伸成完整產品。
 
+## Clone 新版系列基準
+
+```powershell
+git clone --branch series-v2 https://github.com/eric861129/AI-CleanCode-API-Demo.git
+Set-Location .\AI-CleanCode-API-Demo
+git fetch origin --tags
+```
+
+`series-v2` 保留所有正式實驗的共同起點。各篇採用 Annotated Tag 與 Commit SHA 固定候選版本，不會把每一天的結果依序疊加到同一條 Branch。
+
+公開 Prompt、候選比較、驗證結果與人工決策集中在 [`docs/evidence`](./docs/evidence/README.md)。每一篇的索引都附上 GitHub Compare 連結，讀者可以直接查看完整 Diff。
+
 ## V2 系列行為基準
 
 `series-v2` Branch 從新版 30 天企劃重新建立。起始版本支援四項業務操作：
@@ -29,7 +41,7 @@ Work Item API 是可重跑的證據實驗室。它保留足以討論命名、函
 
 舊的 `day-05-*` Tag 與所有舊 Day Branch 原地保留，繼續代表當時的歷史實驗。新版不會移動、改名或覆蓋舊座標。
 
-V2 正式基準通過作者驗證並建立 Commit 後，預定使用 Annotated Tag `series-behavior-baseline-v1`。每個正式 AI 實驗都從該 Commit 建立隔離候選，文章引用真實 Commit SHA，Tag 只負責導覽。
+V2 正式基準固定在 Commit `cdcd870635128f13d7a3fe0813768ce91ce8b46e`／Annotated Tag `series-behavior-baseline-v1`。每個正式 AI 實驗都從指定 Commit 建立隔離候選，文章引用真實 Commit SHA，Tag 負責導覽。
 
 ## 執行
 
