@@ -39,7 +39,7 @@ git fetch origin --tags
 
 ## Git 歷史
 
-舊的 `day-05-*` Tag 與所有舊 Day Branch 原地保留，繼續代表當時的歷史實驗。新版不會移動、改名或覆蓋舊座標。
+Repository 目前只保留新版系列使用的 `series-v2`、公開實驗 Branch 與 Annotated Tag。舊版 Day Branch 與舊版 Tag 已移除，避免讀者把兩套企劃的實驗座標混在一起。
 
 V2 正式基準固定在 Commit `cdcd870635128f13d7a3fe0813768ce91ce8b46e`／Annotated Tag `series-behavior-baseline-v1`。每個正式 AI 實驗都從指定 Commit 建立隔離候選，文章引用真實 Commit SHA，Tag 負責導覽。
 
