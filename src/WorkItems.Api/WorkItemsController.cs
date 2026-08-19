@@ -184,20 +184,18 @@ public sealed class WorkItemsController(
 
         foreach (var workItem in dueIncompleteWorkItems)
         {
-            if (RequiresOverdueStatusChange(workItem))
-            {
-                ChangeStatusToOverdue(workItem);
-                overdueStatusChangeCount++;
-            }
-
-            // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
-            var notificationSucceeded = await notificationGateway.SendOverdueAsync(
+            var processingResult = await ProcessDueIncompleteWorkItemAsync(
                 workItem,
                 cancellationToken);
 
+            if (processingResult.StatusChanged)
+            {
+                overdueStatusChangeCount++;
+            }
+
             notificationAttemptCount++;
 
-            if (!notificationSucceeded)
+            if (!processingResult.NotificationSucceeded)
             {
                 notificationFailureCount++;
                 failedNotificationWorkItemIds.Add(workItem.Id);
@@ -209,6 +207,25 @@ public sealed class WorkItemsController(
             notificationAttemptCount,
             notificationFailureCount,
             failedNotificationWorkItemIds.ToArray());
+    }
+
+    private async Task<OverdueWorkItemProcessingResult> ProcessDueIncompleteWorkItemAsync(
+        WorkItem workItem,
+        CancellationToken cancellationToken)
+    {
+        var statusChanged = RequiresOverdueStatusChange(workItem);
+
+        if (statusChanged)
+        {
+            ChangeStatusToOverdue(workItem);
+        }
+
+        // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
+        var notificationSucceeded = await notificationGateway.SendOverdueAsync(
+            workItem,
+            cancellationToken);
+
+        return new OverdueWorkItemProcessingResult(statusChanged, notificationSucceeded);
     }
 
     private static bool RequiresOverdueStatusChange(WorkItem workItem) =>
@@ -228,4 +245,8 @@ public sealed class WorkItemsController(
             item.DueAtUtc,
             item.Assignee,
             item.CreatedAtUtc);
+
+    private sealed record OverdueWorkItemProcessingResult(
+        bool StatusChanged,
+        bool NotificationSucceeded);
 }
