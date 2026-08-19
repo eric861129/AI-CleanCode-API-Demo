@@ -16,6 +16,11 @@ public sealed class WorkItemEntity
     public string Title { get; set; } = string.Empty;
 
     /// <summary>
+    /// 取得或設定工作項目種類。
+    /// </summary>
+    public string Kind { get; set; } = "Standard";
+
+    /// <summary>
     /// 取得或設定優先序。
     /// </summary>
     public string Priority { get; set; } = string.Empty;

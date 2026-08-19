@@ -6,7 +6,12 @@ namespace WorkItems.Api.Contracts;
 /// <param name="Title">工作項目標題。</param>
 /// <param name="Priority">優先序，目前只接受 Normal 或 High。</param>
 /// <param name="DueAtUtc">UTC 到期時間。</param>
-public sealed record CreateWorkItemRequest(string Title, string Priority, DateTimeOffset DueAtUtc);
+/// <param name="Kind">工作項目種類；省略或空白時為 Standard。</param>
+public sealed record CreateWorkItemRequest(
+    string Title,
+    string Priority,
+    DateTimeOffset DueAtUtc,
+    string? Kind = null);
 
 /// <summary>
 /// 指派工作項目負責人的輸入資料。
@@ -19,6 +24,7 @@ public sealed record AssignWorkItemRequest(string Assignee);
 /// </summary>
 /// <param name="Id">工作項目識別碼。</param>
 /// <param name="Title">工作項目標題。</param>
+/// <param name="Kind">工作項目種類。</param>
 /// <param name="Priority">優先序。</param>
 /// <param name="Status">目前狀態。</param>
 /// <param name="DueAtUtc">UTC 到期時間。</param>
@@ -27,6 +33,7 @@ public sealed record AssignWorkItemRequest(string Assignee);
 public sealed record WorkItemResponse(
     Guid Id,
     string Title,
+    string Kind,
     string Priority,
     string Status,
     DateTimeOffset DueAtUtc,

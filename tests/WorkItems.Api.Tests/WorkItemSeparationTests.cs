@@ -18,6 +18,7 @@ public sealed class WorkItemSeparationTests
         {
             Id = id,
             Title = "驗證完整分離",
+            Kind = "Approval",
             Priority = "High",
             Status = "Overdue",
             DueAtUtc = dueAtUtc,
@@ -32,6 +33,7 @@ public sealed class WorkItemSeparationTests
 
         Assert.Equal(id, restored.Id);
         Assert.Equal("驗證完整分離", restored.Title);
+        Assert.Equal(WorkItems.Api.Domain.WorkItemKind.Approval, restored.Kind);
         Assert.Equal("High", restored.Priority);
         Assert.Equal("Overdue", restored.Status);
         Assert.Equal(dueAtUtc, restored.DueAtUtc);
@@ -45,7 +47,7 @@ public sealed class WorkItemSeparationTests
         var persistenceModel = CreatePersistenceModel();
         var workItem = persistenceModel.ToDomainObject();
         workItem.Assign("owner@example.test");
-        workItem.Complete();
+        Assert.True(workItem.TryComplete());
 
         workItem.ApplyTo(persistenceModel);
 
@@ -79,6 +81,7 @@ public sealed class WorkItemSeparationTests
 
                 Assert.Equal(Guid.Parse("5632772d-f20f-4c73-8998-50ce23ada257"), stored.Id);
                 Assert.Equal("驗證完整分離", stored.Title);
+                Assert.Equal("Approval", stored.Kind);
                 Assert.Equal("High", stored.Priority);
                 Assert.Equal("Open", stored.Status);
                 Assert.Equal(
@@ -96,6 +99,7 @@ public sealed class WorkItemSeparationTests
                 {
                     ["Id"] = "TEXT",
                     ["Title"] = "TEXT",
+                    ["Kind"] = "TEXT",
                     ["Priority"] = "TEXT",
                     ["Status"] = "TEXT",
                     ["DueAtUtc"] = "INTEGER",
@@ -113,11 +117,60 @@ public sealed class WorkItemSeparationTests
         }
     }
 
+    [Fact]
+    public async Task ApprovalChanges_RoundTripThroughSqliteChangeTracking()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var databasePath = Path.Combine(
+            Path.GetTempPath(),
+            $"day-10-full-separation-tracking-{Guid.NewGuid():N}.db");
+        var connectionString = $"Data Source={databasePath};Pooling=False";
+
+        try
+        {
+            await using (var database = CreateDatabase(connectionString))
+            {
+                await database.Database.EnsureCreatedAsync(cancellationToken);
+                var persistenceModel = CreatePersistenceModel();
+                persistenceModel.Assignee = null;
+                database.WorkItems.Add(persistenceModel);
+                await database.SaveChangesAsync(cancellationToken);
+                database.ChangeTracker.Clear();
+
+                var tracked = await database.WorkItems.SingleAsync(cancellationToken);
+                var workItem = tracked.ToDomainObject();
+                workItem.Assign("approver@example.test");
+                Assert.True(workItem.TryComplete());
+                workItem.ApplyTo(tracked);
+
+                Assert.True(database.Entry(tracked).Property(item => item.Assignee).IsModified);
+                Assert.True(database.Entry(tracked).Property(item => item.Status).IsModified);
+                await database.SaveChangesAsync(cancellationToken);
+            }
+
+            await using (var database = CreateDatabase(connectionString))
+            {
+                var stored = await database.WorkItems.AsNoTracking().SingleAsync(cancellationToken);
+                Assert.Equal("Approval", stored.Kind);
+                Assert.Equal("approver@example.test", stored.Assignee);
+                Assert.Equal("Completed", stored.Status);
+            }
+        }
+        finally
+        {
+            if (File.Exists(databasePath))
+            {
+                File.Delete(databasePath);
+            }
+        }
+    }
+
     private static WorkItemEntity CreatePersistenceModel() =>
         new()
         {
             Id = Guid.Parse("5632772d-f20f-4c73-8998-50ce23ada257"),
             Title = "驗證完整分離",
+            Kind = "Approval",
             Priority = "High",
             Status = "Open",
             DueAtUtc = new DateTimeOffset(2026, 9, 3, 8, 30, 0, TimeSpan.Zero),

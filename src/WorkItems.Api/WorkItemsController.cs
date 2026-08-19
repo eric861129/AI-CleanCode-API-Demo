@@ -47,6 +47,11 @@ public sealed class WorkItemsController(
             errors[nameof(request.Priority)] = ["優先序只接受 Normal 或 High。"];
         }
 
+        if (!TryResolveKind(request.Kind, out var kind))
+        {
+            errors[nameof(request.Kind)] = ["種類只接受 Standard 或 Approval。"];
+        }
+
         if (request.DueAtUtc == default)
         {
             errors[nameof(request.DueAtUtc)] = ["到期時間為必填欄位。"];
@@ -60,6 +65,7 @@ public sealed class WorkItemsController(
         var item = WorkItem.Create(
             Guid.NewGuid(),
             request.Title.Trim(),
+            kind,
             request.Priority,
             request.DueAtUtc,
             timeProvider.GetUtcNow());
@@ -121,6 +127,7 @@ public sealed class WorkItemsController(
     [HttpPut("{id:guid}/complete")]
     [ProducesResponseType<WorkItemResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<WorkItemResponse>> Complete(
         Guid id,
         CancellationToken cancellationToken)
@@ -135,7 +142,11 @@ public sealed class WorkItemsController(
         }
 
         var item = persistenceModel.ToDomainObject();
-        item.Complete();
+        if (!item.TryComplete())
+        {
+            return Conflict();
+        }
+
         item.ApplyTo(persistenceModel);
         await database.SaveChangesAsync(cancellationToken);
 
@@ -161,6 +172,25 @@ public sealed class WorkItemsController(
         await database.SaveChangesAsync(cancellationToken);
 
         return Ok(processingSummary);
+    }
+
+    private static bool TryResolveKind(string? kindValue, out WorkItemKind kind)
+    {
+        if (string.IsNullOrWhiteSpace(kindValue) ||
+            string.Equals(kindValue, "Standard", StringComparison.OrdinalIgnoreCase))
+        {
+            kind = WorkItemKind.Standard;
+            return true;
+        }
+
+        if (string.Equals(kindValue, "Approval", StringComparison.OrdinalIgnoreCase))
+        {
+            kind = WorkItemKind.Approval;
+            return true;
+        }
+
+        kind = default;
+        return false;
     }
 
     private async Task<List<WorkItemEntity>> FindDueIncompleteWorkItemsAsync(

@@ -18,6 +18,7 @@ public static class WorkItemMappings
         new(
             persistenceModel.Id,
             persistenceModel.Title,
+            ParseKind(persistenceModel.Kind),
             persistenceModel.Priority,
             persistenceModel.Status,
             persistenceModel.DueAtUtc,
@@ -34,6 +35,7 @@ public static class WorkItemMappings
         {
             Id = workItem.Id,
             Title = workItem.Title,
+            Kind = workItem.Kind.ToString(),
             Priority = workItem.Priority,
             Status = workItem.Status,
             DueAtUtc = workItem.DueAtUtc,
@@ -50,6 +52,7 @@ public static class WorkItemMappings
     {
         persistenceModel.Id = workItem.Id;
         persistenceModel.Title = workItem.Title;
+        persistenceModel.Kind = workItem.Kind.ToString();
         persistenceModel.Priority = workItem.Priority;
         persistenceModel.Status = workItem.Status;
         persistenceModel.DueAtUtc = workItem.DueAtUtc;
@@ -66,9 +69,18 @@ public static class WorkItemMappings
         new(
             workItem.Id,
             workItem.Title,
+            workItem.Kind.ToString(),
             workItem.Priority,
             workItem.Status,
             workItem.DueAtUtc,
             workItem.Assignee,
             workItem.CreatedAtUtc);
+
+    private static WorkItemKind ParseKind(string kind) =>
+        kind switch
+        {
+            "Standard" => WorkItemKind.Standard,
+            "Approval" => WorkItemKind.Approval,
+            _ => throw new InvalidOperationException($"無法載入工作項目種類：{kind}")
+        };
 }
