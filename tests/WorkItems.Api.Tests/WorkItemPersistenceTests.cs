@@ -18,6 +18,7 @@ public sealed class WorkItemPersistenceTests
         var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
         var id = Guid.NewGuid();
         var dueAtUtc = factory.UtcNow.AddDays(1);
+        var rescheduledDueAtUtc = factory.UtcNow.AddDays(5);
         var createdAtUtc = factory.UtcNow;
         var workItem = WorkItem.Create(
             id,
@@ -44,9 +45,11 @@ public sealed class WorkItemPersistenceTests
 
         loadedWorkItem.AssignTo("  developer@example.test  ");
         var overdueStatusChanged = loadedWorkItem.MarkOverdue();
+        loadedWorkItem.Reschedule(rescheduledDueAtUtc);
 
         Assert.True(overdueStatusChanged);
         Assert.Equal(EntityState.Modified, database.Entry(loadedWorkItem).State);
+        Assert.True(database.Entry(loadedWorkItem).Property(item => item.DueAtUtc).IsModified);
         await database.SaveChangesAsync(cancellationToken);
         database.ChangeTracker.Clear();
 
@@ -56,6 +59,7 @@ public sealed class WorkItemPersistenceTests
 
         Assert.Equal("developer@example.test", overdueWorkItem.Assignee);
         Assert.Equal("Overdue", overdueWorkItem.Status);
+        Assert.Equal(rescheduledDueAtUtc, overdueWorkItem.DueAtUtc);
 
         overdueWorkItem.Complete();
 

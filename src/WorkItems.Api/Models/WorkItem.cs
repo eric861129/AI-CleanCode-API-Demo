@@ -116,6 +116,20 @@ public sealed class WorkItem
     }
 
     /// <summary>
+    /// 重新排定工作項目的 UTC 到期時間。
+    /// </summary>
+    /// <param name="dueAtUtc">新的 UTC 到期時間。</param>
+    public void Reschedule(DateTimeOffset dueAtUtc)
+    {
+        if (dueAtUtc == default)
+        {
+            throw new ArgumentException("到期時間不可為預設值。", nameof(dueAtUtc));
+        }
+
+        DueAtUtc = dueAtUtc;
+    }
+
+    /// <summary>
     /// 將工作項目標記為完成。
     /// </summary>
     public void Complete()
