@@ -112,6 +112,57 @@ public sealed class ProcessOverdueBehaviorTests
     }
 
     [Fact]
+    public async Task ProcessOverdue_WhenNotificationThrows_ReturnsInternalServerErrorAndDoesNotPersistStatus()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory(
+            notificationHandler: (_, _) =>
+                Task.FromException<bool>(new InvalidOperationException("通知供應端無法使用。")));
+        using var client = factory.CreateClient();
+        var workItem = CreateWorkItem("通知例外", "Open", factory.UtcNow.AddHours(-1));
+        await SeedAsync(factory, cancellationToken, workItem);
+
+        using var response = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        var statuses = await ReadStatusesAsync(factory, cancellationToken);
+        Assert.Equal("Open", statuses[workItem.Id]);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_WhenNotificationIsCanceled_PropagatesCancellationAndDoesNotPersistStatus()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory(
+            notificationHandler: (_, token) =>
+                Task.FromException<bool>(new OperationCanceledException(token)));
+        var workItem = CreateWorkItem("通知取消", "Open", factory.UtcNow.AddHours(-1));
+        await SeedAsync(factory, cancellationToken, workItem);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
+        var controller = new WorkItemsController(
+            database,
+            factory.Notifications,
+            new FixedTimeProvider(factory.UtcNow));
+
+        var exception = await Assert.ThrowsAsync<OperationCanceledException>(
+            () => controller.ProcessOverdue(cancellationToken));
+
+        Assert.Equal(cancellationToken, exception.CancellationToken);
+        database.ChangeTracker.Clear();
+        var persistedStatus = await database.WorkItems
+            .AsNoTracking()
+            .Where(candidate => candidate.Id == workItem.Id)
+            .Select(candidate => candidate.Status)
+            .SingleAsync(cancellationToken);
+        Assert.Equal("Open", persistedStatus);
+    }
+
+    [Fact]
     public async Task ProcessOverdue_NotifiesBeforePersistingTheNewStatus()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
