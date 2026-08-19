@@ -169,7 +169,10 @@ public sealed class WorkItemsController(
 
         // 不可排除已是 Overdue 的項目；重複執行仍須再次嘗試通知。
         return await database.WorkItems
-            .Where(workItem => workItem.Status != "Completed" && workItem.DueAtUtc <= currentUtc)
+            .Where(workItem =>
+                workItem.Status != "Completed" &&
+                workItem.Status != "Overdue" &&
+                workItem.DueAtUtc <= currentUtc)
             .ToListAsync(cancellationToken);
     }
 
