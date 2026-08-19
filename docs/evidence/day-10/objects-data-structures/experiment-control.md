@@ -23,6 +23,8 @@
 - [完整 Domain／Persistence／DTO 分離 Prompt](./prompts/full-separation.md)
 - [角色邊界 Prompt](./prompts/role-boundary.md)
 
+第一階段產生模型候選後，另以相同的新增型別與新增操作需求做第二階段壓力測試：[查看新增型別／新增操作實驗](./pressure-tests/experiment-control.md)。
+
 ## 三份 Agent 輸出
 
 | User 指示 | Session | 候選 Commit／Tag | Diff | 新增測試後總數 |
