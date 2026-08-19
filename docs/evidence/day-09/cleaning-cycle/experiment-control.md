@@ -1,0 +1,75 @@
+# Day 9 清理週期實驗
+
+## 實驗目的
+
+比較同一個 Codex GPT-5.6 Sol（high）、同一個起始 Commit 與同一項清理目標，在「一次重寫」與「分段 Commit」兩種節奏下，留下的 Diff、測試時機、停止判斷與回退範圍。
+
+## 固定條件
+
+- 起始 Commit：`73d29ed2a36b80f1dd436ab2d3f155b5f4ff201f`
+- 基準 Tag：`day-09-cleaning-cycle-baseline`
+- Codex CLI：`0.145.0`
+- Production 修改範圍：`src/WorkItems.Api/WorkItemsController.cs`
+- 外部契約、錯誤語意、副作用順序與重跑通知行為不得改變。
+
+完整工作單：
+
+- [一次重寫 Prompt](./prompts/one-shot.md)
+- [分段清理 Prompt](./prompts/incremental.md)
+
+## 兩份 Agent 輸出
+
+| 節奏 | Session | Agent 輸出 | Agent 原始 Diff | 原始驗證 |
+|---|---|---|---|---|
+| 一次重寫 | `01a01827-5b27-7f00-8e4c-af82184cafa8` | `5521cf7`／`day-09-one-shot-agent-output-run-02` | `+29／-8` | 聚焦 6／6、完整 9／9、Build 與 Format 通過 |
+| 分段清理 | `01a01827-5b1b-72e0-b53f-3e77c0609b27` | `84e1094`／`day-09-incremental-agent-output-run-02` | `+43／-23` | 修改前後聚焦測試皆 6／6；完整 9／9、Build、Format 與 Smoke 通過 |
+
+兩份候選都把單筆狀態處理與通知嘗試抽到私有 Helper。一次重寫保留即時計數器；分段候選先收集單筆結果，再用 LINQ 建立摘要。分段 Commit 沒有讓 Code 自動變少，這也是實驗刻意保留的結果。
+
+Agent 最終回覆：
+
+- [一次重寫](./runs/one-shot-run-02/last-message.md)
+- [分段清理](./runs/incremental-run-02/last-message.md)
+
+## 受控故障
+
+兩份 Agent 輸出完成後，主流程刻意把查詢改成排除已經是 `Overdue` 的項目：
+
+```csharp
+.Where(workItem =>
+    workItem.Status != "Completed" &&
+    workItem.Status != "Overdue" &&
+    workItem.DueAtUtc <= currentUtc)
+```
+
+這個錯誤不是 Agent 產生。它只用來比較兩種提交粒度的紅燈定位與 Revert 範圍。
+
+兩邊都出現相同的兩項失敗：
+
+- `ProcessOverdue_ChangesOnlyDueIncompleteItemsAndReturnsStableSummary`：通知嘗試次數預期 2，實際 1。
+- `ProcessOverdue_WhenRunAgain_AttemptsNotificationAgainWithoutProcessingAgain`：第二次通知預期 1，實際 0。
+
+聚焦測試結果皆為 6 項通過 4 項、失敗 2 項。
+
+## 回退結果
+
+| 節奏 | 故障座標 | Revert 座標 | 回退後留下什麼 |
+|---|---|---|---|
+| 一次重寫 | `e8bd45a`／`day-09-one-shot-bundled-fault` | `c05e37b`／`day-09-one-shot-reverted` | 整包 Commit 被回退，清理與故障一起消失，Code 回到基準 |
+| 分段清理 | `5d73d8b`／`day-09-incremental-fault` | `995449b`／`day-09-incremental-recovered` | 只回退故障，保留 `84e1094` 的清理 |
+
+Revert 後兩條 Branch 都重新通過 Release Build、9／9 Tests、Format、HTTP Smoke 與 `git diff --check`。
+
+## 人工決策
+
+接受分段清理節奏，導覽 Tag 為 `day-09-cleaning-cycle`。理由不是 Diff 比較小；本次分段候選的 Diff 反而較大。可獨立驗證的 Commit 讓紅燈對應到明確變更理由，也讓回退只移除故障，不必捨棄已驗證的清理。
+
+Agent 在第一個清理 Commit 後判斷：繼續抽出累加器或映射 Helper 只會增加跳轉，沒有再移除新的混合責任，因此停止。能停下來和能回退一樣，都是清理週期的完成條件。
+
+## GitHub Diff
+
+- [一次重寫 Agent 原始輸出](https://github.com/eric861129/AI-CleanCode-API-Demo/compare/day-09-cleaning-cycle-baseline...day-09-one-shot-agent-output-run-02)
+- [一次重寫併入受控故障](https://github.com/eric861129/AI-CleanCode-API-Demo/compare/day-09-cleaning-cycle-baseline...day-09-one-shot-bundled-fault)
+- [分段清理 Agent 原始輸出](https://github.com/eric861129/AI-CleanCode-API-Demo/compare/day-09-cleaning-cycle-baseline...day-09-incremental-agent-output-run-02)
+- [分段清理加入受控故障](https://github.com/eric861129/AI-CleanCode-API-Demo/compare/day-09-incremental-agent-output-run-02...day-09-incremental-fault)
+- [分段清理最終接受版本](https://github.com/eric861129/AI-CleanCode-API-Demo/compare/day-09-cleaning-cycle-baseline...day-09-cleaning-cycle)
