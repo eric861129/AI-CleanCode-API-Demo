@@ -15,6 +15,12 @@ public sealed record CreateWorkItemRequest(string Title, string Priority, DateTi
 public sealed record AssignWorkItemRequest(string Assignee);
 
 /// <summary>
+/// 重新排定工作項目到期時間的輸入資料。
+/// </summary>
+/// <param name="DueAtUtc">新的 UTC 到期時間。</param>
+public sealed record RescheduleWorkItemRequest(DateTimeOffset DueAtUtc);
+
+/// <summary>
 /// 對外回傳的工作項目資料。
 /// </summary>
 /// <param name="Id">工作項目識別碼。</param>

@@ -113,6 +113,71 @@ public sealed class WorkItemSeparationTests
         }
     }
 
+    [Fact]
+    public async Task Reschedule_TracksAndPersistsOnlyDueAtUtcThroughSqlite()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var databasePath = Path.Combine(
+            Path.GetTempPath(),
+            $"day-10-reschedule-{Guid.NewGuid():N}.db");
+        var connectionString = $"Data Source={databasePath};Pooling=False";
+        var rescheduledDueAtUtc = new DateTimeOffset(2026, 9, 8, 10, 45, 0, TimeSpan.Zero);
+
+        try
+        {
+            await using (var database = CreateDatabase(connectionString))
+            {
+                await database.Database.EnsureCreatedAsync(cancellationToken);
+                database.WorkItems.Add(CreatePersistenceModel());
+                await database.SaveChangesAsync(cancellationToken);
+            }
+
+            await using (var database = CreateDatabase(connectionString))
+            {
+                var persistenceModel = await database.WorkItems.SingleAsync(cancellationToken);
+                var workItem = persistenceModel.ToDomainObject();
+
+                workItem.Reschedule(rescheduledDueAtUtc);
+                workItem.ApplyTo(persistenceModel);
+
+                var entry = database.Entry(persistenceModel);
+                Assert.Equal(EntityState.Modified, entry.State);
+                Assert.Equal(
+                    [nameof(WorkItemEntity.DueAtUtc)],
+                    entry.Properties
+                        .Where(property => property.IsModified)
+                        .Select(property => property.Metadata.Name)
+                        .ToArray());
+
+                await database.SaveChangesAsync(cancellationToken);
+                Assert.Equal(EntityState.Unchanged, entry.State);
+            }
+
+            await using (var database = CreateDatabase(connectionString))
+            {
+                var stored = await database.WorkItems
+                    .AsNoTracking()
+                    .SingleAsync(cancellationToken);
+
+                Assert.Equal(rescheduledDueAtUtc, stored.DueAtUtc);
+                Assert.Equal("驗證完整分離", stored.Title);
+                Assert.Equal("High", stored.Priority);
+                Assert.Equal("Open", stored.Status);
+                Assert.Equal("developer@example.test", stored.Assignee);
+                Assert.Equal(
+                    new DateTimeOffset(2026, 9, 1, 7, 15, 0, TimeSpan.Zero),
+                    stored.CreatedAtUtc);
+            }
+        }
+        finally
+        {
+            if (File.Exists(databasePath))
+            {
+                File.Delete(databasePath);
+            }
+        }
+    }
+
     private static WorkItemEntity CreatePersistenceModel() =>
         new()
         {

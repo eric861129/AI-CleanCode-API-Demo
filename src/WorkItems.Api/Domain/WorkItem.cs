@@ -44,9 +44,9 @@ public sealed class WorkItem
     public string Status { get; private set; }
 
     /// <summary>
-    /// 取得 UTC 到期時間。
+    /// 取得目前的 UTC 到期時間。
     /// </summary>
-    public DateTimeOffset DueAtUtc { get; }
+    public DateTimeOffset DueAtUtc { get; private set; }
 
     /// <summary>
     /// 取得負責人。
@@ -82,6 +82,15 @@ public sealed class WorkItem
     public void Assign(string assignee)
     {
         Assignee = assignee;
+    }
+
+    /// <summary>
+    /// 重新排定工作項目的 UTC 到期時間。
+    /// </summary>
+    /// <param name="dueAtUtc">新的 UTC 到期時間。</param>
+    public void Reschedule(DateTimeOffset dueAtUtc)
+    {
+        DueAtUtc = dueAtUtc;
     }
 
     /// <summary>
