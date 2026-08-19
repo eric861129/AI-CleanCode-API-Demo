@@ -56,16 +56,12 @@ public sealed class WorkItemsController(
             return ValidationProblem(new ValidationProblemDetails(errors));
         }
 
-        var item = new WorkItem
-        {
-            Id = Guid.NewGuid(),
-            Title = request.Title.Trim(),
-            Priority = request.Priority,
-            Status = "Open",
-            DueAtUtc = request.DueAtUtc,
-            Assignee = null,
-            CreatedAtUtc = timeProvider.GetUtcNow()
-        };
+        var item = WorkItem.Create(
+            Guid.NewGuid(),
+            request.Title,
+            request.Priority,
+            request.DueAtUtc,
+            timeProvider.GetUtcNow());
 
         database.WorkItems.Add(item);
         await database.SaveChangesAsync(cancellationToken);
@@ -107,7 +103,7 @@ public sealed class WorkItemsController(
             return NotFound();
         }
 
-        item.Assignee = request.Assignee.Trim();
+        item.AssignTo(request.Assignee);
         await database.SaveChangesAsync(cancellationToken);
 
         return Ok(ToResponse(item));
@@ -135,7 +131,7 @@ public sealed class WorkItemsController(
             return NotFound();
         }
 
-        item.Status = "Completed";
+        item.Complete();
         await database.SaveChangesAsync(cancellationToken);
 
         return Ok(ToResponse(item));
@@ -202,12 +198,7 @@ public sealed class WorkItemsController(
         WorkItem workItem,
         CancellationToken cancellationToken)
     {
-        var overdueStatusChanged = RequiresOverdueStatusChange(workItem);
-
-        if (overdueStatusChanged)
-        {
-            ChangeStatusToOverdue(workItem);
-        }
+        var overdueStatusChanged = workItem.MarkOverdue();
 
         // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
         var notificationSucceeded = await notificationGateway.SendOverdueAsync(
@@ -218,14 +209,6 @@ public sealed class WorkItemsController(
             workItem.Id,
             overdueStatusChanged,
             notificationSucceeded);
-    }
-
-    private static bool RequiresOverdueStatusChange(WorkItem workItem) =>
-        workItem.Status != "Overdue";
-
-    private static void ChangeStatusToOverdue(WorkItem workItem)
-    {
-        workItem.Status = "Overdue";
     }
 
     /// <summary>

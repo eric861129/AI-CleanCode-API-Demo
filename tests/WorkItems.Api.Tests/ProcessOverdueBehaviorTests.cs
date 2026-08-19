@@ -222,16 +222,31 @@ public sealed class ProcessOverdueBehaviorTests
     private static WorkItem CreateWorkItem(
         string title,
         string status,
-        DateTimeOffset dueAtUtc) =>
-        new()
+        DateTimeOffset dueAtUtc)
+    {
+        var workItem = WorkItem.Create(
+            Guid.NewGuid(),
+            title,
+            "Normal",
+            dueAtUtc,
+            dueAtUtc.AddDays(-1));
+
+        switch (status)
         {
-            Id = Guid.NewGuid(),
-            Title = title,
-            Priority = "Normal",
-            Status = status,
-            DueAtUtc = dueAtUtc,
-            CreatedAtUtc = dueAtUtc.AddDays(-1)
-        };
+            case "Open":
+                break;
+            case "Overdue":
+                workItem.MarkOverdue();
+                break;
+            case "Completed":
+                workItem.Complete();
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(status));
+        }
+
+        return workItem;
+    }
 
     private static async Task SeedAsync(
         WorkItemsApiFactory factory,
