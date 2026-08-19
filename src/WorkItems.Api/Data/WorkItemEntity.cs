@@ -1,9 +1,9 @@
-namespace WorkItems.Api.Models;
+namespace WorkItems.Api.Data;
 
 /// <summary>
-/// 表示系列範例中的工作項目資料。
+/// 表示只供 EF Core SQLite 映射與 Change Tracking 使用的工作項目資料。
 /// </summary>
-public sealed class WorkItem
+public sealed class WorkItemEntity
 {
     /// <summary>
     /// 取得或設定工作項目的唯一識別碼。
@@ -16,12 +16,12 @@ public sealed class WorkItem
     public string Title { get; set; } = string.Empty;
 
     /// <summary>
-    /// 取得或設定優先序。系列行為基準刻意使用字串保存。
+    /// 取得或設定優先序。
     /// </summary>
     public string Priority { get; set; } = string.Empty;
 
     /// <summary>
-    /// 取得或設定目前狀態。系列行為基準刻意使用字串保存。
+    /// 取得或設定目前狀態。
     /// </summary>
     public string Status { get; set; } = string.Empty;
 

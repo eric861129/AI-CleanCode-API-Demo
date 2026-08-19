@@ -4,7 +4,6 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WorkItems.Api.Data;
-using WorkItems.Api.Models;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
@@ -219,7 +218,7 @@ public sealed class ProcessOverdueBehaviorTests
         Assert.Equal("Overdue", statuses[workItem.Id]);
     }
 
-    private static WorkItem CreateWorkItem(
+    private static WorkItemEntity CreateWorkItem(
         string title,
         string status,
         DateTimeOffset dueAtUtc) =>
@@ -236,7 +235,7 @@ public sealed class ProcessOverdueBehaviorTests
     private static async Task SeedAsync(
         WorkItemsApiFactory factory,
         CancellationToken cancellationToken,
-        params WorkItem[] workItems)
+        params WorkItemEntity[] workItems)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();

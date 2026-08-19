@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WorkItems.Api.Models;
+using WorkItems.Api.Domain;
 using WorkItems.Api.Notifications;
 
 namespace WorkItems.Api.Tests;

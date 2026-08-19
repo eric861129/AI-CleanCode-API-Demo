@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using WorkItems.Api.Models;
 
 namespace WorkItems.Api.Data;
 
@@ -11,12 +10,12 @@ public sealed class WorkItemsDbContext(DbContextOptions<WorkItemsDbContext> opti
     /// <summary>
     /// 取得工作項目集合。
     /// </summary>
-    public DbSet<WorkItem> WorkItems => Set<WorkItem>();
+    public DbSet<WorkItemEntity> WorkItems => Set<WorkItemEntity>();
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<WorkItem>(entity =>
+        modelBuilder.Entity<WorkItemEntity>(entity =>
         {
             entity.ToTable("WorkItems");
             entity.HasKey(item => item.Id);

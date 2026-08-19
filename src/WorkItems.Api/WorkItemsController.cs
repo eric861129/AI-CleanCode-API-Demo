@@ -2,7 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
-using WorkItems.Api.Models;
+using WorkItems.Api.Domain;
+using WorkItems.Api.Mappings;
 using WorkItems.Api.Notifications;
 
 namespace WorkItems.Api;
@@ -56,21 +57,17 @@ public sealed class WorkItemsController(
             return ValidationProblem(new ValidationProblemDetails(errors));
         }
 
-        var item = new WorkItem
-        {
-            Id = Guid.NewGuid(),
-            Title = request.Title.Trim(),
-            Priority = request.Priority,
-            Status = "Open",
-            DueAtUtc = request.DueAtUtc,
-            Assignee = null,
-            CreatedAtUtc = timeProvider.GetUtcNow()
-        };
+        var item = WorkItem.Create(
+            Guid.NewGuid(),
+            request.Title.Trim(),
+            request.Priority,
+            request.DueAtUtc,
+            timeProvider.GetUtcNow());
 
-        database.WorkItems.Add(item);
+        database.WorkItems.Add(item.ToPersistenceModel());
         await database.SaveChangesAsync(cancellationToken);
 
-        return StatusCode(StatusCodes.Status201Created, ToResponse(item));
+        return StatusCode(StatusCodes.Status201Created, item.ToResponse());
     }
 
     /// <summary>
@@ -98,19 +95,21 @@ public sealed class WorkItemsController(
                 }));
         }
 
-        var item = await database.WorkItems.FirstOrDefaultAsync(
+        var persistenceModel = await database.WorkItems.FirstOrDefaultAsync(
             workItem => workItem.Id == id,
             cancellationToken);
 
-        if (item is null)
+        if (persistenceModel is null)
         {
             return NotFound();
         }
 
-        item.Assignee = request.Assignee.Trim();
+        var item = persistenceModel.ToDomainObject();
+        item.Assign(request.Assignee.Trim());
+        item.ApplyTo(persistenceModel);
         await database.SaveChangesAsync(cancellationToken);
 
-        return Ok(ToResponse(item));
+        return Ok(item.ToResponse());
     }
 
     /// <summary>
@@ -126,19 +125,21 @@ public sealed class WorkItemsController(
         Guid id,
         CancellationToken cancellationToken)
     {
-        var item = await database.WorkItems.FirstOrDefaultAsync(
+        var persistenceModel = await database.WorkItems.FirstOrDefaultAsync(
             workItem => workItem.Id == id,
             cancellationToken);
 
-        if (item is null)
+        if (persistenceModel is null)
         {
             return NotFound();
         }
 
-        item.Status = "Completed";
+        var item = persistenceModel.ToDomainObject();
+        item.Complete();
+        item.ApplyTo(persistenceModel);
         await database.SaveChangesAsync(cancellationToken);
 
-        return Ok(ToResponse(item));
+        return Ok(item.ToResponse());
     }
 
     /// <summary>
@@ -162,7 +163,7 @@ public sealed class WorkItemsController(
         return Ok(processingSummary);
     }
 
-    private async Task<List<WorkItem>> FindDueIncompleteWorkItemsAsync(
+    private async Task<List<WorkItemEntity>> FindDueIncompleteWorkItemsAsync(
         CancellationToken cancellationToken)
     {
         var currentUtc = timeProvider.GetUtcNow();
@@ -174,7 +175,7 @@ public sealed class WorkItemsController(
     }
 
     private async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync(
-        IReadOnlyCollection<WorkItem> dueIncompleteWorkItems,
+        IReadOnlyCollection<WorkItemEntity> dueIncompleteWorkItems,
         CancellationToken cancellationToken)
     {
         var processingResults = new List<DueIncompleteWorkItemProcessingResult>(
@@ -199,15 +200,12 @@ public sealed class WorkItemsController(
     }
 
     private async Task<DueIncompleteWorkItemProcessingResult> ProcessDueIncompleteWorkItemAsync(
-        WorkItem workItem,
+        WorkItemEntity persistenceModel,
         CancellationToken cancellationToken)
     {
-        var overdueStatusChanged = RequiresOverdueStatusChange(workItem);
-
-        if (overdueStatusChanged)
-        {
-            ChangeStatusToOverdue(workItem);
-        }
+        var workItem = persistenceModel.ToDomainObject();
+        var overdueStatusChanged = workItem.MarkOverdue();
+        workItem.ApplyTo(persistenceModel);
 
         // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
         var notificationSucceeded = await notificationGateway.SendOverdueAsync(
@@ -220,14 +218,6 @@ public sealed class WorkItemsController(
             notificationSucceeded);
     }
 
-    private static bool RequiresOverdueStatusChange(WorkItem workItem) =>
-        workItem.Status != "Overdue";
-
-    private static void ChangeStatusToOverdue(WorkItem workItem)
-    {
-        workItem.Status = "Overdue";
-    }
-
     /// <summary>
     /// 保存單筆到期未完成工作項目的處理結果，供批次摘要彙整使用。
     /// </summary>
@@ -238,14 +228,4 @@ public sealed class WorkItemsController(
         Guid WorkItemId,
         bool OverdueStatusChanged,
         bool NotificationSucceeded);
-
-    private static WorkItemResponse ToResponse(WorkItem item) =>
-        new(
-            item.Id,
-            item.Title,
-            item.Priority,
-            item.Status,
-            item.DueAtUtc,
-            item.Assignee,
-            item.CreatedAtUtc);
 }
