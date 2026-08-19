@@ -152,9 +152,13 @@ public sealed class WorkItemsController(
         CancellationToken cancellationToken)
     {
         var dueIncompleteWorkItems = await FindDueIncompleteWorkItemsAsync(cancellationToken);
-        var processingSummary = await ProcessDueIncompleteWorkItemsAsync(
+        var processingResult = await ApplyOverdueStatusesAndAttemptNotificationsAsync(
             dueIncompleteWorkItems,
             cancellationToken);
+        var processingSummary = new ProcessOverdueResponse(
+            processingResult.OverdueStatusChangeCount,
+            processingResult.NotificationAttemptCount,
+            processingResult.NotificationFailureCount);
 
         // 通知必須先於狀態儲存；即使通知回報失敗，仍須儲存 Overdue 狀態。
         await database.SaveChangesAsync(cancellationToken);
@@ -173,7 +177,7 @@ public sealed class WorkItemsController(
             .ToListAsync(cancellationToken);
     }
 
-    private async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync(
+    private async Task<OverdueProcessingResult> ApplyOverdueStatusesAndAttemptNotificationsAsync(
         IReadOnlyCollection<WorkItem> dueIncompleteWorkItems,
         CancellationToken cancellationToken)
     {
@@ -198,7 +202,7 @@ public sealed class WorkItemsController(
             }
         }
 
-        return new ProcessOverdueResponse(
+        return new OverdueProcessingResult(
             overdueStatusChangeCount,
             notificationAttemptCount,
             notificationFailureCount);
@@ -221,6 +225,11 @@ public sealed class WorkItemsController(
 
         return (statusChangedToOverdue, notificationSucceeded);
     }
+
+    private sealed record OverdueProcessingResult(
+        int OverdueStatusChangeCount,
+        int NotificationAttemptCount,
+        int NotificationFailureCount);
 
     private static WorkItemResponse ToResponse(WorkItem item) =>
         new(
