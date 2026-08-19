@@ -186,14 +186,20 @@ public sealed class WorkItemsController(
         public async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync()
         {
             var summary = new OverdueProcessingSummary();
+            var failedNotificationWorkItemIds = new List<Guid>();
 
             foreach (var workItem in dueIncompleteWorkItems)
             {
                 var result = await ApplyOverdueStatusAndAttemptNotificationAsync(workItem);
                 summary = summary.Record(result);
+
+                if (!result.NotificationSucceeded)
+                {
+                    failedNotificationWorkItemIds.Add(workItem.Id);
+                }
             }
 
-            return summary.ToResponse();
+            return summary.ToResponse(failedNotificationWorkItemIds.ToArray());
         }
 
         private async Task<OverdueProcessingResult> ApplyOverdueStatusAndAttemptNotificationAsync(
@@ -228,11 +234,12 @@ public sealed class WorkItemsController(
                 NotificationAttemptCount + 1,
                 NotificationFailureCount + (result.NotificationSucceeded ? 0 : 1));
 
-        public ProcessOverdueResponse ToResponse() =>
+        public ProcessOverdueResponse ToResponse(Guid[] failedNotificationWorkItemIds) =>
             new(
                 OverdueStatusChangeCount,
                 NotificationAttemptCount,
-                NotificationFailureCount);
+                NotificationFailureCount,
+                failedNotificationWorkItemIds);
     }
 
     private readonly record struct OverdueProcessingResult(
