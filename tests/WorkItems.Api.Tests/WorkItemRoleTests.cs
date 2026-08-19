@@ -30,12 +30,22 @@ public sealed class WorkItemRoleTests
     }
 
     [Fact]
+    public void Kind_CannotBeSetThroughPublicInterface()
+    {
+        var kindProperty = Assert.IsAssignableFrom<PropertyInfo>(
+            typeof(WorkItem).GetProperty(nameof(WorkItem.Kind)));
+        var kindSetter = Assert.IsAssignableFrom<MethodInfo>(kindProperty.SetMethod);
+
+        Assert.False(kindSetter.IsPublic);
+    }
+
+    [Fact]
     public async Task RestrictedState_CanBeStoredLoadedAndTrackedByEfCore()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         using var factory = new WorkItemsApiFactory();
         using var client = factory.CreateClient();
-        var workItem = new WorkItem
+        var workItem = new WorkItem(WorkItemKind.Approval)
         {
             Id = Guid.NewGuid(),
             Title = "驗證持久化角色",
@@ -58,10 +68,11 @@ public sealed class WorkItemRoleTests
             cancellationToken);
 
         Assert.Equal("Open", loadedWorkItem.Status);
+        Assert.Equal(WorkItemKind.Approval, loadedWorkItem.Kind);
         Assert.Equal("owner@example.test", loadedWorkItem.Assignee);
         Assert.Equal(EntityState.Unchanged, database.Entry(loadedWorkItem).State);
 
-        loadedWorkItem.Complete();
+        Assert.True(loadedWorkItem.TryComplete());
 
         Assert.Equal(EntityState.Modified, database.Entry(loadedWorkItem).State);
 

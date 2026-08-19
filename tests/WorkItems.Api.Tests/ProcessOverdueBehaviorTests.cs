@@ -241,7 +241,7 @@ public sealed class ProcessOverdueBehaviorTests
                 workItem.MarkOverdue();
                 break;
             case "Completed":
-                workItem.Complete();
+                Assert.True(workItem.TryComplete());
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(status), status, "未知的測試狀態。");

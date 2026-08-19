@@ -46,6 +46,18 @@ public sealed class WorkItemsController(
             errors[nameof(request.Priority)] = ["優先序只接受 Normal 或 High。"];
         }
 
+        var kind = WorkItemKind.Standard;
+
+        if (string.Equals(request.Kind, "Approval", StringComparison.OrdinalIgnoreCase))
+        {
+            kind = WorkItemKind.Approval;
+        }
+        else if (!string.IsNullOrWhiteSpace(request.Kind) &&
+                 !string.Equals(request.Kind, "Standard", StringComparison.OrdinalIgnoreCase))
+        {
+            errors[nameof(request.Kind)] = ["種類只接受 Standard 或 Approval。"];
+        }
+
         if (request.DueAtUtc == default)
         {
             errors[nameof(request.DueAtUtc)] = ["到期時間為必填欄位。"];
@@ -56,7 +68,7 @@ public sealed class WorkItemsController(
             return ValidationProblem(new ValidationProblemDetails(errors));
         }
 
-        var item = new WorkItem
+        var item = new WorkItem(kind)
         {
             Id = Guid.NewGuid(),
             Title = request.Title.Trim(),
@@ -120,6 +132,7 @@ public sealed class WorkItemsController(
     [HttpPut("{id:guid}/complete")]
     [ProducesResponseType<WorkItemResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<WorkItemResponse>> Complete(
         Guid id,
         CancellationToken cancellationToken)
@@ -133,7 +146,11 @@ public sealed class WorkItemsController(
             return NotFound();
         }
 
-        item.Complete();
+        if (!item.TryComplete())
+        {
+            return Conflict();
+        }
+
         await database.SaveChangesAsync(cancellationToken);
 
         return Ok(ToResponse(item));
@@ -228,6 +245,7 @@ public sealed class WorkItemsController(
         new(
             item.Id,
             item.Title,
+            item.Kind.ToString(),
             item.Priority,
             item.Status,
             item.DueAtUtc,

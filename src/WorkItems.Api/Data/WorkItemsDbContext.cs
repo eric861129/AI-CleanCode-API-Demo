@@ -21,6 +21,7 @@ public sealed class WorkItemsDbContext(DbContextOptions<WorkItemsDbContext> opti
             entity.ToTable("WorkItems");
             entity.HasKey(item => item.Id);
             entity.Property(item => item.Title).HasMaxLength(200).IsRequired();
+            entity.Property(item => item.Kind).HasConversion<string>().HasMaxLength(20).IsRequired();
             entity.Property(item => item.Priority).HasMaxLength(20).IsRequired();
             entity.Property(item => item.Status).HasMaxLength(20).IsRequired();
             entity.Property(item => item.Assignee).HasMaxLength(200);
