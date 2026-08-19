@@ -5,7 +5,7 @@
 - Oracle 凍結時間：2026-08-18（Asia／Taipei），早於兩份候選執行。
 - Oracle 凍結檔案 SHA-256：`4B205FE5AEACF93759B5B14DBE691A3B8A4C237549DE33BF1E8B81E42569CC82`。
 - 候選狀態：兩份 Run、主機 Gate、人工 Review、Commit 與 Annotated Tag 均已完成並公開；候選未合併到 `series-v2`。
-- 本文件是新版 Day 4 的正式 Evidence Receipt；舊 [`change-impact-map.md`](./change-impact-map.md) 保留為歷史圖譜勘查，不進入本次正式比較。
+- 本文件是新版 Day 4 的正式 Evidence Receipt，只記錄本次兩份 Sol／high 候選與人工決策。
 
 ## 固定條件
 
