@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/TestResults/
+**/*.user
+**/*.suo
+.vs/
+.idea/
+.vscode/
+artifacts/runtime/
+src/WorkItems.Api/workitems.db*
