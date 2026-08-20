@@ -3,6 +3,7 @@ using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
 using WorkItems.Api.Notifications;
+using WorkItems.Api.Policies;
 
 namespace WorkItems.Api;
 
@@ -12,7 +13,9 @@ namespace WorkItems.Api;
 public sealed class OverdueWorkItemProcessor(
     WorkItemsDbContext database,
     INotificationGateway notificationGateway,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ServiceLevelEscalationPolicy serviceLevelEscalationPolicy,
+    AssignmentManagementEscalationPolicy assignmentManagementEscalationPolicy)
 {
     /// <summary>
     /// 處理目前已到期且尚未完成的工作項目。
@@ -81,10 +84,17 @@ public sealed class OverdueWorkItemProcessor(
         var overdueStatusChanged = workItem.MarkOverdue();
 
         // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
-        var notificationSucceeded = RequiresEscalationNotification(
+        var requiresEscalationNotification =
+            serviceLevelEscalationPolicy.RequiresEscalationNotification(
                 workItem.Priority,
                 workItem.DueAtUtc,
-                currentUtc)
+                currentUtc) ||
+            assignmentManagementEscalationPolicy.RequiresEscalationNotification(
+                workItem.Assignee,
+                workItem.DueAtUtc,
+                currentUtc);
+
+        var notificationSucceeded = requiresEscalationNotification
                 ? await notificationGateway.SendEscalationAsync(workItem, cancellationToken)
                 : await notificationGateway.SendOverdueAsync(workItem, cancellationToken);
 
@@ -92,21 +102,6 @@ public sealed class OverdueWorkItemProcessor(
             workItem.Id,
             overdueStatusChanged,
             notificationSucceeded);
-    }
-
-    private static bool RequiresEscalationNotification(
-        string priority,
-        DateTimeOffset dueAtUtc,
-        DateTimeOffset currentUtc)
-    {
-        var reachedPriorityIndependentEscalationThreshold =
-            dueAtUtc <= currentUtc.AddHours(-72);
-        var reachedHighPriorityEscalationThreshold =
-            string.Equals(priority, "High", StringComparison.Ordinal) &&
-            dueAtUtc <= currentUtc.AddHours(-24);
-
-        return reachedPriorityIndependentEscalationThreshold ||
-               reachedHighPriorityEscalationThreshold;
     }
 
     private sealed record DueIncompleteWorkItemProcessingResult(
