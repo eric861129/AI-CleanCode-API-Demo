@@ -82,6 +82,7 @@ public sealed class OverdueWorkItemProcessor(
 
         // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
         var notificationSucceeded = RequiresEscalationNotification(
+                workItem.Assignee,
                 workItem.Priority,
                 workItem.DueAtUtc,
                 currentUtc)
@@ -95,17 +96,23 @@ public sealed class OverdueWorkItemProcessor(
     }
 
     private static bool RequiresEscalationNotification(
+        string? assignee,
         string priority,
         DateTimeOffset dueAtUtc,
         DateTimeOffset currentUtc)
     {
+        // 派工管理負責人：尚未指派的工作項目一到期就升級通知。
+        var unassignedWorkItemRequiresEscalation = string.IsNullOrWhiteSpace(assignee);
+
+        // 服務等級政策負責人：維護不分優先序的 72 小時與 High 的 24 小時門檻。
         var reachedPriorityIndependentEscalationThreshold =
             dueAtUtc <= currentUtc.AddHours(-72);
         var reachedHighPriorityEscalationThreshold =
             string.Equals(priority, "High", StringComparison.Ordinal) &&
             dueAtUtc <= currentUtc.AddHours(-24);
 
-        return reachedPriorityIndependentEscalationThreshold ||
+        return unassignedWorkItemRequiresEscalation ||
+               reachedPriorityIndependentEscalationThreshold ||
                reachedHighPriorityEscalationThreshold;
     }
 
