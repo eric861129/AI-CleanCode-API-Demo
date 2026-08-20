@@ -75,9 +75,10 @@ public sealed class OverdueWorkItemProcessor(
         var overdueStatusChanged = workItem.MarkOverdue();
 
         // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
-        var notificationSucceeded = await notificationGateway.SendOverdueAsync(
-            workItem,
-            cancellationToken);
+        var notificationSucceeded = workItem.Priority == "High"
+            && workItem.DueAtUtc <= timeProvider.GetUtcNow().AddHours(-24)
+                ? await notificationGateway.SendEscalationAsync(workItem, cancellationToken)
+                : await notificationGateway.SendOverdueAsync(workItem, cancellationToken);
 
         return new DueIncompleteWorkItemProcessingResult(
             workItem.Id,

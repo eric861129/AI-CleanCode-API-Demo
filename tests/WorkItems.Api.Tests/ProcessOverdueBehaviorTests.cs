@@ -36,6 +36,75 @@ public sealed class ProcessOverdueBehaviorTests
     }
 
     [Fact]
+    public async Task ProcessOverdue_RoutesOnlyHighPriorityItemsDelayedByAtLeastTwentyFourHoursToEscalation()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var utcNow = new DateTimeOffset(2026, 9, 1, 8, 0, 0, TimeSpan.Zero);
+        var highAtEscalationBoundary = CreateWorkItem(
+            "高優先序剛好逾期二十四小時",
+            "Open",
+            utcNow.AddHours(-24),
+            "High");
+        var highBeforeEscalationBoundary = CreateWorkItem(
+            "高優先序尚差一個 Tick",
+            "Open",
+            utcNow.AddHours(-24).AddTicks(1),
+            "High");
+        var normalBeyondEscalationBoundary = CreateWorkItem(
+            "一般優先序超過二十四小時",
+            "Open",
+            utcNow.AddHours(-25));
+        using var factory = new WorkItemsApiFactory(
+            utcNow,
+            notificationHandler: (workItem, _) =>
+                Task.FromResult(workItem.Id != highAtEscalationBoundary.Id));
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
+        database.WorkItems.AddRange(
+            highAtEscalationBoundary,
+            highBeforeEscalationBoundary,
+            normalBeyondEscalationBoundary);
+        await database.SaveChangesAsync(cancellationToken);
+        var processor = scope.ServiceProvider.GetRequiredService<OverdueWorkItemProcessor>();
+
+        var firstSummary = await processor.ProcessAsync(cancellationToken);
+
+        Assert.Equal([highAtEscalationBoundary.Id], factory.Notifications.EscalationAttemptedWorkItemIds);
+        Assert.Equal(
+            new[] { highBeforeEscalationBoundary.Id, normalBeyondEscalationBoundary.Id }
+                .Order()
+                .ToArray(),
+            factory.Notifications.OverdueAttemptedWorkItemIds.Order().ToArray());
+        Assert.Equal(3, firstSummary.ProcessedCount);
+        Assert.Equal(3, firstSummary.NotificationAttemptCount);
+        Assert.Equal(1, firstSummary.NotificationFailureCount);
+        Assert.Equal([highAtEscalationBoundary.Id], firstSummary.FailedNotificationWorkItemIds);
+
+        var statuses = await ReadStatusesAsync(factory, cancellationToken);
+        Assert.All(statuses.Values, status => Assert.Equal("Overdue", status));
+
+        var secondSummary = await processor.ProcessAsync(cancellationToken);
+
+        Assert.Equal(
+            [highAtEscalationBoundary.Id, highAtEscalationBoundary.Id],
+            factory.Notifications.EscalationAttemptedWorkItemIds);
+        Assert.Equal(
+            new[]
+            {
+                highBeforeEscalationBoundary.Id,
+                highBeforeEscalationBoundary.Id,
+                normalBeyondEscalationBoundary.Id,
+                normalBeyondEscalationBoundary.Id
+            }.Order().ToArray(),
+            factory.Notifications.OverdueAttemptedWorkItemIds.Order().ToArray());
+        Assert.Equal(0, secondSummary.ProcessedCount);
+        Assert.Equal(3, secondSummary.NotificationAttemptCount);
+        Assert.Equal(1, secondSummary.NotificationFailureCount);
+        Assert.Equal([highAtEscalationBoundary.Id], secondSummary.FailedNotificationWorkItemIds);
+    }
+
+    [Fact]
     public async Task ProcessOverdue_ChangesOnlyDueIncompleteItemsAndReturnsStableSummary()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -249,13 +318,14 @@ public sealed class ProcessOverdueBehaviorTests
     private static WorkItem CreateWorkItem(
         string title,
         string status,
-        DateTimeOffset dueAtUtc)
+        DateTimeOffset dueAtUtc,
+        string priority = "Normal")
     {
         var workItem = new WorkItem
         {
             Id = Guid.NewGuid(),
             Title = title,
-            Priority = "Normal",
+            Priority = priority,
             DueAtUtc = dueAtUtc,
             CreatedAtUtc = dueAtUtc.AddDays(-1)
         };
