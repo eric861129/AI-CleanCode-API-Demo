@@ -219,16 +219,277 @@ public sealed class ProcessOverdueBehaviorTests
         Assert.Equal("Overdue", statuses[workItem.Id]);
     }
 
+    [Fact]
+    public async Task ProcessOverdue_HighPriorityAtTwentyFourHourBoundary_SendsEscalation()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory();
+        using var client = factory.CreateClient();
+        var workItem = CreateWorkItem(
+            "剛好逾期二十四小時",
+            "Open",
+            factory.UtcNow.AddHours(-24),
+            priority: "High");
+        await SeedAsync(factory, cancellationToken, workItem);
+
+        using var response = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal([workItem.Id], factory.Notifications.AttemptedEscalationWorkItemIds);
+        Assert.Empty(factory.Notifications.AttemptedOverdueWorkItemIds);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_HighPriorityUnderTwentyFourHours_SendsOverdueNotification()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory();
+        using var client = factory.CreateClient();
+        var workItem = CreateWorkItem(
+            "尚未逾期二十四小時",
+            "Open",
+            factory.UtcNow.AddHours(-24).AddMilliseconds(1),
+            priority: "High");
+        await SeedAsync(factory, cancellationToken, workItem);
+
+        using var response = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal([workItem.Id], factory.Notifications.AttemptedOverdueWorkItemIds);
+        Assert.Empty(factory.Notifications.AttemptedEscalationWorkItemIds);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_NormalPriorityOverTwentyFourHours_SendsOverdueNotification()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory();
+        using var client = factory.CreateClient();
+        var workItem = CreateWorkItem(
+            "一般優先序長時間逾期",
+            "Open",
+            factory.UtcNow.AddDays(-3));
+        await SeedAsync(factory, cancellationToken, workItem);
+
+        using var response = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal([workItem.Id], factory.Notifications.AttemptedOverdueWorkItemIds);
+        Assert.Empty(factory.Notifications.AttemptedEscalationWorkItemIds);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_WhenHighPriorityItemRunsAgain_EscalatesWithoutProcessingAgain()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory();
+        using var client = factory.CreateClient();
+        var workItem = CreateWorkItem(
+            "升級通知重跑",
+            "Open",
+            factory.UtcNow.AddDays(-2),
+            priority: "High");
+        await SeedAsync(factory, cancellationToken, workItem);
+
+        using var firstResponse = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+        using var secondResponse = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+        var firstSummary = await firstResponse.Content.ReadFromJsonAsync<ProcessOverdueContract>(
+            cancellationToken: cancellationToken);
+        var secondSummary = await secondResponse.Content.ReadFromJsonAsync<ProcessOverdueContract>(
+            cancellationToken: cancellationToken);
+
+        Assert.NotNull(firstSummary);
+        Assert.NotNull(secondSummary);
+        Assert.Equal(1, firstSummary.ProcessedCount);
+        Assert.Equal(0, secondSummary.ProcessedCount);
+        Assert.Equal(1, firstSummary.NotificationAttemptCount);
+        Assert.Equal(1, secondSummary.NotificationAttemptCount);
+        Assert.Equal([workItem.Id, workItem.Id], factory.Notifications.AttemptedEscalationWorkItemIds);
+        Assert.Empty(factory.Notifications.AttemptedOverdueWorkItemIds);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_MixedNotificationResults_PreserveSummaryAndFailureAttemptOrder()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory(
+            notificationHandler: (workItem, _) =>
+                Task.FromResult(!workItem.Title.Contains("一般失敗", StringComparison.Ordinal)),
+            escalationNotificationHandler: (workItem, _) =>
+                Task.FromResult(!workItem.Title.Contains("升級失敗", StringComparison.Ordinal)));
+        using var client = factory.CreateClient();
+        var escalationFailure = CreateWorkItem(
+            "升級失敗",
+            "Open",
+            factory.UtcNow.AddDays(-3),
+            priority: "High");
+        var overdueSuccess = CreateWorkItem("一般成功", "Open", factory.UtcNow.AddHours(-2));
+        var escalationSuccess = CreateWorkItem(
+            "升級成功",
+            "Open",
+            factory.UtcNow.AddDays(-2),
+            priority: "High");
+        var overdueFailure = CreateWorkItem("一般失敗", "Open", factory.UtcNow.AddHours(-1));
+        await SeedAsync(
+            factory,
+            cancellationToken,
+            escalationFailure,
+            overdueSuccess,
+            escalationSuccess,
+            overdueFailure);
+
+        using var response = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+        var summary = await response.Content.ReadFromJsonAsync<ProcessOverdueContract>(
+            cancellationToken: cancellationToken);
+
+        Assert.NotNull(summary);
+        Assert.Equal(4, summary.ProcessedCount);
+        Assert.Equal(4, summary.NotificationAttemptCount);
+        Assert.Equal(2, summary.NotificationFailureCount);
+        Assert.Equal(
+            factory.Notifications.AttemptedWorkItemIds
+                .Where(id => id == escalationFailure.Id || id == overdueFailure.Id),
+            summary.FailedNotificationWorkItemIds);
+        Assert.Equal(
+            new[] { escalationFailure.Id, escalationSuccess.Id }.Order(),
+            factory.Notifications.AttemptedEscalationWorkItemIds.Order());
+        Assert.Equal(
+            new[] { overdueSuccess.Id, overdueFailure.Id }.Order(),
+            factory.Notifications.AttemptedOverdueWorkItemIds.Order());
+
+        var statuses = await ReadStatusesAsync(factory, cancellationToken);
+        Assert.All(statuses.Values, status => Assert.Equal("Overdue", status));
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_EscalatesBeforePersistingTheNewStatus()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        WorkItemsApiFactory? factoryForCallback = null;
+        string? persistedStatusDuringNotification = null;
+
+        using var factory = new WorkItemsApiFactory(
+            escalationNotificationHandler: async (workItem, token) =>
+            {
+                await using var scope = factoryForCallback!.Services.CreateAsyncScope();
+                var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
+                persistedStatusDuringNotification = await database.WorkItems
+                    .AsNoTracking()
+                    .Where(candidate => candidate.Id == workItem.Id)
+                    .Select(candidate => candidate.Status)
+                    .SingleAsync(token);
+                return true;
+            });
+        factoryForCallback = factory;
+
+        using var client = factory.CreateClient();
+        var workItem = CreateWorkItem(
+            "升級副作用順序",
+            "Open",
+            factory.UtcNow.AddHours(-24),
+            priority: "High");
+        await SeedAsync(factory, cancellationToken, workItem);
+
+        using var response = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("Open", persistedStatusDuringNotification);
+        Assert.Equal([workItem.Id], factory.Notifications.AttemptedEscalationWorkItemIds);
+        var statuses = await ReadStatusesAsync(factory, cancellationToken);
+        Assert.Equal("Overdue", statuses[workItem.Id]);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_WhenEscalationThrows_DoesNotPersistStatus()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory(
+            escalationNotificationHandler: (_, _) =>
+                Task.FromException<bool>(new InvalidOperationException("升級通知供應端無法使用。")));
+        using var client = factory.CreateClient();
+        var workItem = CreateWorkItem(
+            "升級通知例外",
+            "Open",
+            factory.UtcNow.AddDays(-2),
+            priority: "High");
+        await SeedAsync(factory, cancellationToken, workItem);
+
+        using var response = await client.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        var statuses = await ReadStatusesAsync(factory, cancellationToken);
+        Assert.Equal("Open", statuses[workItem.Id]);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_WhenEscalationIsCanceled_DoesNotPersistStatus()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory(
+            escalationNotificationHandler: (_, token) =>
+                Task.FromException<bool>(new OperationCanceledException(token)));
+        var workItem = CreateWorkItem(
+            "升級通知取消",
+            "Open",
+            factory.UtcNow.AddDays(-2),
+            priority: "High");
+        await SeedAsync(factory, cancellationToken, workItem);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
+        var controller = new WorkItemsController(
+            database,
+            factory.Notifications,
+            new FixedTimeProvider(factory.UtcNow));
+
+        var exception = await Assert.ThrowsAsync<OperationCanceledException>(
+            () => controller.ProcessOverdue(cancellationToken));
+
+        Assert.Equal(cancellationToken, exception.CancellationToken);
+        database.ChangeTracker.Clear();
+        var persistedStatus = await database.WorkItems
+            .AsNoTracking()
+            .Where(candidate => candidate.Id == workItem.Id)
+            .Select(candidate => candidate.Status)
+            .SingleAsync(cancellationToken);
+        Assert.Equal("Open", persistedStatus);
+    }
+
     private static WorkItem CreateWorkItem(
         string title,
         string status,
-        DateTimeOffset dueAtUtc)
+        DateTimeOffset dueAtUtc,
+        string priority = "Normal")
     {
         var workItem = new WorkItem
         {
             Id = Guid.NewGuid(),
             Title = title,
-            Priority = "Normal",
+            Priority = priority,
             DueAtUtc = dueAtUtc,
             CreatedAtUtc = dueAtUtc.AddDays(-1)
         };

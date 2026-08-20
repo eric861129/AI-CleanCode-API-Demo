@@ -29,12 +29,16 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
     /// </summary>
     /// <param name="utcNow">測試期間固定的 UTC 時間。</param>
     /// <param name="notificationHandler">通知時要執行的可選測試行為。</param>
+    /// <param name="escalationNotificationHandler">升級通知時要執行的可選測試行為。</param>
     public WorkItemsApiFactory(
         DateTimeOffset? utcNow = null,
-        Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null)
+        Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null,
+        Func<WorkItem, CancellationToken, Task<bool>>? escalationNotificationHandler = null)
     {
         timeProvider = new FixedTimeProvider(utcNow ?? DefaultUtcNow);
-        notificationGateway = new RecordingNotificationGateway(notificationHandler);
+        notificationGateway = new RecordingNotificationGateway(
+            notificationHandler,
+            escalationNotificationHandler);
     }
 
     /// <summary>
@@ -95,17 +99,34 @@ public sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
 /// 記錄通知嘗試，並允許測試指定成功、失敗或觀察行為。
 /// </summary>
 public sealed class RecordingNotificationGateway(
-    Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null)
+    Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null,
+    Func<WorkItem, CancellationToken, Task<bool>>? escalationNotificationHandler = null)
     : INotificationGateway
 {
     private readonly ConcurrentQueue<Guid> attemptedWorkItemIds = new();
-    private readonly Func<WorkItem, CancellationToken, Task<bool>> handler =
+    private readonly ConcurrentQueue<Guid> attemptedOverdueWorkItemIds = new();
+    private readonly ConcurrentQueue<Guid> attemptedEscalationWorkItemIds = new();
+    private readonly Func<WorkItem, CancellationToken, Task<bool>> overdueHandler =
         notificationHandler ?? ((_, _) => Task.FromResult(true));
+    private readonly Func<WorkItem, CancellationToken, Task<bool>> escalationHandler =
+        escalationNotificationHandler ?? notificationHandler ?? ((_, _) => Task.FromResult(true));
 
     /// <summary>
     /// 取得依發生順序記錄的工作項目識別碼。
     /// </summary>
     public IReadOnlyList<Guid> AttemptedWorkItemIds => attemptedWorkItemIds.ToArray();
+
+    /// <summary>
+    /// 取得依發生順序記錄的一般逾期通知工作項目識別碼。
+    /// </summary>
+    public IReadOnlyList<Guid> AttemptedOverdueWorkItemIds =>
+        attemptedOverdueWorkItemIds.ToArray();
+
+    /// <summary>
+    /// 取得依發生順序記錄的升級通知工作項目識別碼。
+    /// </summary>
+    public IReadOnlyList<Guid> AttemptedEscalationWorkItemIds =>
+        attemptedEscalationWorkItemIds.ToArray();
 
     /// <inheritdoc />
     public async Task<bool> SendOverdueAsync(
@@ -113,6 +134,19 @@ public sealed class RecordingNotificationGateway(
         CancellationToken cancellationToken)
     {
         attemptedWorkItemIds.Enqueue(workItem.Id);
-        return await handler(workItem, cancellationToken);
+        attemptedOverdueWorkItemIds.Enqueue(workItem.Id);
+        return await overdueHandler(workItem, cancellationToken);
+    }
+
+    /// <summary>
+    /// 記錄並執行升級通知測試行為。
+    /// </summary>
+    public async Task<bool> SendEscalationAsync(
+        WorkItem workItem,
+        CancellationToken cancellationToken)
+    {
+        attemptedWorkItemIds.Enqueue(workItem.Id);
+        attemptedEscalationWorkItemIds.Enqueue(workItem.Id);
+        return await escalationHandler(workItem, cancellationToken);
     }
 }
