@@ -27,7 +27,7 @@ public sealed class OverdueWorkItemProcessor(
             cancellationToken);
         var processingSummary = await ProcessDueIncompleteWorkItemsAsync(
             dueIncompleteWorkItems,
-            currentUtc.AddHours(-24),
+            currentUtc,
             cancellationToken);
 
         // 通知必須先於狀態儲存；即使通知回報失敗，仍須儲存 Overdue 狀態。
@@ -48,7 +48,7 @@ public sealed class OverdueWorkItemProcessor(
 
     private async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync(
         IReadOnlyCollection<WorkItem> dueIncompleteWorkItems,
-        DateTimeOffset escalationThresholdUtc,
+        DateTimeOffset currentUtc,
         CancellationToken cancellationToken)
     {
         var processingResults = new List<DueIncompleteWorkItemProcessingResult>(
@@ -58,7 +58,7 @@ public sealed class OverdueWorkItemProcessor(
         {
             var processingResult = await ProcessDueIncompleteWorkItemAsync(
                 workItem,
-                escalationThresholdUtc,
+                currentUtc,
                 cancellationToken);
             processingResults.Add(processingResult);
         }
@@ -75,25 +75,27 @@ public sealed class OverdueWorkItemProcessor(
 
     private async Task<DueIncompleteWorkItemProcessingResult> ProcessDueIncompleteWorkItemAsync(
         WorkItem workItem,
-        DateTimeOffset escalationThresholdUtc,
+        DateTimeOffset currentUtc,
         CancellationToken cancellationToken)
     {
         var overdueStatusChanged = workItem.MarkOverdue();
 
         // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
-        var notificationSucceeded = string.Equals(
-                workItem.Priority,
-                "High",
-                StringComparison.Ordinal) &&
-            workItem.DueAtUtc <= escalationThresholdUtc
-                ? await notificationGateway.SendEscalationAsync(workItem, cancellationToken)
-                : await notificationGateway.SendOverdueAsync(workItem, cancellationToken);
+        var notificationSucceeded = RequiresEscalationNotification(workItem, currentUtc)
+            ? await notificationGateway.SendEscalationAsync(workItem, cancellationToken)
+            : await notificationGateway.SendOverdueAsync(workItem, cancellationToken);
 
         return new DueIncompleteWorkItemProcessingResult(
             workItem.Id,
             overdueStatusChanged,
             notificationSucceeded);
     }
+
+    private static bool RequiresEscalationNotification(
+        WorkItem workItem,
+        DateTimeOffset currentUtc) =>
+        string.Equals(workItem.Priority, "High", StringComparison.Ordinal) &&
+        workItem.DueAtUtc <= currentUtc.AddHours(-24);
 
     private sealed record DueIncompleteWorkItemProcessingResult(
         Guid WorkItemId,
