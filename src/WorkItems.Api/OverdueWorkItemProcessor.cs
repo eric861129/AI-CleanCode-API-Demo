@@ -9,11 +9,37 @@ namespace WorkItems.Api;
 /// <summary>
 /// 處理到期未完成工作項目的狀態轉換、通知與摘要。
 /// </summary>
+/// <param name="database">工作項目資料庫。</param>
+/// <param name="notificationGateway">逾期通知傳送入口。</param>
+/// <param name="timeProvider">提供本次處理使用的目前時間。</param>
+/// <param name="escalationPolicies">由組合點提供的升級通知規則集合。</param>
 public sealed class OverdueWorkItemProcessor(
     WorkItemsDbContext database,
     INotificationGateway notificationGateway,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IEnumerable<IEscalationPolicy> escalationPolicies)
 {
+    private readonly IReadOnlyCollection<IEscalationPolicy> escalationPolicies =
+        escalationPolicies.ToArray();
+
+    /// <summary>
+    /// 使用系列行為基準的升級規則初始化處理器。
+    /// </summary>
+    /// <param name="database">工作項目資料庫。</param>
+    /// <param name="notificationGateway">逾期通知傳送入口。</param>
+    /// <param name="timeProvider">提供本次處理使用的目前時間。</param>
+    public OverdueWorkItemProcessor(
+        WorkItemsDbContext database,
+        INotificationGateway notificationGateway,
+        TimeProvider timeProvider)
+        : this(
+            database,
+            notificationGateway,
+            timeProvider,
+            [new HighPriority24HourEscalationPolicy()])
+    {
+    }
+
     /// <summary>
     /// 處理目前已到期且尚未完成的工作項目。
     /// </summary>
@@ -27,7 +53,7 @@ public sealed class OverdueWorkItemProcessor(
             cancellationToken);
         var processingSummary = await ProcessDueIncompleteWorkItemsAsync(
             dueIncompleteWorkItems,
-            currentUtc.AddHours(-24),
+            currentUtc,
             cancellationToken);
 
         // 通知必須先於狀態儲存；即使通知回報失敗，仍須儲存 Overdue 狀態。
@@ -48,7 +74,7 @@ public sealed class OverdueWorkItemProcessor(
 
     private async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync(
         IReadOnlyCollection<WorkItem> dueIncompleteWorkItems,
-        DateTimeOffset escalationThresholdUtc,
+        DateTimeOffset currentUtc,
         CancellationToken cancellationToken)
     {
         var processingResults = new List<DueIncompleteWorkItemProcessingResult>(
@@ -58,7 +84,7 @@ public sealed class OverdueWorkItemProcessor(
         {
             var processingResult = await ProcessDueIncompleteWorkItemAsync(
                 workItem,
-                escalationThresholdUtc,
+                currentUtc,
                 cancellationToken);
             processingResults.Add(processingResult);
         }
@@ -75,17 +101,14 @@ public sealed class OverdueWorkItemProcessor(
 
     private async Task<DueIncompleteWorkItemProcessingResult> ProcessDueIncompleteWorkItemAsync(
         WorkItem workItem,
-        DateTimeOffset escalationThresholdUtc,
+        DateTimeOffset currentUtc,
         CancellationToken cancellationToken)
     {
         var overdueStatusChanged = workItem.MarkOverdue();
 
         // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
-        var notificationSucceeded = string.Equals(
-                workItem.Priority,
-                "High",
-                StringComparison.Ordinal) &&
-            workItem.DueAtUtc <= escalationThresholdUtc
+        var notificationSucceeded = escalationPolicies.Any(
+            policy => policy.RequiresEscalation(workItem, currentUtc))
                 ? await notificationGateway.SendEscalationAsync(workItem, cancellationToken)
                 : await notificationGateway.SendOverdueAsync(workItem, cancellationToken);
 

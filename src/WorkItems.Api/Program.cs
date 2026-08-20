@@ -19,6 +19,7 @@ builder.Services
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<INotificationGateway, DemoNotificationGateway>();
+builder.Services.AddScoped<IEscalationPolicy, HighPriority24HourEscalationPolicy>();
 builder.Services.AddScoped<OverdueWorkItemProcessor>();
 
 var app = builder.Build();
