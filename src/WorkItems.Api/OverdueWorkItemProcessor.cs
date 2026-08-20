@@ -80,14 +80,16 @@ public sealed class OverdueWorkItemProcessor(
     {
         var overdueStatusChanged = workItem.MarkOverdue();
 
+        var requiresEscalationNotification = string.Equals(
+            workItem.Priority,
+            "High",
+            StringComparison.Ordinal) &&
+            workItem.DueAtUtc <= escalationThresholdUtc;
+
         // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
-        var notificationSucceeded = string.Equals(
-                workItem.Priority,
-                "High",
-                StringComparison.Ordinal) &&
-            workItem.DueAtUtc <= escalationThresholdUtc
-                ? await notificationGateway.SendEscalationAsync(workItem, cancellationToken)
-                : await notificationGateway.SendOverdueAsync(workItem, cancellationToken);
+        var notificationSucceeded = requiresEscalationNotification
+            ? await notificationGateway.SendEscalationAsync(workItem, cancellationToken)
+            : await notificationGateway.SendOverdueAsync(workItem, cancellationToken);
 
         return new DueIncompleteWorkItemProcessingResult(
             workItem.Id,
