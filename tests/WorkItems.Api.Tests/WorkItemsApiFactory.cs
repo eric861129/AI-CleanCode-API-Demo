@@ -99,6 +99,8 @@ public sealed class RecordingNotificationGateway(
     : INotificationGateway
 {
     private readonly ConcurrentQueue<Guid> attemptedWorkItemIds = new();
+    private readonly ConcurrentQueue<Guid> overdueWorkItemIds = new();
+    private readonly ConcurrentQueue<Guid> escalatedWorkItemIds = new();
     private readonly Func<WorkItem, CancellationToken, Task<bool>> handler =
         notificationHandler ?? ((_, _) => Task.FromResult(true));
 
@@ -107,12 +109,38 @@ public sealed class RecordingNotificationGateway(
     /// </summary>
     public IReadOnlyList<Guid> AttemptedWorkItemIds => attemptedWorkItemIds.ToArray();
 
+    /// <summary>
+    /// 取得依發生順序記錄的一般逾期通知工作項目識別碼。
+    /// </summary>
+    public IReadOnlyList<Guid> OverdueWorkItemIds => overdueWorkItemIds.ToArray();
+
+    /// <summary>
+    /// 取得依發生順序記錄的升級通知工作項目識別碼。
+    /// </summary>
+    public IReadOnlyList<Guid> EscalatedWorkItemIds => escalatedWorkItemIds.ToArray();
+
     /// <inheritdoc />
     public async Task<bool> SendOverdueAsync(
         WorkItem workItem,
         CancellationToken cancellationToken)
     {
         attemptedWorkItemIds.Enqueue(workItem.Id);
+        overdueWorkItemIds.Enqueue(workItem.Id);
+        return await handler(workItem, cancellationToken);
+    }
+
+    /// <summary>
+    /// 記錄一次升級通知嘗試，並執行測試指定的通知行為。
+    /// </summary>
+    /// <param name="workItem">要通知的工作項目。</param>
+    /// <param name="cancellationToken">取消權杖。</param>
+    /// <returns>測試指定的通知結果。</returns>
+    public async Task<bool> SendEscalationAsync(
+        WorkItem workItem,
+        CancellationToken cancellationToken)
+    {
+        attemptedWorkItemIds.Enqueue(workItem.Id);
+        escalatedWorkItemIds.Enqueue(workItem.Id);
         return await handler(workItem, cancellationToken);
     }
 }
