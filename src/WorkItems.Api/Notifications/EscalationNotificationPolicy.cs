@@ -30,6 +30,18 @@ public sealed class HighPriorityAtLeast24HoursOverdueRule : IEscalationNotificat
 }
 
 /// <summary>
+/// 判斷至少逾期七十二小時的工作項目需要升級通知。
+/// </summary>
+public sealed class AtLeast72HoursOverdueRule : IEscalationNotificationRule
+{
+    private static readonly TimeSpan MinimumOverdueDuration = TimeSpan.FromHours(72);
+
+    /// <inheritdoc />
+    public bool IsSatisfiedBy(WorkItem workItem, DateTimeOffset currentUtc) =>
+        workItem.DueAtUtc <= currentUtc.Subtract(MinimumOverdueDuration);
+}
+
+/// <summary>
 /// 集中組合所有升級通知規則，並提供單一升級決策入口。
 /// </summary>
 /// <param name="rules">由依賴注入提供的升級通知規則集合。</param>
@@ -47,5 +59,8 @@ public sealed class EscalationNotificationPolicy(IEnumerable<IEscalationNotifica
         rules.Any(rule => rule.IsSatisfiedBy(workItem, currentUtc));
 
     internal static EscalationNotificationPolicy CreateSeriesBehaviorBaseline() =>
-        new([new HighPriorityAtLeast24HoursOverdueRule()]);
+        new([
+            new HighPriorityAtLeast24HoursOverdueRule(),
+            new AtLeast72HoursOverdueRule()
+        ]);
 }

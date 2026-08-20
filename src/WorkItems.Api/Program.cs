@@ -20,6 +20,7 @@ builder.Services
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<INotificationGateway, DemoNotificationGateway>();
 builder.Services.AddScoped<IEscalationNotificationRule, HighPriorityAtLeast24HoursOverdueRule>();
+builder.Services.AddScoped<IEscalationNotificationRule, AtLeast72HoursOverdueRule>();
 builder.Services.AddScoped<EscalationNotificationPolicy>();
 builder.Services.AddScoped<OverdueWorkItemProcessor>();
 
