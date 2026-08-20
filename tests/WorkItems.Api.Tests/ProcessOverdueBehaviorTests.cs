@@ -12,6 +12,72 @@ namespace WorkItems.Api.Tests;
 public sealed class ProcessOverdueBehaviorTests
 {
     [Fact]
+    public async Task ProcessOverdue_RoutesOnlyHighItemsDelayedByAtLeast24HoursToEscalation()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var exactBoundaryUtcNow = new DateTimeOffset(
+            2026,
+            9,
+            1,
+            8,
+            0,
+            0,
+            TimeSpan.Zero);
+        using var exactBoundaryFactory = new WorkItemsApiFactory(exactBoundaryUtcNow);
+        var highItemDelayedExactly24Hours = CreateWorkItem(
+            "高優先序剛好延遲二十四小時",
+            "Open",
+            exactBoundaryUtcNow.AddHours(-24),
+            "High");
+        var normalItemDelayedMoreThan24Hours = CreateWorkItem(
+            "一般優先序延遲超過二十四小時",
+            "Open",
+            exactBoundaryUtcNow.AddHours(-25));
+        await SeedAsync(
+            exactBoundaryFactory,
+            cancellationToken,
+            highItemDelayedExactly24Hours,
+            normalItemDelayedMoreThan24Hours);
+
+        using var exactBoundaryClient = exactBoundaryFactory.CreateClient();
+        using var exactBoundaryResponse = await exactBoundaryClient.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+
+        var oneTickBefore24HoursUtcNow = exactBoundaryUtcNow.AddTicks(-1);
+        using var oneTickBeforeFactory = new WorkItemsApiFactory(oneTickBefore24HoursUtcNow);
+        var highItemDelayedOneTickLessThan24Hours = CreateWorkItem(
+            "高優先序尚差一個 Tick",
+            "Open",
+            exactBoundaryUtcNow.AddHours(-24),
+            "High");
+        await SeedAsync(
+            oneTickBeforeFactory,
+            cancellationToken,
+            highItemDelayedOneTickLessThan24Hours);
+
+        using var oneTickBeforeClient = oneTickBeforeFactory.CreateClient();
+        using var oneTickBeforeResponse = await oneTickBeforeClient.PostAsync(
+            "/api/work-items/process-overdue",
+            null,
+            cancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, exactBoundaryResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, oneTickBeforeResponse.StatusCode);
+        Assert.Equal(
+            [highItemDelayedExactly24Hours.Id],
+            exactBoundaryFactory.Notifications.EscalationAttemptedWorkItemIds);
+        Assert.Equal(
+            [normalItemDelayedMoreThan24Hours.Id],
+            exactBoundaryFactory.Notifications.OverdueAttemptedWorkItemIds);
+        Assert.Empty(oneTickBeforeFactory.Notifications.EscalationAttemptedWorkItemIds);
+        Assert.Equal(
+            [highItemDelayedOneTickLessThan24Hours.Id],
+            oneTickBeforeFactory.Notifications.OverdueAttemptedWorkItemIds);
+    }
+
+    [Fact]
     public async Task OverdueWorkItemProcessor_ProcessesDueItemsThroughItsSinglePublicEntryPoint()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -249,13 +315,14 @@ public sealed class ProcessOverdueBehaviorTests
     private static WorkItem CreateWorkItem(
         string title,
         string status,
-        DateTimeOffset dueAtUtc)
+        DateTimeOffset dueAtUtc,
+        string priority = "Normal")
     {
         var workItem = new WorkItem
         {
             Id = Guid.NewGuid(),
             Title = title,
-            Priority = "Normal",
+            Priority = priority,
             DueAtUtc = dueAtUtc,
             CreatedAtUtc = dueAtUtc.AddDays(-1)
         };

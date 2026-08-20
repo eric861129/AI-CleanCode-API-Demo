@@ -25,6 +25,14 @@ public sealed class DemoNotificationOptions
 public interface INotificationGateway
 {
     /// <summary>
+    /// 傳送延遲至少二十四小時的高優先序工作項目升級通知。
+    /// </summary>
+    /// <param name="workItem">要通知的工作項目。</param>
+    /// <param name="cancellationToken">取消權杖。</param>
+    /// <returns>通知成功時為 <see langword="true"/>；失敗時為 <see langword="false"/>。</returns>
+    Task<bool> SendEscalationAsync(WorkItem workItem, CancellationToken cancellationToken);
+
+    /// <summary>
     /// 傳送工作項目逾期通知。
     /// </summary>
     /// <param name="workItem">要通知的工作項目。</param>
@@ -39,6 +47,14 @@ public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> op
     : INotificationGateway
 {
     private readonly DemoNotificationOptions notificationOptions = options.Value;
+
+    /// <inheritdoc />
+    public Task<bool> SendEscalationAsync(
+        WorkItem workItem,
+        CancellationToken cancellationToken)
+    {
+        return SendOverdueAsync(workItem, cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken)
