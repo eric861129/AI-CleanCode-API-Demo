@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
+using WorkItems.Api.Escalation;
 using WorkItems.Api.Models;
 using WorkItems.Api.Notifications;
 
@@ -12,7 +13,8 @@ namespace WorkItems.Api;
 public sealed class OverdueWorkItemProcessor(
     WorkItemsDbContext database,
     INotificationGateway notificationGateway,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IEnumerable<IEscalationRule> escalationRules)
 {
     /// <summary>
     /// 處理目前已到期且尚未完成的工作項目。
@@ -82,8 +84,7 @@ public sealed class OverdueWorkItemProcessor(
 
         // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
         var notificationSucceeded = RequiresEscalationNotification(
-                workItem.Priority,
-                workItem.DueAtUtc,
+                workItem,
                 currentUtc)
                 ? await notificationGateway.SendEscalationAsync(workItem, cancellationToken)
                 : await notificationGateway.SendOverdueAsync(workItem, cancellationToken);
@@ -94,20 +95,10 @@ public sealed class OverdueWorkItemProcessor(
             notificationSucceeded);
     }
 
-    private static bool RequiresEscalationNotification(
-        string priority,
-        DateTimeOffset dueAtUtc,
-        DateTimeOffset currentUtc)
-    {
-        var reachedPriorityIndependentEscalationThreshold =
-            dueAtUtc <= currentUtc.AddHours(-72);
-        var reachedHighPriorityEscalationThreshold =
-            string.Equals(priority, "High", StringComparison.Ordinal) &&
-            dueAtUtc <= currentUtc.AddHours(-24);
-
-        return reachedPriorityIndependentEscalationThreshold ||
-               reachedHighPriorityEscalationThreshold;
-    }
+    private bool RequiresEscalationNotification(
+        WorkItem workItem,
+        DateTimeOffset currentUtc) =>
+        escalationRules.Any(rule => rule.RequiresEscalation(workItem, currentUtc));
 
     private sealed record DueIncompleteWorkItemProcessingResult(
         Guid WorkItemId,
