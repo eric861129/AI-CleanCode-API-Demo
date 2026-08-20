@@ -28,6 +28,7 @@ public sealed class OverdueWorkItemProcessor(
         var processingSummary = await ProcessDueIncompleteWorkItemsAsync(
             dueIncompleteWorkItems,
             currentUtc.AddHours(-24),
+            currentUtc.AddHours(-72),
             cancellationToken);
 
         // 通知必須先於狀態儲存；即使通知回報失敗，仍須儲存 Overdue 狀態。
@@ -48,7 +49,8 @@ public sealed class OverdueWorkItemProcessor(
 
     private async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync(
         IReadOnlyCollection<WorkItem> dueIncompleteWorkItems,
-        DateTimeOffset escalationThresholdUtc,
+        DateTimeOffset highPriorityEscalationThresholdUtc,
+        DateTimeOffset priorityIndependentEscalationThresholdUtc,
         CancellationToken cancellationToken)
     {
         var processingResults = new List<DueIncompleteWorkItemProcessingResult>(
@@ -58,7 +60,8 @@ public sealed class OverdueWorkItemProcessor(
         {
             var processingResult = await ProcessDueIncompleteWorkItemAsync(
                 workItem,
-                escalationThresholdUtc,
+                highPriorityEscalationThresholdUtc,
+                priorityIndependentEscalationThresholdUtc,
                 cancellationToken);
             processingResults.Add(processingResult);
         }
@@ -75,16 +78,16 @@ public sealed class OverdueWorkItemProcessor(
 
     private async Task<DueIncompleteWorkItemProcessingResult> ProcessDueIncompleteWorkItemAsync(
         WorkItem workItem,
-        DateTimeOffset escalationThresholdUtc,
+        DateTimeOffset highPriorityEscalationThresholdUtc,
+        DateTimeOffset priorityIndependentEscalationThresholdUtc,
         CancellationToken cancellationToken)
     {
         var overdueStatusChanged = workItem.MarkOverdue();
 
-        var requiresEscalationNotification = string.Equals(
-            workItem.Priority,
-            "High",
-            StringComparison.Ordinal) &&
-            workItem.DueAtUtc <= escalationThresholdUtc;
+        var requiresEscalationNotification =
+            workItem.DueAtUtc <= priorityIndependentEscalationThresholdUtc ||
+            (string.Equals(workItem.Priority, "High", StringComparison.Ordinal) &&
+             workItem.DueAtUtc <= highPriorityEscalationThresholdUtc);
 
         // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
         var notificationSucceeded = requiresEscalationNotification
