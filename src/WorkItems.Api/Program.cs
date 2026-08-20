@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using WorkItems.Api;
 using WorkItems.Api.Data;
 using WorkItems.Api.Notifications;
 
@@ -18,6 +19,7 @@ builder.Services
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<INotificationGateway, DemoNotificationGateway>();
+builder.Services.AddScoped<OverdueWorkItemProcessor>();
 
 var app = builder.Build();
 

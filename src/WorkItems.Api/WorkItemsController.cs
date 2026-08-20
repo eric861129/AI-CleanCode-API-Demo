@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
-using WorkItems.Api.Notifications;
 
 namespace WorkItems.Api;
 
@@ -14,8 +13,8 @@ namespace WorkItems.Api;
 [Route("api/work-items")]
 public sealed class WorkItemsController(
     WorkItemsDbContext database,
-    INotificationGateway notificationGateway,
-    TimeProvider timeProvider) : ControllerBase
+    TimeProvider timeProvider,
+    OverdueWorkItemProcessor overdueWorkItemProcessor) : ControllerBase
 {
     /// <summary>
     /// 建立工作項目。
@@ -149,80 +148,10 @@ public sealed class WorkItemsController(
     public async Task<ActionResult<ProcessOverdueResponse>> ProcessOverdue(
         CancellationToken cancellationToken)
     {
-        var dueIncompleteWorkItems = await FindDueIncompleteWorkItemsAsync(cancellationToken);
-        var processingSummary = await ProcessDueIncompleteWorkItemsAsync(
-            dueIncompleteWorkItems,
-            cancellationToken);
-
-        // 通知必須先於狀態儲存；即使通知回報失敗，仍須儲存 Overdue 狀態。
-        await database.SaveChangesAsync(cancellationToken);
+        var processingSummary = await overdueWorkItemProcessor.ProcessAsync(cancellationToken);
 
         return Ok(processingSummary);
     }
-
-    private async Task<List<WorkItem>> FindDueIncompleteWorkItemsAsync(
-        CancellationToken cancellationToken)
-    {
-        var currentUtc = timeProvider.GetUtcNow();
-
-        // 不可排除已是 Overdue 的項目；重複執行仍須再次嘗試通知。
-        return await database.WorkItems
-            .Where(workItem => workItem.Status != "Completed" && workItem.DueAtUtc <= currentUtc)
-            .ToListAsync(cancellationToken);
-    }
-
-    private async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync(
-        IReadOnlyCollection<WorkItem> dueIncompleteWorkItems,
-        CancellationToken cancellationToken)
-    {
-        var processingResults = new List<DueIncompleteWorkItemProcessingResult>(
-            dueIncompleteWorkItems.Count);
-
-        foreach (var workItem in dueIncompleteWorkItems)
-        {
-            var processingResult = await ProcessDueIncompleteWorkItemAsync(
-                workItem,
-                cancellationToken);
-            processingResults.Add(processingResult);
-        }
-
-        return new ProcessOverdueResponse(
-            processingResults.Count(result => result.OverdueStatusChanged),
-            processingResults.Count,
-            processingResults.Count(result => !result.NotificationSucceeded),
-            processingResults
-                .Where(result => !result.NotificationSucceeded)
-                .Select(result => result.WorkItemId)
-                .ToArray());
-    }
-
-    private async Task<DueIncompleteWorkItemProcessingResult> ProcessDueIncompleteWorkItemAsync(
-        WorkItem workItem,
-        CancellationToken cancellationToken)
-    {
-        var overdueStatusChanged = workItem.MarkOverdue();
-
-        // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
-        var notificationSucceeded = await notificationGateway.SendOverdueAsync(
-            workItem,
-            cancellationToken);
-
-        return new DueIncompleteWorkItemProcessingResult(
-            workItem.Id,
-            overdueStatusChanged,
-            notificationSucceeded);
-    }
-
-    /// <summary>
-    /// 保存單筆到期未完成工作項目的處理結果，供批次摘要彙整使用。
-    /// </summary>
-    /// <param name="WorkItemId">工作項目識別碼。</param>
-    /// <param name="OverdueStatusChanged">本次是否將狀態改為逾期。</param>
-    /// <param name="NotificationSucceeded">本次通知是否成功。</param>
-    private sealed record DueIncompleteWorkItemProcessingResult(
-        Guid WorkItemId,
-        bool OverdueStatusChanged,
-        bool NotificationSucceeded);
 
     private static WorkItemResponse ToResponse(WorkItem item) =>
         new(

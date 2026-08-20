@@ -12,6 +12,30 @@ namespace WorkItems.Api.Tests;
 public sealed class ProcessOverdueBehaviorTests
 {
     [Fact]
+    public async Task OverdueWorkItemProcessor_ProcessesDueItemsThroughItsSinglePublicEntryPoint()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory();
+        var dueOpenItem = CreateWorkItem("邊界內新逾期", "Open", factory.UtcNow.AddHours(-2));
+        var dueOverdueItem = CreateWorkItem("邊界內已逾期", "Overdue", factory.UtcNow.AddHours(-1));
+        var futureItem = CreateWorkItem("邊界外未到期", "Open", factory.UtcNow.AddHours(1));
+        await SeedAsync(factory, cancellationToken, dueOpenItem, dueOverdueItem, futureItem);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var processor = scope.ServiceProvider.GetRequiredService<OverdueWorkItemProcessor>();
+
+        var summary = await processor.ProcessAsync(cancellationToken);
+
+        Assert.Equal(1, summary.ProcessedCount);
+        Assert.Equal(2, summary.NotificationAttemptCount);
+        Assert.Equal(0, summary.NotificationFailureCount);
+        Assert.Empty(summary.FailedNotificationWorkItemIds);
+        Assert.Equal(
+            new[] { dueOpenItem.Id, dueOverdueItem.Id }.Order().ToArray(),
+            factory.Notifications.AttemptedWorkItemIds.Order().ToArray());
+    }
+
+    [Fact]
     public async Task ProcessOverdue_ChangesOnlyDueIncompleteItemsAndReturnsStableSummary()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -167,8 +191,11 @@ public sealed class ProcessOverdueBehaviorTests
         var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
         var controller = new WorkItemsController(
             database,
-            factory.Notifications,
-            new FixedTimeProvider(factory.UtcNow));
+            new FixedTimeProvider(factory.UtcNow),
+            new OverdueWorkItemProcessor(
+                database,
+                factory.Notifications,
+                new FixedTimeProvider(factory.UtcNow)));
 
         var exception = await Assert.ThrowsAsync<OperationCanceledException>(
             () => controller.ProcessOverdue(cancellationToken));
