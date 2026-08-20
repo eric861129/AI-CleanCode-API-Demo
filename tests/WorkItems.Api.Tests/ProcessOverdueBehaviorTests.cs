@@ -114,6 +114,111 @@ public sealed class ProcessOverdueBehaviorTests
     }
 
     [Fact]
+    public async Task ProcessOverdue_HighPriorityExactly24HoursOverdue_UsesEscalationNotification()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scenario = await OverdueBehaviorScenario
+            .ForWorkItem(
+                title: "高優先序剛好逾期二十四小時",
+                priority: "High",
+                initialStatus: "Open")
+            .OverdueFor(TimeSpan.FromHours(24))
+            .NotificationReturns(succeeded: true)
+            .StartAsync(cancellationToken);
+
+        var summary = await scenario.ProcessOverdueAsync(cancellationToken);
+
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal([scenario.WorkItemId], scenario.EscalationNotificationWorkItemIds);
+        Assert.Empty(scenario.RegularOverdueNotificationWorkItemIds);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_HighPriorityOneMillisecondBefore24HourBoundary_UsesRegularOverdueNotification()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scenario = await OverdueBehaviorScenario
+            .ForWorkItem(
+                title: "高優先序距升級邊界一毫秒",
+                priority: "High",
+                initialStatus: "Open")
+            .OverdueFor(TimeSpan.FromHours(24) - TimeSpan.FromMilliseconds(1))
+            .NotificationReturns(succeeded: true)
+            .StartAsync(cancellationToken);
+
+        var summary = await scenario.ProcessOverdueAsync(cancellationToken);
+
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal([scenario.WorkItemId], scenario.RegularOverdueNotificationWorkItemIds);
+        Assert.Empty(scenario.EscalationNotificationWorkItemIds);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_NormalPriorityMoreThan24HoursOverdue_UsesRegularOverdueNotification()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scenario = await OverdueBehaviorScenario
+            .ForWorkItem(
+                title: "一般優先序逾期超過二十四小時",
+                priority: "Normal",
+                initialStatus: "Open")
+            .OverdueFor(TimeSpan.FromHours(25))
+            .NotificationReturns(succeeded: true)
+            .StartAsync(cancellationToken);
+
+        var summary = await scenario.ProcessOverdueAsync(cancellationToken);
+
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal([scenario.WorkItemId], scenario.RegularOverdueNotificationWorkItemIds);
+        Assert.Empty(scenario.EscalationNotificationWorkItemIds);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_AlreadyOverdueHighPriority_WhenRunAgain_UsesEscalationWithoutIncreasingProcessedCount()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scenario = await OverdueBehaviorScenario
+            .ForWorkItem(
+                title: "已逾期高優先序重跑",
+                priority: "High",
+                initialStatus: "Overdue")
+            .OverdueFor(TimeSpan.FromHours(24))
+            .NotificationReturns(succeeded: true)
+            .StartAsync(cancellationToken);
+
+        var summary = await scenario.ProcessOverdueAsync(cancellationToken);
+
+        Assert.Equal(0, summary.ProcessedCount);
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal([scenario.WorkItemId], scenario.EscalationNotificationWorkItemIds);
+        Assert.Empty(scenario.RegularOverdueNotificationWorkItemIds);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_WhenEscalationNotificationReturnsFalse_ReportsFailureAndPersistsOverdueStatus()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scenario = await OverdueBehaviorScenario
+            .ForWorkItem(
+                title: "升級通知失敗仍保存逾期狀態",
+                priority: "High",
+                initialStatus: "Open")
+            .OverdueFor(TimeSpan.FromHours(25))
+            .NotificationReturns(succeeded: false)
+            .StartAsync(cancellationToken);
+
+        var summary = await scenario.ProcessOverdueAsync(cancellationToken);
+
+        Assert.Equal(1, summary.ProcessedCount);
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal(1, summary.NotificationFailureCount);
+        Assert.Equal([scenario.WorkItemId], summary.FailedNotificationWorkItemIds);
+        Assert.Equal([scenario.WorkItemId], scenario.EscalationNotificationWorkItemIds);
+        Assert.Empty(scenario.RegularOverdueNotificationWorkItemIds);
+        Assert.Equal("Overdue", await scenario.ReadPersistedStatusAsync(cancellationToken));
+    }
+
+    [Fact]
     public async Task ProcessOverdue_WhenNotificationsFail_ReturnsFailedIdsInAttemptOrderAndPersistsStatuses()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -298,6 +403,114 @@ public sealed class ProcessOverdueBehaviorTests
         return await database.WorkItems
             .AsNoTracking()
             .ToDictionaryAsync(item => item.Id, item => item.Status, cancellationToken);
+    }
+
+    private sealed class OverdueBehaviorScenario : IDisposable
+    {
+        private readonly WorkItemsApiFactory factory;
+        private readonly HttpClient client;
+
+        private OverdueBehaviorScenario(
+            WorkItemsApiFactory factory,
+            HttpClient client,
+            Guid workItemId)
+        {
+            this.factory = factory;
+            this.client = client;
+            WorkItemId = workItemId;
+        }
+
+        public Guid WorkItemId { get; }
+
+        public IReadOnlyList<Guid> RegularOverdueNotificationWorkItemIds =>
+            factory.Notifications.OverdueWorkItemIds;
+
+        public IReadOnlyList<Guid> EscalationNotificationWorkItemIds =>
+            factory.Notifications.EscalatedWorkItemIds;
+
+        public static OverdueBehaviorScenarioBuilder ForWorkItem(
+            string title,
+            string priority,
+            string initialStatus) =>
+            new(title, priority, initialStatus);
+
+        public async Task<ProcessOverdueContract> ProcessOverdueAsync(
+            CancellationToken cancellationToken)
+        {
+            using var response = await client.PostAsync(
+                "/api/work-items/process-overdue",
+                null,
+                cancellationToken);
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<ProcessOverdueContract>(
+                       cancellationToken: cancellationToken)
+                   ?? throw new InvalidOperationException("逾期處理回應不得為空。");
+        }
+
+        public async Task<string> ReadPersistedStatusAsync(CancellationToken cancellationToken)
+        {
+            var statuses = await ReadStatusesAsync(factory, cancellationToken);
+            return statuses[WorkItemId];
+        }
+
+        public void Dispose()
+        {
+            client.Dispose();
+            factory.Dispose();
+        }
+
+        public sealed class OverdueBehaviorScenarioBuilder(
+            string title,
+            string priority,
+            string initialStatus)
+        {
+            private TimeSpan? overdueDuration;
+            private bool? notificationSucceeded;
+
+            public OverdueBehaviorScenarioBuilder OverdueFor(TimeSpan duration)
+            {
+                overdueDuration = duration;
+                return this;
+            }
+
+            public OverdueBehaviorScenarioBuilder NotificationReturns(bool succeeded)
+            {
+                notificationSucceeded = succeeded;
+                return this;
+            }
+
+            public async Task<OverdueBehaviorScenario> StartAsync(
+                CancellationToken cancellationToken)
+            {
+                var configuredOverdueDuration = overdueDuration ??
+                    throw new InvalidOperationException("測試情境必須指定逾期時間。");
+                var configuredNotificationResult = notificationSucceeded ??
+                    throw new InvalidOperationException("測試情境必須指定通知結果。");
+                var factory = new WorkItemsApiFactory(
+                    notificationHandler: (_, _) =>
+                        Task.FromResult(configuredNotificationResult));
+                HttpClient? client = null;
+
+                try
+                {
+                    var workItem = CreateWorkItem(
+                        title,
+                        initialStatus,
+                        factory.UtcNow.Subtract(configuredOverdueDuration),
+                        priority);
+                    await SeedAsync(factory, cancellationToken, workItem);
+                    client = factory.CreateClient();
+                    return new OverdueBehaviorScenario(factory, client, workItem.Id);
+                }
+                catch
+                {
+                    client?.Dispose();
+                    factory.Dispose();
+                    throw;
+                }
+            }
+        }
     }
 
     private sealed record ProcessOverdueContract(
