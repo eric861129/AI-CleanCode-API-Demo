@@ -99,6 +99,8 @@ public sealed class RecordingNotificationGateway(
     : INotificationGateway
 {
     private readonly ConcurrentQueue<Guid> attemptedWorkItemIds = new();
+    private readonly ConcurrentQueue<Guid> overdueAttemptedWorkItemIds = new();
+    private readonly ConcurrentQueue<Guid> escalationAttemptedWorkItemIds = new();
     private readonly Func<WorkItem, CancellationToken, Task<bool>> handler =
         notificationHandler ?? ((_, _) => Task.FromResult(true));
 
@@ -107,12 +109,37 @@ public sealed class RecordingNotificationGateway(
     /// </summary>
     public IReadOnlyList<Guid> AttemptedWorkItemIds => attemptedWorkItemIds.ToArray();
 
+    /// <summary>
+    /// 取得依發生順序記錄的一般逾期通知工作項目識別碼。
+    /// </summary>
+    public IReadOnlyList<Guid> OverdueAttemptedWorkItemIds =>
+        overdueAttemptedWorkItemIds.ToArray();
+
+    /// <summary>
+    /// 取得依發生順序記錄的升級通知工作項目識別碼。
+    /// </summary>
+    public IReadOnlyList<Guid> EscalationAttemptedWorkItemIds =>
+        escalationAttemptedWorkItemIds.ToArray();
+
     /// <inheritdoc />
     public async Task<bool> SendOverdueAsync(
         WorkItem workItem,
         CancellationToken cancellationToken)
     {
         attemptedWorkItemIds.Enqueue(workItem.Id);
+        overdueAttemptedWorkItemIds.Enqueue(workItem.Id);
+        return await handler(workItem, cancellationToken);
+    }
+
+    /// <summary>
+    /// 記錄升級通知嘗試，並執行測試指定的通知行為。
+    /// </summary>
+    public async Task<bool> SendEscalationAsync(
+        WorkItem workItem,
+        CancellationToken cancellationToken)
+    {
+        attemptedWorkItemIds.Enqueue(workItem.Id);
+        escalationAttemptedWorkItemIds.Enqueue(workItem.Id);
         return await handler(workItem, cancellationToken);
     }
 }
