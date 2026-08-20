@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WorkItems.Api;
 using WorkItems.Api.Data;
+using WorkItems.Api.EscalationRules;
 using WorkItems.Api.Notifications;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,9 @@ builder.Services
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<INotificationGateway, DemoNotificationGateway>();
+builder.Services.AddScoped<IWorkItemEscalationRule, HighPriorityEscalationRule>();
+builder.Services.AddScoped<IWorkItemEscalationRule, PriorityIndependentEscalationRule>();
+builder.Services.AddScoped<IWorkItemEscalationRule, UnassignedWorkItemEscalationRule>();
 builder.Services.AddScoped<OverdueWorkItemProcessor>();
 
 var app = builder.Build();
