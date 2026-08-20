@@ -97,9 +97,16 @@ public sealed class OverdueWorkItemProcessor(
     private static bool RequiresEscalationNotification(
         string priority,
         DateTimeOffset dueAtUtc,
-        DateTimeOffset currentUtc) =>
-        string.Equals(priority, "High", StringComparison.Ordinal) &&
-        dueAtUtc <= currentUtc.AddHours(-24);
+        DateTimeOffset currentUtc)
+    {
+        var overdueDuration = currentUtc - dueAtUtc;
+        var isHighPriorityAndAtLeast24HoursOverdue =
+            string.Equals(priority, "High", StringComparison.Ordinal) &&
+            overdueDuration >= TimeSpan.FromHours(24);
+        var isAtLeast72HoursOverdue = overdueDuration >= TimeSpan.FromHours(72);
+
+        return isHighPriorityAndAtLeast24HoursOverdue || isAtLeast72HoursOverdue;
+    }
 
     private sealed record DueIncompleteWorkItemProcessingResult(
         Guid WorkItemId,
