@@ -79,13 +79,14 @@ public sealed class OverdueWorkItemProcessor(
         CancellationToken cancellationToken)
     {
         var overdueStatusChanged = workItem.MarkOverdue();
-
-        // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
-        var notificationSucceeded = string.Equals(
+        var requiresEscalationNotification = string.Equals(
                 workItem.Priority,
                 "High",
                 StringComparison.Ordinal) &&
-            workItem.DueAtUtc <= escalationThresholdUtc
+            workItem.DueAtUtc <= escalationThresholdUtc;
+
+        // CQS 例外：固定的傳送命令邊界會回傳成功狀態，供失敗統計使用。
+        var notificationSucceeded = requiresEscalationNotification
                 ? await notificationGateway.SendEscalationAsync(workItem, cancellationToken)
                 : await notificationGateway.SendOverdueAsync(workItem, cancellationToken);
 
