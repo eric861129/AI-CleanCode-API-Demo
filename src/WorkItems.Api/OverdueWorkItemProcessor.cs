@@ -98,8 +98,9 @@ public sealed class OverdueWorkItemProcessor(
         string priority,
         DateTimeOffset dueAtUtc,
         DateTimeOffset currentUtc) =>
-        string.Equals(priority, "High", StringComparison.Ordinal) &&
-        dueAtUtc <= currentUtc.AddHours(-24);
+        dueAtUtc <= currentUtc.AddHours(-72) ||
+        (string.Equals(priority, "High", StringComparison.Ordinal) &&
+         dueAtUtc <= currentUtc.AddHours(-24));
 
     private sealed record DueIncompleteWorkItemProcessingResult(
         Guid WorkItemId,

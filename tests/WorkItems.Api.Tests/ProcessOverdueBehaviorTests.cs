@@ -174,6 +174,67 @@ public sealed class ProcessOverdueBehaviorTests
     }
 
     [Fact]
+    public async Task ProcessOverdue_NormalPriorityExactly72HoursOverdue_UsesEscalationNotification()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scenario = await OverdueBehaviorScenario
+            .ForWorkItem(
+                title: "一般優先序剛好逾期七十二小時",
+                priority: "Normal",
+                initialStatus: "Open")
+            .OverdueFor(TimeSpan.FromHours(72))
+            .NotificationReturns(succeeded: true)
+            .StartAsync(cancellationToken);
+
+        var summary = await scenario.ProcessOverdueAsync(cancellationToken);
+
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal([scenario.WorkItemId], scenario.EscalationNotificationWorkItemIds);
+        Assert.Empty(scenario.RegularOverdueNotificationWorkItemIds);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_NormalPriorityOneMillisecondBefore72HourBoundary_UsesRegularOverdueNotification()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scenario = await OverdueBehaviorScenario
+            .ForWorkItem(
+                title: "一般優先序距七十二小時邊界一毫秒",
+                priority: "Normal",
+                initialStatus: "Open")
+            .OverdueFor(TimeSpan.FromHours(72) - TimeSpan.FromMilliseconds(1))
+            .NotificationReturns(succeeded: true)
+            .StartAsync(cancellationToken);
+
+        var summary = await scenario.ProcessOverdueAsync(cancellationToken);
+
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal([scenario.WorkItemId], scenario.RegularOverdueNotificationWorkItemIds);
+        Assert.Empty(scenario.EscalationNotificationWorkItemIds);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_AlreadyOverdueNormalPriorityAt72Hours_WhenRunAgain_UsesEscalationWithoutIncreasingProcessedCount()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scenario = await OverdueBehaviorScenario
+            .ForWorkItem(
+                title: "已逾期一般優先序七十二小時重跑",
+                priority: "Normal",
+                initialStatus: "Overdue")
+            .OverdueFor(TimeSpan.FromHours(72))
+            .NotificationReturns(succeeded: true)
+            .StartAsync(cancellationToken);
+
+        var summary = await scenario.ProcessOverdueAsync(cancellationToken);
+
+        Assert.Equal(0, summary.ProcessedCount);
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal([scenario.WorkItemId], scenario.EscalationNotificationWorkItemIds);
+        Assert.Empty(scenario.RegularOverdueNotificationWorkItemIds);
+    }
+
+    [Fact]
     public async Task ProcessOverdue_AlreadyOverdueHighPriority_WhenRunAgain_UsesEscalationWithoutIncreasingProcessedCount()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
