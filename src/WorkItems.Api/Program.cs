@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using WorkItems.Api;
 using WorkItems.Api.Data;
 using WorkItems.Api.Notifications;
+using WorkItems.Api.Policies;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,8 @@ builder.Services
         "通知失敗標記不可為空白。")
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<ServiceLevelEscalationPolicy>();
+builder.Services.AddSingleton<AssignmentManagementEscalationPolicy>();
 builder.Services.AddScoped<INotificationGateway, DemoNotificationGateway>();
 builder.Services.AddScoped<OverdueWorkItemProcessor>();
 

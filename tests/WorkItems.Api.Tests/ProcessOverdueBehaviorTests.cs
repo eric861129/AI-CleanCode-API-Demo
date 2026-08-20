@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
+using WorkItems.Api.Policies;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
@@ -122,6 +123,7 @@ public sealed class ProcessOverdueBehaviorTests
                 title: "高優先序剛好逾期二十四小時",
                 priority: "High",
                 initialStatus: "Open")
+            .AssignedTo("service-level-owner@example.test")
             .OverdueFor(TimeSpan.FromHours(24))
             .NotificationReturns(succeeded: true)
             .StartAsync(cancellationToken);
@@ -142,6 +144,7 @@ public sealed class ProcessOverdueBehaviorTests
                 title: "高優先序距升級邊界一毫秒",
                 priority: "High",
                 initialStatus: "Open")
+            .AssignedTo("service-level-owner@example.test")
             .OverdueFor(TimeSpan.FromHours(24) - TimeSpan.FromMilliseconds(1))
             .NotificationReturns(succeeded: true)
             .StartAsync(cancellationToken);
@@ -162,6 +165,7 @@ public sealed class ProcessOverdueBehaviorTests
                 title: "一般優先序逾期超過二十四小時",
                 priority: "Normal",
                 initialStatus: "Open")
+            .AssignedTo("service-level-owner@example.test")
             .OverdueFor(TimeSpan.FromHours(25))
             .NotificationReturns(succeeded: true)
             .StartAsync(cancellationToken);
@@ -182,6 +186,7 @@ public sealed class ProcessOverdueBehaviorTests
                 title: "一般優先序剛好逾期七十二小時",
                 priority: "Normal",
                 initialStatus: "Open")
+            .AssignedTo("service-level-owner@example.test")
             .OverdueFor(TimeSpan.FromHours(72))
             .NotificationReturns(succeeded: true)
             .StartAsync(cancellationToken);
@@ -202,6 +207,7 @@ public sealed class ProcessOverdueBehaviorTests
                 title: "一般優先序距升級邊界一毫秒",
                 priority: "Normal",
                 initialStatus: "Open")
+            .AssignedTo("service-level-owner@example.test")
             .OverdueFor(TimeSpan.FromHours(72) - TimeSpan.FromMilliseconds(1))
             .NotificationReturns(succeeded: true)
             .StartAsync(cancellationToken);
@@ -222,6 +228,7 @@ public sealed class ProcessOverdueBehaviorTests
                 title: "已逾期高優先序重跑",
                 priority: "High",
                 initialStatus: "Overdue")
+            .AssignedTo("service-level-owner@example.test")
             .OverdueFor(TimeSpan.FromHours(24))
             .NotificationReturns(succeeded: true)
             .StartAsync(cancellationToken);
@@ -232,6 +239,47 @@ public sealed class ProcessOverdueBehaviorTests
         Assert.Equal(1, summary.NotificationAttemptCount);
         Assert.Equal([scenario.WorkItemId], scenario.EscalationNotificationWorkItemIds);
         Assert.Empty(scenario.RegularOverdueNotificationWorkItemIds);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_UnassignedNormalPriorityExactlyDue_UsesEscalationNotification()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scenario = await OverdueBehaviorScenario
+            .ForWorkItem(
+                title: "未指派一般優先序剛好到期",
+                priority: "Normal",
+                initialStatus: "Open")
+            .OverdueFor(TimeSpan.Zero)
+            .NotificationReturns(succeeded: true)
+            .StartAsync(cancellationToken);
+
+        var summary = await scenario.ProcessOverdueAsync(cancellationToken);
+
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal([scenario.WorkItemId], scenario.EscalationNotificationWorkItemIds);
+        Assert.Empty(scenario.RegularOverdueNotificationWorkItemIds);
+    }
+
+    [Fact]
+    public async Task ProcessOverdue_AssignedNormalPriorityExactlyDue_UsesRegularOverdueNotification()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scenario = await OverdueBehaviorScenario
+            .ForWorkItem(
+                title: "已指派一般優先序剛好到期",
+                priority: "Normal",
+                initialStatus: "Open")
+            .AssignedTo("assignment-owner@example.test")
+            .OverdueFor(TimeSpan.Zero)
+            .NotificationReturns(succeeded: true)
+            .StartAsync(cancellationToken);
+
+        var summary = await scenario.ProcessOverdueAsync(cancellationToken);
+
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal([scenario.WorkItemId], scenario.RegularOverdueNotificationWorkItemIds);
+        Assert.Empty(scenario.EscalationNotificationWorkItemIds);
     }
 
     [Fact]
@@ -340,7 +388,9 @@ public sealed class ProcessOverdueBehaviorTests
             new OverdueWorkItemProcessor(
                 database,
                 factory.Notifications,
-                new FixedTimeProvider(factory.UtcNow)));
+                new FixedTimeProvider(factory.UtcNow),
+                new ServiceLevelEscalationPolicy(),
+                new AssignmentManagementEscalationPolicy()));
 
         var exception = await Assert.ThrowsAsync<OperationCanceledException>(
             () => controller.ProcessOverdue(cancellationToken));
@@ -505,8 +555,15 @@ public sealed class ProcessOverdueBehaviorTests
             string priority,
             string initialStatus)
         {
+            private string? assignee;
             private TimeSpan? overdueDuration;
             private bool? notificationSucceeded;
+
+            public OverdueBehaviorScenarioBuilder AssignedTo(string assignedUser)
+            {
+                assignee = assignedUser;
+                return this;
+            }
 
             public OverdueBehaviorScenarioBuilder OverdueFor(TimeSpan duration)
             {
@@ -539,6 +596,11 @@ public sealed class ProcessOverdueBehaviorTests
                         initialStatus,
                         factory.UtcNow.Subtract(configuredOverdueDuration),
                         priority);
+                    if (assignee is not null)
+                    {
+                        workItem.AssignTo(assignee);
+                    }
+
                     await SeedAsync(factory, cancellationToken, workItem);
                     client = factory.CreateClient();
                     return new OverdueBehaviorScenario(factory, client, workItem.Id);
