@@ -31,7 +31,16 @@ public interface INotificationGateway
     /// <param name="cancellationToken">取消權杖。</param>
     /// <returns>通知成功時為 <see langword="true"/>；失敗時為 <see langword="false"/>。</returns>
     Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// 傳送高優先逾期工作項目的升級通知。
+    /// </summary>
+    /// <param name="workItem">要通知的工作項目。</param>
+    /// <param name="cancellationToken">取消權杖。</param>
+    /// <returns>通知成功時為 <see langword="true"/>；失敗時為 <see langword="false"/>。</returns>
+    Task<bool> SendEscalationAsync(WorkItem workItem, CancellationToken cancellationToken);
 }
+
 /// <summary>
 /// 提供本機範例使用的決定性通知 Gateway。
 /// </summary>
@@ -41,7 +50,16 @@ public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> op
     private readonly DemoNotificationOptions notificationOptions = options.Value;
 
     /// <inheritdoc />
-    public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken)
+    public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken) =>
+        GetNotificationResult(workItem, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<bool> SendEscalationAsync(WorkItem workItem, CancellationToken cancellationToken) =>
+        GetNotificationResult(workItem, cancellationToken);
+
+    private Task<bool> GetNotificationResult(
+        WorkItem workItem,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
