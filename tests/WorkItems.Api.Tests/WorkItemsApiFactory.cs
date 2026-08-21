@@ -65,8 +65,8 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(timeProvider);
 
-            services.RemoveAll<INotificationGateway>();
-            services.AddSingleton<INotificationGateway>(notificationGateway);
+            services.RemoveAll<IWorkItemNotificationSender>();
+            services.AddSingleton<IWorkItemNotificationSender>(notificationGateway);
         });
     }
 
@@ -96,7 +96,7 @@ public sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
 /// </summary>
 public sealed class RecordingNotificationGateway(
     Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null)
-    : INotificationGateway
+    : IWorkItemNotificationSender
 {
     private readonly ConcurrentQueue<Guid> attemptedWorkItemIds = new();
     private readonly ConcurrentQueue<Guid> overdueWorkItemIds = new();
