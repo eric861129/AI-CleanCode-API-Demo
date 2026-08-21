@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using WorkItems.Api.Models;
 using WorkItems.Api.Notifications;
+using WorkItems.Api.Ports;
 
 namespace WorkItems.Api.Tests;
 
@@ -65,8 +66,8 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(timeProvider);
 
-            services.RemoveAll<INotificationGateway>();
-            services.AddSingleton<INotificationGateway>(notificationGateway);
+            services.RemoveAll<IOverdueNotificationPort>();
+            services.AddSingleton<IOverdueNotificationPort>(notificationGateway);
         });
     }
 
@@ -96,7 +97,7 @@ public sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
 /// </summary>
 public sealed class RecordingNotificationGateway(
     Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null)
-    : INotificationGateway
+    : IOverdueNotificationPort
 {
     private readonly ConcurrentQueue<Guid> attemptedWorkItemIds = new();
     private readonly ConcurrentQueue<Guid> overdueWorkItemIds = new();

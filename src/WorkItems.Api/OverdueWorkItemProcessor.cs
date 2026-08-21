@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
-using WorkItems.Api.Notifications;
 using WorkItems.Api.Policies;
+using WorkItems.Api.Ports;
 
 namespace WorkItems.Api;
 
@@ -12,7 +12,7 @@ namespace WorkItems.Api;
 /// </summary>
 public sealed class OverdueWorkItemProcessor(
     WorkItemsDbContext database,
-    INotificationGateway notificationGateway,
+    IOverdueNotificationPort notificationPort,
     TimeProvider timeProvider,
     ServiceLevelEscalationPolicy serviceLevelEscalationPolicy,
     AssignmentManagementEscalationPolicy assignmentManagementEscalationPolicy)
@@ -95,8 +95,8 @@ public sealed class OverdueWorkItemProcessor(
                 currentUtc);
 
         var notificationSucceeded = requiresEscalationNotification
-                ? await notificationGateway.SendEscalationAsync(workItem, cancellationToken)
-                : await notificationGateway.SendOverdueAsync(workItem, cancellationToken);
+                ? await notificationPort.SendEscalationAsync(workItem, cancellationToken)
+                : await notificationPort.SendOverdueAsync(workItem, cancellationToken);
 
         return new DueIncompleteWorkItemProcessingResult(
             workItem.Id,
