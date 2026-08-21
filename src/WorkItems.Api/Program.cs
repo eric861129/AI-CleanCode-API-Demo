@@ -19,7 +19,31 @@ builder.Services
         "通知失敗標記不可為空白。")
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<INotificationGateway, DemoNotificationGateway>();
+builder.Services.AddScoped<DemoNotificationGateway>();
+builder.Services.AddScoped<QueuedNotificationGateway>();
+builder.Services.AddScoped<INotificationGateway>(serviceProvider =>
+{
+    var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+    var configuredProvider = configuration["Notification:Provider"];
+
+    if (string.IsNullOrWhiteSpace(configuredProvider) ||
+        string.Equals(configuredProvider, "Demo", StringComparison.OrdinalIgnoreCase))
+    {
+        return serviceProvider.GetRequiredService<DemoNotificationGateway>();
+    }
+
+    if (string.Equals(configuredProvider, "Queued", StringComparison.OrdinalIgnoreCase))
+    {
+        return serviceProvider.GetRequiredService<QueuedNotificationGateway>();
+    }
+
+    throw new InvalidOperationException($"不支援的通知 Provider：{configuredProvider}。");
+});
+
+builder.Services.AddScoped<IOverdueNotificationGateway>(serviceProvider =>
+    serviceProvider.GetRequiredService<INotificationGateway>());
+builder.Services.AddScoped<IEscalationNotificationGateway>(serviceProvider =>
+    serviceProvider.GetRequiredService<INotificationGateway>());
 builder.Services.AddSingleton<ServiceLevelEscalationPolicy>();
 builder.Services.AddSingleton<AssignmentManagementEscalationPolicy>();
 builder.Services.AddScoped<OverdueWorkItemProcessor>();
