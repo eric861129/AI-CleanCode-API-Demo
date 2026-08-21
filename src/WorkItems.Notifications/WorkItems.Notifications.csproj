@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>WorkItems.Api.Notifications</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WorkItems.WorkItemManagement\WorkItems.WorkItemManagement.csproj" />
+  </ItemGroup>
+</Project>

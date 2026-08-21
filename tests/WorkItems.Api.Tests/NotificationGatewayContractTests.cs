@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Options;
 using WorkItems.Api.Models;
 using WorkItems.Api.Notifications;
 using Xunit;
@@ -87,11 +86,11 @@ public abstract class NotificationGatewayContractTests
 public sealed class DemoNotificationGatewayContractTests : NotificationGatewayContractTests
 {
     protected override IWorkItemNotificationSender CreateSender() =>
-        new DemoNotificationGateway(Options.Create(new DemoNotificationOptions()));
+        new DemoNotificationGateway(new DemoNotificationOptions().FailureTitleMarker);
 }
 
 public sealed class QueuedNotificationGatewayContractTests : NotificationGatewayContractTests
 {
     protected override IWorkItemNotificationSender CreateSender() =>
-        new QueuedNotificationGateway(Options.Create(new QueuedNotificationOptions()));
+        new QueuedNotificationGateway(new QueuedNotificationOptions().FailureTitleMarker);
 }

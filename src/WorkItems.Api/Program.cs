@@ -33,8 +33,20 @@ builder.Services
         "通知失敗標記不可為空白。")
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<DemoNotificationGateway>();
-builder.Services.AddScoped<QueuedNotificationGateway>();
+builder.Services.AddScoped(serviceProvider =>
+{
+    var options = serviceProvider.GetRequiredService<
+        Microsoft.Extensions.Options.IOptions<DemoNotificationOptions>>().Value;
+
+    return new DemoNotificationGateway(options.FailureTitleMarker);
+});
+builder.Services.AddScoped(serviceProvider =>
+{
+    var options = serviceProvider.GetRequiredService<
+        Microsoft.Extensions.Options.IOptions<QueuedNotificationOptions>>().Value;
+
+    return new QueuedNotificationGateway(options.FailureTitleMarker);
+});
 builder.Services.AddScoped<IWorkItemNotificationSender>(serviceProvider =>
 {
     var options = serviceProvider.GetRequiredService<

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>WorkItems.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WorkItems.Notifications\WorkItems.Notifications.csproj" />
+    <ProjectReference Include="..\WorkItems.Persistence\WorkItems.Persistence.csproj" />
+    <ProjectReference Include="..\WorkItems.ServiceLevelReporting\WorkItems.ServiceLevelReporting.csproj" />
+    <ProjectReference Include="..\WorkItems.WorkItemManagement\WorkItems.WorkItemManagement.csproj" />
+  </ItemGroup>
+</Project>

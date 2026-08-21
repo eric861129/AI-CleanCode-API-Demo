@@ -150,7 +150,11 @@ public sealed class WorkItemsController(
     {
         var processingSummary = await overdueWorkItemProcessor.ProcessAsync(cancellationToken);
 
-        return Ok(processingSummary);
+        return Ok(new ProcessOverdueResponse(
+            processingSummary.ProcessedCount,
+            processingSummary.NotificationAttemptCount,
+            processingSummary.NotificationFailureCount,
+            processingSummary.FailedNotificationWorkItemIds));
     }
 
     private static WorkItemResponse ToResponse(WorkItem item) =>

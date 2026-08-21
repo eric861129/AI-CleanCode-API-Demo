@@ -4,6 +4,12 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WorkItems.Notifications\WorkItems.Notifications.csproj" />
+    <ProjectReference Include="..\WorkItems.OverdueProcessing\WorkItems.OverdueProcessing.csproj" />
+    <ProjectReference Include="..\WorkItems.Persistence\WorkItems.Persistence.csproj" />
+    <ProjectReference Include="..\WorkItems.ServiceLevelReporting\WorkItems.ServiceLevelReporting.csproj" />
+    <ProjectReference Include="..\WorkItems.WorkItemManagement\WorkItems.WorkItemManagement.csproj" />
   </ItemGroup>
 </Project>
