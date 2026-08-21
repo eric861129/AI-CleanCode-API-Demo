@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>WorkItems.Application</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WorkItems.Domain\WorkItems.Domain.csproj" />
+    <ProjectReference Include="..\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj" />
+  </ItemGroup>
+</Project>

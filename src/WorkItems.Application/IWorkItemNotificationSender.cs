@@ -1,6 +1,6 @@
-using WorkItems.Api.Models;
+using WorkItems.Domain.Models;
 
-namespace WorkItems.Api;
+namespace WorkItems.Application;
 
 /// <summary>
 /// 定義逾期處理流程需要的工作項目通知能力。

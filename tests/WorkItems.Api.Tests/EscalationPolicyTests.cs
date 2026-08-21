@@ -1,4 +1,4 @@
-using WorkItems.Api.Policies;
+using WorkItems.Domain.Policies;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
