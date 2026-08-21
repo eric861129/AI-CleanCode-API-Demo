@@ -389,6 +389,7 @@ public sealed class ProcessOverdueBehaviorTests
             new OverdueWorkItemProcessor(
                 database,
                 factory.Notifications,
+                factory.Notifications,
                 new FixedTimeProvider(factory.UtcNow),
                 new ServiceLevelEscalationPolicy(),
                 new AssignmentManagementEscalationPolicy()));

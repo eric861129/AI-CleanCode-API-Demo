@@ -20,9 +20,9 @@ public sealed class DemoNotificationOptions
 }
 
 /// <summary>
-/// 定義逾期通知的傳送入口。
+/// 定義一般逾期通知的傳送角色。
 /// </summary>
-public interface INotificationGateway
+public interface IOverdueNotificationSender
 {
     /// <summary>
     /// 傳送工作項目逾期通知。
@@ -31,15 +31,28 @@ public interface INotificationGateway
     /// <param name="cancellationToken">取消權杖。</param>
     /// <returns>通知成功時為 <see langword="true"/>；失敗時為 <see langword="false"/>。</returns>
     Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken);
+}
 
+/// <summary>
+/// 定義逾期升級通知的傳送角色。
+/// </summary>
+public interface IEscalationNotificationSender
+{
     /// <summary>
-    /// 傳送高優先序工作項目的逾期升級通知。
+    /// 傳送工作項目的逾期升級通知。
     /// </summary>
     /// <param name="workItem">要通知的工作項目。</param>
     /// <param name="cancellationToken">取消權杖。</param>
     /// <returns>通知成功時為 <see langword="true"/>；失敗時為 <see langword="false"/>。</returns>
     Task<bool> SendEscalationAsync(WorkItem workItem, CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// 定義同時支援一般逾期與升級通知的完整供應商能力。
+/// </summary>
+public interface INotificationGateway
+    : IOverdueNotificationSender, IEscalationNotificationSender;
+
 /// <summary>
 /// 提供本機範例使用的決定性通知 Gateway。
 /// </summary>
@@ -55,6 +68,31 @@ public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> op
 
         var succeeded = !workItem.Title.Contains(
             notificationOptions.FailureTitleMarker,
+            StringComparison.OrdinalIgnoreCase);
+        return Task.FromResult(succeeded);
+    }
+
+    /// <inheritdoc />
+    public Task<bool> SendEscalationAsync(
+        WorkItem workItem,
+        CancellationToken cancellationToken) =>
+        SendOverdueAsync(workItem, cancellationToken);
+}
+
+/// <summary>
+/// 提供佇列通知情境使用的決定性通知 Gateway，不執行真實網路或背景工作。
+/// </summary>
+public sealed class QueuedNotificationGateway : INotificationGateway
+{
+    private const string FailureTitleMarker = "[notify-fail]";
+
+    /// <inheritdoc />
+    public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var succeeded = !workItem.Title.Contains(
+            FailureTitleMarker,
             StringComparison.OrdinalIgnoreCase);
         return Task.FromResult(succeeded);
     }
