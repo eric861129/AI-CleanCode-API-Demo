@@ -66,7 +66,11 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<TimeProvider>(timeProvider);
 
             services.RemoveAll<INotificationGateway>();
+            services.RemoveAll<IOverdueNotificationGateway>();
+            services.RemoveAll<IEscalationNotificationGateway>();
             services.AddSingleton<INotificationGateway>(notificationGateway);
+            services.AddSingleton<IOverdueNotificationGateway>(notificationGateway);
+            services.AddSingleton<IEscalationNotificationGateway>(notificationGateway);
         });
     }
 

@@ -12,7 +12,8 @@ namespace WorkItems.Api;
 /// </summary>
 public sealed class OverdueWorkItemProcessor(
     WorkItemsDbContext database,
-    INotificationGateway notificationGateway,
+    IOverdueNotificationGateway overdueNotifications,
+    IEscalationNotificationGateway escalationNotifications,
     TimeProvider timeProvider,
     ServiceLevelEscalationPolicy serviceLevelEscalationPolicy,
     AssignmentManagementEscalationPolicy assignmentManagementEscalationPolicy)
@@ -95,8 +96,8 @@ public sealed class OverdueWorkItemProcessor(
                 currentUtc);
 
         var notificationSucceeded = requiresEscalationNotification
-                ? await notificationGateway.SendEscalationAsync(workItem, cancellationToken)
-                : await notificationGateway.SendOverdueAsync(workItem, cancellationToken);
+                ? await escalationNotifications.SendEscalationAsync(workItem, cancellationToken)
+                : await overdueNotifications.SendOverdueAsync(workItem, cancellationToken);
 
         return new DueIncompleteWorkItemProcessingResult(
             workItem.Id,
