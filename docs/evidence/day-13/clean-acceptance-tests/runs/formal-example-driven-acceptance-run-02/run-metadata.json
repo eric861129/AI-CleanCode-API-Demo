@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-08-20T13:47:02.3785801+08:00",
+  "finishedAt": "2026-08-20T13:58:19.3285859+08:00",
+  "durationSeconds": 676.95,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "workspace-write",
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-13-example-driven-acceptance-run-03",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-13\\clean-acceptance-tests\\prompts\\example-driven-acceptance.md",
+  "promptSha256": "6bf87e3d8ab6ec833685f462778be17aec6e1f7f46a91ed34ee9d72da32177e2",
+  "headBefore": "9b8c94c79a18eea24645aaee268e81783d94886f",
+  "headAfter": "9b8c94c79a18eea24645aaee268e81783d94886f",
+  "exitCode": 0
+}

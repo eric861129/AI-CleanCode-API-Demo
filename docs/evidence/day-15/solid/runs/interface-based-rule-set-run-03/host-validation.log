@@ -1,0 +1,38 @@
+CANDIDATE_HEAD=c57dddd37d1f41bd43252d81d1d21d8cfa757ae3
+BASE_COMMIT=fb22f445f383c7977dfac71f35cc028b0ca53e00
+CHANGED_FILES=src/WorkItems.Api/Escalation/HighPriorityOverdueEscalationRule.cs,src/WorkItems.Api/Escalation/IEscalationRule.cs,src/WorkItems.Api/Escalation/PriorityIndependentOverdueEscalationRule.cs,src/WorkItems.Api/Escalation/UnassignedWorkItemEscalationRule.cs,src/WorkItems.Api/OverdueWorkItemProcessor.cs,src/WorkItems.Api/Program.cs,tests/WorkItems.Api.Tests/ProcessOverdueBehaviorTests.cs
+  正在判斷要還原的專案...
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-15\interface-based-rule-set-run-03\src\WorkItems.Api\WorkItems.Api.csproj (230 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-15\interface-based-rule-set-run-03\tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj (367 毫秒 內)。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-15\interface-based-rule-set-run-03\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-15\interface-based-rule-set-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:02.11
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-15\interface-based-rule-set-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-15\interface-based-rule-set-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (2s 985ms)
+
+測試回合摘要： 成功!
+  總計: 27
+  失敗: 0
+  已成功: 27
+  已略過: 0
+  期間: 3s 249ms
+{
+  "baseUrl": "http://127.0.0.1:5199",
+  "runId": "5d8149d0",
+  "createdIds": [
+    "93784f21-1ef3-4b0f-9964-f20570731cfd",
+    "ab9452f8-37da-48b1-866a-3144dc65e737",
+    "ce6f8720-bb73-432d-9c80-725ce4c2810b"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

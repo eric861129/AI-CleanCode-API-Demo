@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-08-20T11:19:43.4764316+08:00",
+  "finishedAt": "2026-08-20T11:27:34.7941702+08:00",
+  "durationSeconds": 471.318,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "workspace-write",
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-12-direct-run-03",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-12\\testing-disciplines\\prompts\\direct-completion.md",
+  "promptSha256": "7a5c60394615c783a0d50da5829301ac1ebf3a78c65a14a57b628fe3bd53a2ff",
+  "headBefore": "fc06aa4f02840c0afb5008043b5f219787db8fb9",
+  "headAfter": "fc06aa4f02840c0afb5008043b5f219787db8fb9",
+  "exitCode": 0
+}

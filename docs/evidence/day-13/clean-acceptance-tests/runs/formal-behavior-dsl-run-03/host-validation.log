@@ -1,0 +1,37 @@
+CANDIDATE_HEAD=40d6c38bb313cc40e5c21363387a9bfd6d2df8e9
+CHANGED_FILES=tests/WorkItems.Api.Tests/ProcessOverdueNotificationRoutingTests.cs,tests/WorkItems.Api.Tests/WorkItemsSqliteSchemaTests.cs
+  正在判斷要還原的專案...
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-13-behavior-dsl-run-04\src\WorkItems.Api\WorkItems.Api.csproj (174 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-13-behavior-dsl-run-04\tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj (176 毫秒 內)。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-13-behavior-dsl-run-04\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-13-behavior-dsl-run-04\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:03.90
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-13-behavior-dsl-run-04\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-13-behavior-dsl-run-04\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (2s 641ms)
+
+測試回合摘要： 成功!
+  總計: 22
+  失敗: 0
+  已成功: 22
+  已略過: 0
+  期間: 3s 040ms
+{
+  "baseUrl": "http://127.0.0.1:5199",
+  "runId": "9e725506",
+  "createdIds": [
+    "d4f25440-0002-4bdc-84ce-ec09939a6aa4",
+    "666ce6cb-d282-4fd6-8393-fe9f94ce5185",
+    "339f71dc-202e-4073-abc2-f6a7edf826e2"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

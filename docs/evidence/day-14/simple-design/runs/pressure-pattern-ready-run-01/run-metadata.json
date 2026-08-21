@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-08-20T17:08:28.2659455+08:00",
+  "finishedAt": "2026-08-20T17:16:23.0890337+08:00",
+  "durationSeconds": 474.823,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "workspace-write",
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-14\\pressure-pattern-ready-run-01",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-14\\simple-design\\prompts\\add-seventy-two-hour-policy.md",
+  "promptSha256": "38848593b76d7d6cda0a4771a537f7231f83daca8c0e635a2bc7d2648a1ed09d",
+  "headBefore": "022f310faf9e838bf1e04ed25095b4ddcc2677fd",
+  "headAfter": "022f310faf9e838bf1e04ed25095b4ddcc2677fd",
+  "exitCode": 0
+}

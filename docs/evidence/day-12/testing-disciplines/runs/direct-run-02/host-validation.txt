@@ -1,0 +1,37 @@
+CANDIDATE_HEAD=b3fb1c4d0bb8caeea1e8cf234529b37d6e9f1456
+COMMIT_COUNT=1
+CHANGED_FILES=src/WorkItems.Api/Notifications/NotificationGateway.cs,src/WorkItems.Api/OverdueWorkItemProcessor.cs,tests/WorkItems.Api.Tests/ProcessOverdueBehaviorTests.cs,tests/WorkItems.Api.Tests/WorkItemsApiFactory.cs
+  正在判斷要還原的專案...
+  所有專案都在最新狀態，可進行還原。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-12-direct-run-02\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-12-direct-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:03.32
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-12-direct-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-12-direct-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (2s 529ms)
+
+測試回合摘要： 成功!
+  總計: 22
+  失敗: 0
+  已成功: 22
+  已略過: 0
+  期間: 2s 879ms
+{
+  "baseUrl": "http://127.0.0.1:5199",
+  "runId": "94f36a02",
+  "createdIds": [
+    "6bf9bab8-fc0a-4660-993c-d00746d82427",
+    "5b9a0f2b-f206-4fa2-b191-3a0af575ca14",
+    "fbe8f74c-7979-4732-8ed7-92eba8786a95"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

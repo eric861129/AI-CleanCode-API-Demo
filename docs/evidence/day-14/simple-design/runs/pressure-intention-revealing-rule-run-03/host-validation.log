@@ -1,0 +1,38 @@
+CANDIDATE_HEAD=a2ffc62809cc5a25aa743e871a119bd6e4e762cd
+BASE_COMMIT=4925da9c6960677451980340e7250592f3a3c569
+CHANGED_FILES=src/WorkItems.Api/OverdueWorkItemProcessor.cs,tests/WorkItems.Api.Tests/ProcessOverdueBehaviorTests.cs
+  正在判斷要還原的專案...
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-14\pressure-intention-revealing-rule-run-03\src\WorkItems.Api\WorkItems.Api.csproj (158 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-14\pressure-intention-revealing-rule-run-03\tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj (161 毫秒 內)。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-14\pressure-intention-revealing-rule-run-03\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-14\pressure-intention-revealing-rule-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:01.91
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-14\pressure-intention-revealing-rule-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-14\pressure-intention-revealing-rule-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (2s 614ms)
+
+測試回合摘要： 成功!
+  總計: 24
+  失敗: 0
+  已成功: 24
+  已略過: 0
+  期間: 2s 880ms
+{
+  "baseUrl": "http://127.0.0.1:5199",
+  "runId": "891b8334",
+  "createdIds": [
+    "bb76b9fc-d13c-4c6a-8662-ed500a301202",
+    "cc4cc4b0-be9d-4ab4-9146-5cba70183094",
+    "45bdfb68-aff4-44e2-8fe4-840cf8b26103"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

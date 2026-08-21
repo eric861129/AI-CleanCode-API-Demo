@@ -1,0 +1,9 @@
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-13-example-driven-acceptance-run-04\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-13-example-driven-acceptance-run-04\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (2s 213ms)
+
+測試回合摘要： 成功!
+  總計: 20
+  失敗: 0
+  已成功: 20
+  已略過: 0
+  期間: 2s 404ms

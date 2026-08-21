@@ -1,0 +1,37 @@
+CANDIDATE_HEAD=70a4fdc6d663af5e4cd2b70f35fd9b22d99f9208
+CHANGED_FILES=src/WorkItems.Api/OverdueWorkItemProcessor.cs
+  正在判斷要還原的專案...
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-intention-revealing-rule-run-03\src\WorkItems.Api\WorkItems.Api.csproj (351 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-intention-revealing-rule-run-03\tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj (440 毫秒 內)。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-intention-revealing-rule-run-03\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-intention-revealing-rule-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:03.46
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-intention-revealing-rule-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-intention-revealing-rule-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (4s 764ms)
+
+測試回合摘要： 成功!
+  總計: 19
+  失敗: 0
+  已成功: 19
+  已略過: 0
+  期間: 5s 363ms
+{
+  "baseUrl": "http://127.0.0.1:5199",
+  "runId": "d54bc132",
+  "createdIds": [
+    "c9848a49-c712-4272-ab0b-fd84efd86aac",
+    "1659bdf6-d4a1-4650-b780-d94fd9c7d3fb",
+    "bfb69ae6-d0d9-45fe-84e0-f5594ba65501"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

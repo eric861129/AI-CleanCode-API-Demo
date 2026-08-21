@@ -1,0 +1,38 @@
+CANDIDATE_HEAD=c71cd3a57b866533a7547b8dc41c883250c4477c
+BASE_COMMIT=ccbc136daa59cfcd430d44ebd4cb62b57b4ab72d
+CHANGED_FILES=src/WorkItems.Api/Notifications/NotificationGateway.cs,src/WorkItems.Api/OverdueWorkItemProcessor.cs,src/WorkItems.Api/Ports/IOverdueNotificationPort.cs,src/WorkItems.Api/Program.cs,src/WorkItems.Api/appsettings.json,tests/WorkItems.Api.Tests/NotificationProviderContractTests.cs,tests/WorkItems.Api.Tests/NotificationProviderSelectionTests.cs,tests/WorkItems.Api.Tests/WorkItemsApiFactory.cs
+  正在判斷要還原的專案...
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-16\contract-first-consumer-port-run-01\src\WorkItems.Api\WorkItems.Api.csproj (402 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-16\contract-first-consumer-port-run-01\tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj (614 毫秒 內)。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-16\contract-first-consumer-port-run-01\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-16\contract-first-consumer-port-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:04.02
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-16\contract-first-consumer-port-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-16\contract-first-consumer-port-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (5s 651ms)
+
+測試回合摘要： 成功!
+  總計: 52
+  失敗: 0
+  已成功: 52
+  已略過: 0
+  期間: 6s 186ms
+{
+  "baseUrl": "http://127.0.0.1:5303",
+  "runId": "8d1f0107",
+  "createdIds": [
+    "c938bb7a-2ca2-4109-b558-1cbc55eb2d19",
+    "d82e8776-6d7f-43d9-a474-d847331e8e56",
+    "eb5ab341-08c7-473d-afe3-48048224c9e4"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

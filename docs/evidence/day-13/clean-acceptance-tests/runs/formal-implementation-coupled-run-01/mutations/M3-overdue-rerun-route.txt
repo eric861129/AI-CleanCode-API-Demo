@@ -1,0 +1,644 @@
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+已失敗 WorkItems.Api.Tests.ProcessOverdueBehaviorTests.ProcessOverdue_WhenEscalatedItemIsProcessedAgain_SendsEscalationAgainWithoutProcessingAgain (145ms)
+  Assert.Equal() Failure: Collections differ
+                                                             ↓ (pos 1)
+Expected: <generated> [8a838424-94aa-4347-870f-de09c199a930, 8a838424-94aa-4347-870f-de09c199a930]
+Actual:   Guid[]      [8a838424-94aa-4347-870f-de09c199a930]
+  來自 D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+  Assert.Equal() Failure: Collections differ
+                                                               ↓ (pos 1)
+  Expected: <generated> [8a838424-94aa-4347-870f-de09c199a930, 8a838424-94aa-4347-870f-de09c199a930]
+  Actual:   Guid[]      [8a838424-94aa-4347-870f-de09c199a930]
+    於 WorkItems.Api.Tests.ProcessOverdueBehaviorTests.ProcessOverdue_WhenEscalatedItemIsProcessedAgain_SendsEscalationAgainWithoutProcessingAgain() 在 D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\tests\WorkItems.Api.Tests\ProcessOverdueBehaviorTests.cs:194
+    --- End of stack trace from previous location ---
+D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 失敗，有 1 個錯誤 (3s 326ms)
+結束代碼: 2
+  標準輸出: xUnit.net v3 Microsoft.Testing.Platform v1 Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.8)
+  
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (18ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (18ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (18ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (14ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 4), @p5='?' (Size = 4), @p6='?' (Size = 8)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (14ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 4)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (14ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (Size = 18), @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 4), @p5='?' (Size = 4), @p6='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 9)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (6ms) [Parameters=[@workItem_Id='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Id" = @workItem_Id
+        LIMIT 2
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (7ms) [Parameters=[@id='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Id" = @id
+        LIMIT 1
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[@currentUtc='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Status" <> 'Completed' AND "w"."DueAtUtc" <= @currentUtc
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (6ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 9)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (7ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 22)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Assignee" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  fail: Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1]
+        An unhandled exception has occurred while executing the request.
+        System.InvalidOperationException: 通知供應端無法使用。
+           at WorkItems.Api.Tests.RecordingNotificationGateway.SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken) in D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\tests\WorkItems.Api.Tests\WorkItemsApiFactory.cs:line 129
+           at WorkItems.Api.OverdueWorkItemProcessor.ProcessDueIncompleteWorkItemAsync(WorkItem workItem, DateTimeOffset escalationThresholdUtc, CancellationToken cancellationToken) in D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api\OverdueWorkItemProcessor.cs:line 84
+           at WorkItems.Api.OverdueWorkItemProcessor.ProcessDueIncompleteWorkItemsAsync(IReadOnlyCollection`1 dueIncompleteWorkItems, DateTimeOffset escalationThresholdUtc, CancellationToken cancellationToken) in D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api\OverdueWorkItemProcessor.cs:line 59
+           at WorkItems.Api.OverdueWorkItemProcessor.ProcessAsync(CancellationToken cancellationToken) in D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api\OverdueWorkItemProcessor.cs:line 28
+           at WorkItems.Api.WorkItemsController.ProcessOverdue(CancellationToken cancellationToken) in D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api\WorkItemsController.cs:line 151
+           at lambda_method217(Closure, Object)
+           at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+           at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+           at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+           at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+           at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+           at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+        --- End of stack trace from previous location ---
+           at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+           at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+           at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+           at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (6ms) [Parameters=[@workItem_Id='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Status"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Id" = @workItem_Id
+        LIMIT 2
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (7ms) [Parameters=[@id='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Id" = @id
+        LIMIT 1
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (6ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 9)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (5ms) [Parameters=[@id='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Id" = @id
+        LIMIT 1
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (7ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (5ms) [Parameters=[@id='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Id" = @id
+        LIMIT 1
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 4)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 7), @p6='?' (Size = 3)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 9), @p6='?' (Size = 3)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 3)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[@currentUtc='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Status" <> 'Completed' AND "w"."DueAtUtc" <= @currentUtc
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (6ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (10ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 6)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 7), @p6='?' (Size = 6)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 6)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (6ms) [Parameters=[@currentUtc='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Status" <> 'Completed' AND "w"."DueAtUtc" <= @currentUtc
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (5ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 4), @p5='?' (Size = 4), @p6='?' (Size = 6)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (6ms) [Parameters=[@currentUtc='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Status" <> 'Completed' AND "w"."DueAtUtc" <= @currentUtc
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (5ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (5ms) [Parameters=[@currentUtc='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Status" <> 'Completed' AND "w"."DueAtUtc" <= @currentUtc
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 4)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (5ms) [Parameters=[@currentUtc='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Status" <> 'Completed' AND "w"."DueAtUtc" <= @currentUtc
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (5ms) [Parameters=[@workItem_Id='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Status"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Id" = @workItem_Id
+        LIMIT 2
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (9ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 4), @p5='?' (Size = 4), @p6='?' (Size = 6)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (7ms) [Parameters=[@currentUtc='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Status" <> 'Completed' AND "w"."DueAtUtc" <= @currentUtc
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (6ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (6ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (11ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (9ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 4)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (7ms) [Parameters=[@currentUtc='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Status" <> 'Completed' AND "w"."DueAtUtc" <= @currentUtc
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (7ms) [Parameters=[@currentUtc='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Status" <> 'Completed' AND "w"."DueAtUtc" <= @currentUtc
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (9ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 11)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 4), @p5='?' (Size = 4), @p6='?' (Size = 9)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 4), @p5='?' (Size = 4), @p6='?' (Size = 10)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (7ms) [Parameters=[@currentUtc='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Status" <> 'Completed' AND "w"."DueAtUtc" <= @currentUtc
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 5)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[@currentUtc='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Status" <> 'Completed' AND "w"."DueAtUtc" <= @currentUtc
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (7ms) [Parameters=[@workItem_Id='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Status"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Id" = @workItem_Id
+        LIMIT 2
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (7ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (10ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 4)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 5)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?', @p2='?' (DbType = Int64), @p3='?' (DbType = Int64), @p4='?' (Size = 6), @p5='?' (Size = 4), @p6='?' (Size = 5)], CommandType='Text', CommandTimeout='30']
+        INSERT INTO "WorkItems" ("Id", "Assignee", "CreatedAtUtc", "DueAtUtc", "Priority", "Status", "Title")
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (7ms) [Parameters=[@currentUtc='?' (DbType = Int64)], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+        WHERE "w"."Status" <> 'Completed' AND "w"."DueAtUtc" <= @currentUtc
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[@p1='?' (DbType = Guid), @p0='?' (Size = 7)], CommandType='Text', CommandTimeout='30']
+        UPDATE "WorkItems" SET "Status" = @p0
+        WHERE "Id" = @p1
+        RETURNING 1;
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (7ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        SELECT "w"."Id", "w"."Assignee", "w"."CreatedAtUtc", "w"."DueAtUtc", "w"."Priority", "w"."Status", "w"."Title"
+        FROM "WorkItems" AS "w"
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+
+測試回合摘要： 失敗!
+  總計: 16
+  失敗: 1
+  已成功: 15
+  已略過: 0
+  期間: 3s 644ms
+測試執行已完成，未成功的結束代碼為: 2 (請參閱: https://aka.ms/testingplatform/exitcodes)

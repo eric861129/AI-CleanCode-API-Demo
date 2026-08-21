@@ -1,0 +1,36 @@
+CANDIDATE_HEAD=4925da9c6960677451980340e7250592f3a3c569
+CHANGED_FILES=src/WorkItems.Api/OverdueWorkItemProcessor.cs
+  正在判斷要還原的專案...
+  所有專案都在最新狀態，可進行還原。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-intention-revealing-rule-run-01\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-intention-revealing-rule-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:08.01
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-intention-revealing-rule-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-intention-revealing-rule-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (3s 507ms)
+
+測試回合摘要： 成功!
+  總計: 19
+  失敗: 0
+  已成功: 19
+  已略過: 0
+  期間: 3s 909ms
+{
+  "baseUrl": "http://127.0.0.1:5199",
+  "runId": "8d8638f1",
+  "createdIds": [
+    "f6b7d827-b8a2-4cd9-bcce-941d67d9812d",
+    "bd1d6709-ac05-4b3b-8c2b-50056e1aa831",
+    "689222cd-b9a9-4276-b2d2-3357ce3653bf"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

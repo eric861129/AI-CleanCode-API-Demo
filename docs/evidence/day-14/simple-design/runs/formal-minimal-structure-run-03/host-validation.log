@@ -1,0 +1,37 @@
+CANDIDATE_HEAD=8c7a0f953bc7f9805d5d09a528b69b9a50de888b
+CHANGED_FILES=src/WorkItems.Api/OverdueWorkItemProcessor.cs
+  正在判斷要還原的專案...
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-minimal-structure-run-03\src\WorkItems.Api\WorkItems.Api.csproj (266 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-minimal-structure-run-03\tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj (465 毫秒 內)。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-minimal-structure-run-03\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-minimal-structure-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:02.65
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-minimal-structure-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-14\phase1-minimal-structure-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (4s 205ms)
+
+測試回合摘要： 成功!
+  總計: 19
+  失敗: 0
+  已成功: 19
+  已略過: 0
+  期間: 4s 613ms
+{
+  "baseUrl": "http://127.0.0.1:5199",
+  "runId": "7f7262b8",
+  "createdIds": [
+    "bc58a9d2-cb4e-4f72-b79c-000065808948",
+    "006c9ca9-437d-47b1-8703-748188330761",
+    "d01cba3f-f185-43b1-9b47-dd29f6d7a2bb"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

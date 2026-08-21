@@ -1,0 +1,36 @@
+CANDIDATE_HEAD=a254f7e1f7b214a3c374f10c5a7fa3b62a2b2cf9
+CHANGED_FILES=tests/WorkItems.Api.Tests/OverdueNotificationRoutingTests.cs,tests/WorkItems.Api.Tests/WorkItemRoleTests.cs
+  正在判斷要還原的專案...
+  所有專案都在最新狀態，可進行還原。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-13-behavior-dsl-run-02\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-13-behavior-dsl-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:03.59
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-13-behavior-dsl-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-13-behavior-dsl-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (2s 904ms)
+
+測試回合摘要： 成功!
+  總計: 22
+  失敗: 0
+  已成功: 22
+  已略過: 0
+  期間: 3s 331ms
+{
+  "baseUrl": "http://127.0.0.1:5199",
+  "runId": "025356e7",
+  "createdIds": [
+    "23ad01f4-e58c-4428-85fa-d3b0d952aef0",
+    "29a9a0b4-8364-4d6e-a83e-6678852648db",
+    "9bdde3e3-5639-4f63-9bd2-b3ae86d9ba54"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

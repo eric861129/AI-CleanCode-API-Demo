@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-08-20T11:30:43.7970322+08:00",
+  "finishedAt": "2026-08-20T11:41:28.4360859+08:00",
+  "durationSeconds": 644.639,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "workspace-write",
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-12-tdd-run-03",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-12\\testing-disciplines\\prompts\\tdd.md",
+  "promptSha256": "b5416c6c63270f3e9b66cea278714cb46d73aff208d8b6c2d12023948d480e00",
+  "headBefore": "fc06aa4f02840c0afb5008043b5f219787db8fb9",
+  "headAfter": "fc06aa4f02840c0afb5008043b5f219787db8fb9",
+  "exitCode": 0
+}

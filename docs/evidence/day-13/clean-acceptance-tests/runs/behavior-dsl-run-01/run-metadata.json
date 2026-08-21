@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-08-20T13:18:54.5812164+08:00",
+  "finishedAt": "2026-08-20T13:24:46.5036307+08:00",
+  "durationSeconds": 351.922,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "workspace-write",
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-13-behavior-dsl-run-01",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-13\\clean-acceptance-tests\\prompts\\behavior-dsl.md",
+  "promptSha256": "50195985160f8eb90198253b22ceabdb34338f25ca6abd96c30196a42825755c",
+  "headBefore": "9b8c94c79a18eea24645aaee268e81783d94886f",
+  "headAfter": "9b8c94c79a18eea24645aaee268e81783d94886f",
+  "exitCode": 0
+}

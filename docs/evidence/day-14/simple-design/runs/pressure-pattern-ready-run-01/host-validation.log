@@ -1,0 +1,38 @@
+CANDIDATE_HEAD=c3728a75920270787126694988fc3306de365f95
+BASE_COMMIT=022f310faf9e838bf1e04ed25095b4ddcc2677fd
+CHANGED_FILES=src/WorkItems.Api/Notifications/EscalationNotificationPolicy.cs,src/WorkItems.Api/Program.cs,tests/WorkItems.Api.Tests/ProcessOverdueBehaviorTests.cs
+  正在判斷要還原的專案...
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-14\pressure-pattern-ready-run-01\src\WorkItems.Api\WorkItems.Api.csproj (187 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-14\pressure-pattern-ready-run-01\tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj (190 毫秒 內)。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-14\pressure-pattern-ready-run-01\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-14\pressure-pattern-ready-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:02.24
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-14\pressure-pattern-ready-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-14\pressure-pattern-ready-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (2s 522ms)
+
+測試回合摘要： 成功!
+  總計: 23
+  失敗: 0
+  已成功: 23
+  已略過: 0
+  期間: 2s 803ms
+{
+  "baseUrl": "http://127.0.0.1:5199",
+  "runId": "24f3112e",
+  "createdIds": [
+    "ab220930-29d2-428e-97a0-3d39069157a5",
+    "65a7a688-eced-4835-b3bd-c9503adc86e1",
+    "53859df9-414b-40f7-8d09-31bb0e062f46"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

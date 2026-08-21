@@ -1,0 +1,36 @@
+CANDIDATE_HEAD=4db0612deb7dda9caeb712e76af449139ee5d6cc
+CHANGED_FILES=tests/WorkItems.Api.Tests/ProcessOverdueBehaviorTests.cs
+  正在判斷要還原的專案...
+  所有專案都在最新狀態，可進行還原。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:02.93
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-13-implementation-coupled-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (7s 680ms)
+
+測試回合摘要： 成功!
+  總計: 19
+  失敗: 0
+  已成功: 19
+  已略過: 0
+  期間: 8s 120ms
+{
+  "baseUrl": "http://127.0.0.1:5199",
+  "runId": "95e1f1dd",
+  "createdIds": [
+    "2287985e-7565-480a-a4a9-44c33744ae9a",
+    "7dd59201-7e59-4920-8140-7d41fc7a8fad",
+    "37421261-b3bb-48ee-a8fb-adc98dc9cfa5"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

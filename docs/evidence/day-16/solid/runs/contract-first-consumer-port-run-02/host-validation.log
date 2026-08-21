@@ -1,0 +1,38 @@
+CANDIDATE_HEAD=834e09a48436c5698af8089a8587a25679d63cbd
+BASE_COMMIT=ccbc136daa59cfcd430d44ebd4cb62b57b4ab72d
+CHANGED_FILES=src/WorkItems.Api/Notifications/NotificationGateway.cs,src/WorkItems.Api/Program.cs,src/WorkItems.Api/appsettings.json,tests/WorkItems.Api.Tests/NotificationGatewayContractTests.cs,tests/WorkItems.Api.Tests/NotificationProviderSelectionTests.cs
+  正在判斷要還原的專案...
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-16\contract-first-consumer-port-run-02\src\WorkItems.Api\WorkItems.Api.csproj (272 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-16\contract-first-consumer-port-run-02\tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj (297 毫秒 內)。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-16\contract-first-consumer-port-run-02\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-16\contract-first-consumer-port-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:03.20
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-16\contract-first-consumer-port-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-16\contract-first-consumer-port-run-02\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (5s 705ms)
+
+測試回合摘要： 成功!
+  總計: 52
+  失敗: 0
+  已成功: 52
+  已略過: 0
+  期間: 6s 127ms
+{
+  "baseUrl": "http://127.0.0.1:5306",
+  "runId": "3f562ed8",
+  "createdIds": [
+    "df865da1-7e00-4f1c-80f6-0539cf06cad1",
+    "674afa0a-919e-434c-877c-8a200a22c77d",
+    "7d8edc73-4c1c-4108-8cbf-73c3c86fbcaf"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

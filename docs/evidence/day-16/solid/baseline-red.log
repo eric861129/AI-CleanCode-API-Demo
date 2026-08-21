@@ -1,0 +1,156 @@
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-16\baseline-red\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+已失敗 WorkItems.Api.Tests.Day16HostNotificationProviderContractOracleTests.NotificationProviderSetting_SelectsDifferentConcreteProviders (181ms)
+  Assert.NotEqual() Failure: Values are equal
+Expected: Not typeof(WorkItems.Api.Notifications.DemoNotificationGateway)
+Actual:       typeof(WorkItems.Api.Notifications.DemoNotificationGateway)
+  來自 D:\MySelf\AI-CleanCode\.worktrees\day-16\baseline-red\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+  Assert.NotEqual() Failure: Values are equal
+  Expected: Not typeof(WorkItems.Api.Notifications.DemoNotificationGateway)
+  Actual:       typeof(WorkItems.Api.Notifications.DemoNotificationGateway)
+    於 WorkItems.Api.Tests.Day16HostNotificationProviderContractOracleTests.NotificationProviderSetting_SelectsDifferentConcreteProviders() 在 D:\MySelf\AI-CleanCode\.worktrees\day-16\baseline-red\tests\WorkItems.Api.Tests\Day16HostNotificationProviderContractOracleTests.cs:22
+    於 System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+    於 System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+D:\MySelf\AI-CleanCode\.worktrees\day-16\baseline-red\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 失敗，有 1 個錯誤 (2s 138ms)
+結束代碼: 2
+  標準輸出: xUnit.net v3 Microsoft.Testing.Platform v1 Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.8)
+  
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (17ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-16\baseline-red\src\WorkItems.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (11ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-16\baseline-red\src\WorkItems.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (10ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-16\baseline-red\src\WorkItems.Api
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (11ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-16\baseline-red\src\WorkItems.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (12ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-16\baseline-red\src\WorkItems.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (10ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        PRAGMA journal_mode = 'wal';
+  info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+        Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+        CREATE TABLE "WorkItems" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_WorkItems" PRIMARY KEY,
+            "Title" TEXT NOT NULL,
+            "Priority" TEXT NOT NULL,
+            "Status" TEXT NOT NULL,
+            "DueAtUtc" INTEGER NOT NULL,
+            "Assignee" TEXT NULL,
+            "CreatedAtUtc" INTEGER NOT NULL
+        );
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: D:\MySelf\AI-CleanCode\.worktrees\day-16\baseline-red\src\WorkItems.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+
+測試回合摘要： 失敗!
+  總計: 6
+  失敗: 1
+  已成功: 5
+  已略過: 0
+  期間: 2s 552ms
+測試執行已完成，未成功的結束代碼為: 2 (請參閱: https://aka.ms/testingplatform/exitcodes)

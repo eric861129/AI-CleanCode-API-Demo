@@ -1,0 +1,38 @@
+CANDIDATE_HEAD=712bbe88176f6ebeb8f7e7b004365dabb3f6ac5b
+BASE_COMMIT=fb22f445f383c7977dfac71f35cc028b0ca53e00
+CHANGED_FILES=src/WorkItems.Api/OverdueWorkItemProcessor.cs,src/WorkItems.Api/Policies/AssignmentManagementEscalationPolicy.cs,src/WorkItems.Api/Policies/ServiceLevelEscalationPolicy.cs,src/WorkItems.Api/Program.cs,tests/WorkItems.Api.Tests/AssignmentManagementEscalationPolicyTests.cs,tests/WorkItems.Api.Tests/ProcessOverdueBehaviorTests.cs,tests/WorkItems.Api.Tests/ServiceLevelEscalationPolicyTests.cs
+  正在判斷要還原的專案...
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-15\actor-separated-policies-run-03\src\WorkItems.Api\WorkItems.Api.csproj (158 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-15\actor-separated-policies-run-03\tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj (163 毫秒 內)。
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-15\actor-separated-policies-run-03\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-15\actor-separated-policies-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:01.75
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-15\actor-separated-policies-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-15\actor-separated-policies-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (2s 607ms)
+
+測試回合摘要： 成功!
+  總計: 34
+  失敗: 0
+  已成功: 34
+  已略過: 0
+  期間: 2s 864ms
+{
+  "baseUrl": "http://127.0.0.1:5199",
+  "runId": "0b87dbac",
+  "createdIds": [
+    "e4c327c7-c47c-44e2-ad2b-168e26d01612",
+    "8dc065ff-c2cf-42a3-86d9-ace25963d739",
+    "3cdafb20-0c73-4d37-bc20-1b4ae8bd9d65"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

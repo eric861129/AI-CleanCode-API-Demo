@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-08-20T11:43:33.8934334+08:00",
+  "finishedAt": "2026-08-20T11:50:49.0187046+08:00",
+  "durationSeconds": 435.125,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-12-tcr-run-02",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-12\\testing-disciplines\\prompts\\tcr.md",
+  "promptSha256": "ec120fd4d7474f11be19b6a28f277b0d9a58762274efb0fcb73b59b0064a464a",
+  "headBefore": "fc06aa4f02840c0afb5008043b5f219787db8fb9",
+  "headAfter": "7f9fbd508aedb9a22a2c61516472459567ab3e08",
+  "exitCode": 0
+}
