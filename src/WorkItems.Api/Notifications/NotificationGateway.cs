@@ -4,17 +4,43 @@ using WorkItems.Api.Models;
 namespace WorkItems.Api.Notifications;
 
 /// <summary>
-/// Demo 通知供應商的設定。
+/// 通知供應商的選用設定。
 /// </summary>
-public sealed class DemoNotificationOptions
+public sealed class NotificationOptions
 {
     /// <summary>
     /// 取得設定區段名稱。
     /// </summary>
+    public const string SectionName = "Notification";
+
+    /// <summary>
+    /// 取得 Demo 通知供應商名稱。
+    /// </summary>
+    public const string DemoProvider = "Demo";
+
+    /// <summary>
+    /// 取得 Queued 通知供應商名稱。
+    /// </summary>
+    public const string QueuedProvider = "Queued";
+
+    /// <summary>
+    /// 取得要使用的通知供應商名稱。
+    /// </summary>
+    public string Provider { get; init; } = DemoProvider;
+}
+
+/// <summary>
+/// 決定性通知供應商的共同行為設定。
+/// </summary>
+public sealed class NotificationBehaviorOptions
+{
+    /// <summary>
+    /// 取得既有設定區段名稱。
+    /// </summary>
     public const string SectionName = "DemoNotification";
 
     /// <summary>
-    /// 取得會讓 Demo 通知回報失敗的標題文字。
+    /// 取得會讓通知回報失敗的標題文字。
     /// </summary>
     public string FailureTitleMarker { get; init; } = "[notify-fail]";
 }
@@ -43,10 +69,10 @@ public interface INotificationGateway
 /// <summary>
 /// 提供本機範例使用的決定性通知 Gateway。
 /// </summary>
-public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> options)
+public sealed class DemoNotificationGateway(IOptions<NotificationBehaviorOptions> options)
     : INotificationGateway
 {
-    private readonly DemoNotificationOptions notificationOptions = options.Value;
+    private readonly NotificationBehaviorOptions notificationOptions = options.Value;
 
     /// <inheritdoc />
     public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken)
