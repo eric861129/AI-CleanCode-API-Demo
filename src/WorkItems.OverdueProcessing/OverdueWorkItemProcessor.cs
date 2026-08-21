@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
 using WorkItems.Api.Policies;
@@ -21,7 +20,8 @@ public sealed class OverdueWorkItemProcessor(
     /// </summary>
     /// <param name="cancellationToken">取消權杖。</param>
     /// <returns>本次狀態轉換與通知嘗試摘要。</returns>
-    public async Task<ProcessOverdueResponse> ProcessAsync(CancellationToken cancellationToken)
+    public async Task<OverdueWorkItemProcessingSummary> ProcessAsync(
+        CancellationToken cancellationToken)
     {
         var currentUtc = timeProvider.GetUtcNow();
         var dueIncompleteWorkItems = await FindDueIncompleteWorkItemsAsync(
@@ -48,7 +48,7 @@ public sealed class OverdueWorkItemProcessor(
             .ToListAsync(cancellationToken);
     }
 
-    private async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync(
+    private async Task<OverdueWorkItemProcessingSummary> ProcessDueIncompleteWorkItemsAsync(
         IReadOnlyCollection<WorkItem> dueIncompleteWorkItems,
         DateTimeOffset currentUtc,
         CancellationToken cancellationToken)
@@ -65,7 +65,7 @@ public sealed class OverdueWorkItemProcessor(
             processingResults.Add(processingResult);
         }
 
-        return new ProcessOverdueResponse(
+        return new OverdueWorkItemProcessingSummary(
             processingResults.Count(result => result.OverdueStatusChanged),
             processingResults.Count,
             processingResults.Count(result => !result.NotificationSucceeded),
@@ -108,3 +108,16 @@ public sealed class OverdueWorkItemProcessor(
         bool OverdueStatusChanged,
         bool NotificationSucceeded);
 }
+
+/// <summary>
+/// 表示逾期功能完成一次處理後的結果。
+/// </summary>
+/// <param name="ProcessedCount">本次實際轉換狀態的工作項目數。</param>
+/// <param name="NotificationAttemptCount">本次呼叫通知 Gateway 的次數。</param>
+/// <param name="NotificationFailureCount">本次通知失敗的次數。</param>
+/// <param name="FailedNotificationWorkItemIds">依通知嘗試順序排列的失敗工作項目識別碼。</param>
+public sealed record OverdueWorkItemProcessingSummary(
+    int ProcessedCount,
+    int NotificationAttemptCount,
+    int NotificationFailureCount,
+    Guid[] FailedNotificationWorkItemIds);
