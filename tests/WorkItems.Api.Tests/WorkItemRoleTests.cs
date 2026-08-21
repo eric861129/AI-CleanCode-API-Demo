@@ -1,8 +1,8 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using WorkItems.Api.Data;
-using WorkItems.Api.Models;
+using WorkItems.Persistence;
+using WorkItems.WorkItemManagement;
 using Xunit;
 
 namespace WorkItems.Api.Tests;

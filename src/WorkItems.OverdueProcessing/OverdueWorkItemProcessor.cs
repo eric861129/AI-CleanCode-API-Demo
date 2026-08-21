@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using WorkItems.Api.Contracts;
-using WorkItems.Api.Data;
-using WorkItems.Api.Models;
-using WorkItems.Api.Policies;
+using WorkItems.Notifications;
+using WorkItems.Persistence;
+using WorkItems.ServiceLevel;
+using WorkItems.WorkItemManagement;
 
-namespace WorkItems.Api;
+namespace WorkItems.OverdueProcessing;
 
 /// <summary>
 /// 處理到期未完成工作項目的狀態轉換、通知與摘要。
@@ -21,7 +21,7 @@ public sealed class OverdueWorkItemProcessor(
     /// </summary>
     /// <param name="cancellationToken">取消權杖。</param>
     /// <returns>本次狀態轉換與通知嘗試摘要。</returns>
-    public async Task<ProcessOverdueResponse> ProcessAsync(CancellationToken cancellationToken)
+    public async Task<OverdueProcessingSummary> ProcessAsync(CancellationToken cancellationToken)
     {
         var currentUtc = timeProvider.GetUtcNow();
         var dueIncompleteWorkItems = await FindDueIncompleteWorkItemsAsync(
@@ -48,7 +48,7 @@ public sealed class OverdueWorkItemProcessor(
             .ToListAsync(cancellationToken);
     }
 
-    private async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync(
+    private async Task<OverdueProcessingSummary> ProcessDueIncompleteWorkItemsAsync(
         IReadOnlyCollection<WorkItem> dueIncompleteWorkItems,
         DateTimeOffset currentUtc,
         CancellationToken cancellationToken)
@@ -65,7 +65,7 @@ public sealed class OverdueWorkItemProcessor(
             processingResults.Add(processingResult);
         }
 
-        return new ProcessOverdueResponse(
+        return new OverdueProcessingSummary(
             processingResults.Count(result => result.OverdueStatusChanged),
             processingResults.Count,
             processingResults.Count(result => !result.NotificationSucceeded),

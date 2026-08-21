@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
-using WorkItems.Api.Models;
-using WorkItems.Api.Notifications;
+using WorkItems.Notifications;
+using WorkItems.WorkItemManagement;
 using Xunit;
 
 namespace WorkItems.Api.Tests;

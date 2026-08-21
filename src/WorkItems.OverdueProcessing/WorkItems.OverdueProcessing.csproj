@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>WorkItems.OverdueProcessing</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WorkItems.Notifications\WorkItems.Notifications.csproj" />
+    <ProjectReference Include="..\WorkItems.Persistence\WorkItems.Persistence.csproj" />
+    <ProjectReference Include="..\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj" />
+    <ProjectReference Include="..\WorkItems.WorkItemManagement\WorkItems.WorkItemManagement.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
-using WorkItems.Api.Models;
+using WorkItems.WorkItemManagement;
 
-namespace WorkItems.Api.Notifications;
+namespace WorkItems.Notifications;
 
 /// <summary>
 /// 通知供應商選擇設定。

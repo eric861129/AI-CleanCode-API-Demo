@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using WorkItems.Api.Models;
+using WorkItems.WorkItemManagement;
 
-namespace WorkItems.Api.Data;
+namespace WorkItems.Persistence;
 
 /// <summary>
 /// 提供 Work Item API 的 SQLite 資料存取。

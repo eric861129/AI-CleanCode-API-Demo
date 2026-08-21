@@ -3,9 +3,10 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using WorkItems.Api.Data;
-using WorkItems.Api.Models;
-using WorkItems.Api.Policies;
+using WorkItems.OverdueProcessing;
+using WorkItems.Persistence;
+using WorkItems.ServiceLevel;
+using WorkItems.WorkItemManagement;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
