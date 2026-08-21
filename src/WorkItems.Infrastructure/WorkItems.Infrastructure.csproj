@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WorkItems.Application\WorkItems.Application.csproj" />
+    <ProjectReference Include="..\WorkItems.Domain\WorkItems.Domain.csproj" />
+  </ItemGroup>
+</Project>

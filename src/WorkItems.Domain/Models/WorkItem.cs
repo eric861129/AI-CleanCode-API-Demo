@@ -1,4 +1,4 @@
-namespace WorkItems.Api.Models;
+namespace WorkItems.Domain.Models;
 
 /// <summary>
 /// 表示系列範例中的工作項目資料。

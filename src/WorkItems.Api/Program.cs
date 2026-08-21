@@ -1,16 +1,17 @@
-using Microsoft.EntityFrameworkCore;
 using WorkItems.Api;
-using WorkItems.Api.Data;
-using WorkItems.Api.Notifications;
-using WorkItems.Api.Policies;
+using WorkItems.Application;
+using WorkItems.Application.Notifications;
+using WorkItems.Domain.Policies;
+using WorkItems.Infrastructure;
+using WorkItems.Infrastructure.Data;
+using WorkItems.Infrastructure.Notifications;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
-builder.Services.AddDbContext<WorkItemsDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("WorkItems")));
+builder.Services.AddWorkItemsPersistence(builder.Configuration);
 builder.Services
     .AddOptions<NotificationOptions>()
     .BindConfiguration(NotificationOptions.SectionName)

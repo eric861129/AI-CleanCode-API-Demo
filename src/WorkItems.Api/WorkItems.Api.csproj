@@ -4,6 +4,11 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WorkItems.Application\WorkItems.Application.csproj" />
+    <ProjectReference Include="..\WorkItems.Domain\WorkItems.Domain.csproj" />
+    <ProjectReference Include="..\WorkItems.Infrastructure\WorkItems.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

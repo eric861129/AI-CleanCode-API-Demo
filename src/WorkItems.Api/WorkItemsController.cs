@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WorkItems.Api.Contracts;
-using WorkItems.Api.Data;
-using WorkItems.Api.Models;
+using WorkItems.Application;
+using WorkItems.Domain.Models;
+using WorkItems.Infrastructure.Data;
 
 namespace WorkItems.Api;
 
@@ -148,9 +149,13 @@ public sealed class WorkItemsController(
     public async Task<ActionResult<ProcessOverdueResponse>> ProcessOverdue(
         CancellationToken cancellationToken)
     {
-        var processingSummary = await overdueWorkItemProcessor.ProcessAsync(cancellationToken);
+        var processingResult = await overdueWorkItemProcessor.ProcessAsync(cancellationToken);
 
-        return Ok(processingSummary);
+        return Ok(new ProcessOverdueResponse(
+            processingResult.ProcessedCount,
+            processingResult.NotificationAttemptCount,
+            processingResult.NotificationFailureCount,
+            processingResult.FailedNotificationWorkItemIds));
     }
 
     private static WorkItemResponse ToResponse(WorkItem item) =>

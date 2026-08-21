@@ -3,9 +3,10 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using WorkItems.Api.Data;
-using WorkItems.Api.Models;
-using WorkItems.Api.Policies;
+using WorkItems.Application;
+using WorkItems.Domain.Models;
+using WorkItems.Domain.Policies;
+using WorkItems.Infrastructure.Data;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
@@ -387,7 +388,7 @@ public sealed class ProcessOverdueBehaviorTests
             database,
             new FixedTimeProvider(factory.UtcNow),
             new OverdueWorkItemProcessor(
-                database,
+                new EfOverdueWorkItemStore(database),
                 factory.Notifications,
                 new FixedTimeProvider(factory.UtcNow),
                 new ServiceLevelEscalationPolicy(),
