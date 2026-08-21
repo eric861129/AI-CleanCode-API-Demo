@@ -1,4 +1,4 @@
-namespace WorkItems.Api.Policies;
+namespace WorkItems.Domain.Policies;
 
 /// <summary>
 /// 判斷服務等級政策是否要求使用升級通知。

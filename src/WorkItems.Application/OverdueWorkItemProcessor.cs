@@ -1,16 +1,13 @@
-using Microsoft.EntityFrameworkCore;
-using WorkItems.Api.Contracts;
-using WorkItems.Api.Data;
-using WorkItems.Api.Models;
-using WorkItems.Api.Policies;
+using WorkItems.Domain.Models;
+using WorkItems.Domain.Policies;
 
-namespace WorkItems.Api;
+namespace WorkItems.Application;
 
 /// <summary>
 /// 處理到期未完成工作項目的狀態轉換、通知與摘要。
 /// </summary>
 public sealed class OverdueWorkItemProcessor(
-    WorkItemsDbContext database,
+    IWorkItemStore workItemStore,
     IWorkItemNotificationSender notificationSender,
     TimeProvider timeProvider,
     ServiceLevelEscalationPolicy serviceLevelEscalationPolicy,
@@ -21,10 +18,10 @@ public sealed class OverdueWorkItemProcessor(
     /// </summary>
     /// <param name="cancellationToken">取消權杖。</param>
     /// <returns>本次狀態轉換與通知嘗試摘要。</returns>
-    public async Task<ProcessOverdueResponse> ProcessAsync(CancellationToken cancellationToken)
+    public async Task<ProcessOverdueResult> ProcessAsync(CancellationToken cancellationToken)
     {
         var currentUtc = timeProvider.GetUtcNow();
-        var dueIncompleteWorkItems = await FindDueIncompleteWorkItemsAsync(
+        var dueIncompleteWorkItems = await workItemStore.FindDueIncompleteAsync(
             currentUtc,
             cancellationToken);
         var processingSummary = await ProcessDueIncompleteWorkItemsAsync(
@@ -33,22 +30,12 @@ public sealed class OverdueWorkItemProcessor(
             cancellationToken);
 
         // 通知必須先於狀態儲存；即使通知回報失敗，仍須儲存 Overdue 狀態。
-        await database.SaveChangesAsync(cancellationToken);
+        await workItemStore.PersistChangesAsync(cancellationToken);
 
         return processingSummary;
     }
 
-    private async Task<List<WorkItem>> FindDueIncompleteWorkItemsAsync(
-        DateTimeOffset currentUtc,
-        CancellationToken cancellationToken)
-    {
-        // 不可排除已是 Overdue 的項目；重複執行仍須再次嘗試通知。
-        return await database.WorkItems
-            .Where(workItem => workItem.Status != "Completed" && workItem.DueAtUtc <= currentUtc)
-            .ToListAsync(cancellationToken);
-    }
-
-    private async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync(
+    private async Task<ProcessOverdueResult> ProcessDueIncompleteWorkItemsAsync(
         IReadOnlyCollection<WorkItem> dueIncompleteWorkItems,
         DateTimeOffset currentUtc,
         CancellationToken cancellationToken)
@@ -65,7 +52,7 @@ public sealed class OverdueWorkItemProcessor(
             processingResults.Add(processingResult);
         }
 
-        return new ProcessOverdueResponse(
+        return new ProcessOverdueResult(
             processingResults.Count(result => result.OverdueStatusChanged),
             processingResults.Count,
             processingResults.Count(result => !result.NotificationSucceeded),

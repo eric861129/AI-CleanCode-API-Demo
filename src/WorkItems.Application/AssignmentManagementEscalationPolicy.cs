@@ -1,4 +1,4 @@
-namespace WorkItems.Api.Policies;
+namespace WorkItems.Application;
 
 /// <summary>
 /// 判斷派工管理政策是否要求使用升級通知。
