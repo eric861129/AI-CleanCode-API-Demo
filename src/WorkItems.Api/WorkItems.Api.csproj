@@ -6,4 +6,7 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj" />
+  </ItemGroup>
 </Project>

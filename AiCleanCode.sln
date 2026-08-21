@@ -4,6 +4,10 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkItems.Api", "src\WorkItems.Api\WorkItems.Api.csproj", "{B98E19BB-1A41-45D5-8D9E-6E16331AF2BE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkItems.ServiceLevel", "src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj", "{C1D6AC24-0A58-4DC8-96B8-3F19B4B7A201}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkItems.ServiceLevelReporter", "src\WorkItems.ServiceLevelReporter\WorkItems.ServiceLevelReporter.csproj", "{D2E7BD35-1B69-4ED9-A7C9-402AC5C8B312}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkItems.Api.Tests", "tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj", "{A12AB748-4D73-48F3-9B1A-515B0FD1E878}"
 EndProject
 Global
@@ -16,6 +20,14 @@ Global
 		{B98E19BB-1A41-45D5-8D9E-6E16331AF2BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B98E19BB-1A41-45D5-8D9E-6E16331AF2BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B98E19BB-1A41-45D5-8D9E-6E16331AF2BE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C1D6AC24-0A58-4DC8-96B8-3F19B4B7A201}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C1D6AC24-0A58-4DC8-96B8-3F19B4B7A201}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C1D6AC24-0A58-4DC8-96B8-3F19B4B7A201}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C1D6AC24-0A58-4DC8-96B8-3F19B4B7A201}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D2E7BD35-1B69-4ED9-A7C9-402AC5C8B312}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D2E7BD35-1B69-4ED9-A7C9-402AC5C8B312}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D2E7BD35-1B69-4ED9-A7C9-402AC5C8B312}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D2E7BD35-1B69-4ED9-A7C9-402AC5C8B312}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A12AB748-4D73-48F3-9B1A-515B0FD1E878}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{A12AB748-4D73-48F3-9B1A-515B0FD1E878}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A12AB748-4D73-48F3-9B1A-515B0FD1E878}.Release|Any CPU.ActiveCfg = Release|Any CPU

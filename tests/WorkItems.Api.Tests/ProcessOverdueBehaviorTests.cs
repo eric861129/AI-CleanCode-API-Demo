@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
 using WorkItems.Api.Policies;
+using WorkItems.ServiceLevel;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
