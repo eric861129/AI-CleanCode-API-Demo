@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using WorkItems.Api;
 using WorkItems.Api.Data;
 using WorkItems.Api.Notifications;
@@ -12,14 +13,34 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<WorkItemsDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("WorkItems")));
 builder.Services
-    .AddOptions<DemoNotificationOptions>()
-    .BindConfiguration(DemoNotificationOptions.SectionName)
+    .AddOptions<NotificationOptions>()
+    .BindConfiguration(NotificationOptions.SectionName)
+    .Validate(
+        options => options.Provider is "Demo" or "Queued",
+        "通知 Provider 必須是 Demo 或 Queued。")
     .Validate(
         options => !string.IsNullOrWhiteSpace(options.FailureTitleMarker),
         "通知失敗標記不可為空白。")
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<INotificationGateway, DemoNotificationGateway>();
+builder.Services.AddScoped<DemoNotificationGateway>();
+builder.Services.AddScoped<QueuedNotificationGateway>();
+builder.Services.AddScoped<INotificationGateway>(services =>
+{
+    var notificationProvider = services
+        .GetRequiredService<IOptions<NotificationOptions>>()
+        .Value
+        .Provider;
+
+    return notificationProvider switch
+    {
+        "Demo" => services.GetRequiredService<DemoNotificationGateway>(),
+        "Queued" => services.GetRequiredService<QueuedNotificationGateway>(),
+        _ => throw new InvalidOperationException(
+            $"不支援的通知 Provider：{notificationProvider}。")
+    };
+});
+
 builder.Services.AddSingleton<ServiceLevelEscalationPolicy>();
 builder.Services.AddSingleton<AssignmentManagementEscalationPolicy>();
 builder.Services.AddScoped<OverdueWorkItemProcessor>();

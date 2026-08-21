@@ -4,17 +4,22 @@ using WorkItems.Api.Models;
 namespace WorkItems.Api.Notifications;
 
 /// <summary>
-/// Demo 通知供應商的設定。
+/// 通知 Provider 的共同設定。
 /// </summary>
-public sealed class DemoNotificationOptions
+public sealed class NotificationOptions
 {
     /// <summary>
     /// 取得設定區段名稱。
     /// </summary>
-    public const string SectionName = "DemoNotification";
+    public const string SectionName = "Notification";
 
     /// <summary>
-    /// 取得會讓 Demo 通知回報失敗的標題文字。
+    /// 取得要使用的通知 Provider 名稱。
+    /// </summary>
+    public string Provider { get; init; } = "Demo";
+
+    /// <summary>
+    /// 取得會讓通知回報失敗的標題文字。
     /// </summary>
     public string FailureTitleMarker { get; init; } = "[notify-fail]";
 }
@@ -43,10 +48,36 @@ public interface INotificationGateway
 /// <summary>
 /// 提供本機範例使用的決定性通知 Gateway。
 /// </summary>
-public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> options)
+public sealed class DemoNotificationGateway(IOptions<NotificationOptions> options)
     : INotificationGateway
 {
-    private readonly DemoNotificationOptions notificationOptions = options.Value;
+    private readonly NotificationOptions notificationOptions = options.Value;
+
+    /// <inheritdoc />
+    public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var succeeded = !workItem.Title.Contains(
+            notificationOptions.FailureTitleMarker,
+            StringComparison.OrdinalIgnoreCase);
+        return Task.FromResult(succeeded);
+    }
+
+    /// <inheritdoc />
+    public Task<bool> SendEscalationAsync(
+        WorkItem workItem,
+        CancellationToken cancellationToken) =>
+        SendOverdueAsync(workItem, cancellationToken);
+}
+
+/// <summary>
+/// 提供佇列通知情境使用的決定性通知 Gateway。
+/// </summary>
+public sealed class QueuedNotificationGateway(IOptions<NotificationOptions> options)
+    : INotificationGateway
+{
+    private readonly NotificationOptions notificationOptions = options.Value;
 
     /// <inheritdoc />
     public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken)
