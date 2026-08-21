@@ -4,12 +4,38 @@ using WorkItems.Api.Models;
 namespace WorkItems.Api.Notifications;
 
 /// <summary>
-/// Demo 通知供應商的設定。
+/// 通知 Provider 的選用設定。
 /// </summary>
-public sealed class DemoNotificationOptions
+public sealed class NotificationProviderOptions
 {
     /// <summary>
     /// 取得設定區段名稱。
+    /// </summary>
+    public const string SectionName = "Notification";
+
+    /// <summary>
+    /// 取得 Demo Provider 名稱。
+    /// </summary>
+    public const string DemoProviderName = "Demo";
+
+    /// <summary>
+    /// 取得 Queued Provider 名稱。
+    /// </summary>
+    public const string QueuedProviderName = "Queued";
+
+    /// <summary>
+    /// 取得要使用的通知 Provider；未設定時使用 Demo。
+    /// </summary>
+    public string Provider { get; init; } = DemoProviderName;
+}
+
+/// <summary>
+/// 決定性通知 Provider 的共同行為設定。
+/// </summary>
+public sealed class DeterministicNotificationOptions
+{
+    /// <summary>
+    /// 取得既有設定區段名稱。
     /// </summary>
     public const string SectionName = "DemoNotification";
 
@@ -43,10 +69,36 @@ public interface INotificationGateway
 /// <summary>
 /// 提供本機範例使用的決定性通知 Gateway。
 /// </summary>
-public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> options)
+public sealed class DemoNotificationGateway(IOptions<DeterministicNotificationOptions> options)
     : INotificationGateway
 {
-    private readonly DemoNotificationOptions notificationOptions = options.Value;
+    private readonly DeterministicNotificationOptions notificationOptions = options.Value;
+
+    /// <inheritdoc />
+    public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var succeeded = !workItem.Title.Contains(
+            notificationOptions.FailureTitleMarker,
+            StringComparison.OrdinalIgnoreCase);
+        return Task.FromResult(succeeded);
+    }
+
+    /// <inheritdoc />
+    public Task<bool> SendEscalationAsync(
+        WorkItem workItem,
+        CancellationToken cancellationToken) =>
+        SendOverdueAsync(workItem, cancellationToken);
+}
+
+/// <summary>
+/// 提供佇列通知情境使用的決定性通知 Gateway。
+/// </summary>
+public sealed class QueuedNotificationGateway(IOptions<DeterministicNotificationOptions> options)
+    : INotificationGateway
+{
+    private readonly DeterministicNotificationOptions notificationOptions = options.Value;
 
     /// <inheritdoc />
     public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken)
