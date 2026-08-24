@@ -27,9 +27,9 @@ public enum NotificationDispatchCompletion
     MarkSent,
 
     /// <summary>
-    /// 保留待傳送狀態並釋放目前 Lease。
+    /// 保留待傳送狀態、安排下次處理時間並釋放目前 Lease。
     /// </summary>
-    ReleaseLease
+    ScheduleRetry
 }
 
 /// <summary>
@@ -38,6 +38,10 @@ public enum NotificationDispatchCompletion
 public sealed class NotificationDispatchPolicy
 {
     private static readonly TimeSpan LeaseDuration = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan EscalationFirstRetryDelay = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan EscalationSubsequentRetryDelay = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan OverdueFirstRetryDelay = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan OverdueSubsequentRetryDelay = TimeSpan.FromMinutes(60);
 
     /// <summary>
     /// 計算取得通知意圖後的 Lease 到期時間。
@@ -58,6 +62,31 @@ public sealed class NotificationDispatchPolicy
             : NotificationDeliveryRoute.Overdue;
 
     /// <summary>
+    /// 依通知種類與本次嘗試次數計算一般失敗後的下一次處理時間。
+    /// </summary>
+    /// <param name="notificationKind">通知意圖保存的通知種類。</param>
+    /// <param name="attemptCount">Atomic Claim 完成後的累計嘗試次數。</param>
+    /// <param name="failureUtc">本次通知失敗的 UTC 時間。</param>
+    /// <returns>下一次符合處理資格的 UTC 時間。</returns>
+    public DateTimeOffset CalculateNextAttemptAtUtc(
+        string notificationKind,
+        int attemptCount,
+        DateTimeOffset failureUtc)
+    {
+        var isFirstAttempt = attemptCount == 1;
+        var retryDelay = SelectDeliveryRoute(notificationKind) switch
+        {
+            NotificationDeliveryRoute.Escalation when isFirstAttempt =>
+                EscalationFirstRetryDelay,
+            NotificationDeliveryRoute.Escalation => EscalationSubsequentRetryDelay,
+            NotificationDeliveryRoute.Overdue when isFirstAttempt => OverdueFirstRetryDelay,
+            _ => OverdueSubsequentRetryDelay
+        };
+
+        return failureUtc.Add(retryDelay);
+    }
+
+    /// <summary>
     /// 依通知供應商是否確認成功決定 Outbox 後續動作。
     /// </summary>
     /// <param name="acknowledged">通知供應商是否回傳成功確認。</param>
@@ -65,5 +94,5 @@ public sealed class NotificationDispatchPolicy
     public NotificationDispatchCompletion DecideCompletion(bool acknowledged) =>
         acknowledged
             ? NotificationDispatchCompletion.MarkSent
-            : NotificationDispatchCompletion.ReleaseLease;
+            : NotificationDispatchCompletion.ScheduleRetry;
 }

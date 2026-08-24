@@ -36,6 +36,11 @@ public sealed class NotificationOutbox
     public DateTimeOffset CreatedAtUtc { get; private set; }
 
     /// <summary>
+    /// 取得下一次符合 Dispatcher 處理資格的 UTC 時間。
+    /// </summary>
+    public DateTimeOffset NextAttemptAtUtc { get; private set; }
+
+    /// <summary>
     /// 取得目前 Lease 的唯一權杖；尚未被 Dispatcher 取得時為空值。
     /// </summary>
     public Guid? LeaseToken { get; private set; }
@@ -72,6 +77,7 @@ public sealed class NotificationOutbox
             WorkItemId = workItemId,
             NotificationKind = notificationKind,
             IdempotencyKey = $"work-item:{workItemId}:status:Overdue",
-            CreatedAtUtc = createdAtUtc
+            CreatedAtUtc = createdAtUtc,
+            NextAttemptAtUtc = createdAtUtc
         };
 }

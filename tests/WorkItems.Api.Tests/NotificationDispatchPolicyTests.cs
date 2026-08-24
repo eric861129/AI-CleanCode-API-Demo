@@ -36,7 +36,7 @@ public sealed class NotificationDispatchPolicyTests
 
     [Theory]
     [InlineData(true, NotificationDispatchCompletion.MarkSent)]
-    [InlineData(false, NotificationDispatchCompletion.ReleaseLease)]
+    [InlineData(false, NotificationDispatchCompletion.ScheduleRetry)]
     public void DecideCompletion_ReturnsActionForAcknowledgement(
         bool acknowledged,
         NotificationDispatchCompletion expectedCompletion)
