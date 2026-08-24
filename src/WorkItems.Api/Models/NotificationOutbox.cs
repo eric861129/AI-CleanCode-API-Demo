@@ -51,6 +51,11 @@ public sealed class NotificationOutbox
     public int AttemptCount { get; private set; }
 
     /// <summary>
+    /// 取得下一次可由 Dispatcher 處理的 UTC 時間。
+    /// </summary>
+    public DateTimeOffset NextAttemptAtUtc { get; private set; }
+
+    /// <summary>
     /// 取得成功 ACK 的 UTC 時間；尚未成功時為空值。
     /// </summary>
     public DateTimeOffset? SentAtUtc { get; private set; }
@@ -72,6 +77,7 @@ public sealed class NotificationOutbox
             WorkItemId = workItemId,
             NotificationKind = notificationKind,
             IdempotencyKey = $"work-item:{workItemId}:status:Overdue",
-            CreatedAtUtc = createdAtUtc
+            CreatedAtUtc = createdAtUtc,
+            NextAttemptAtUtc = createdAtUtc
         };
 }

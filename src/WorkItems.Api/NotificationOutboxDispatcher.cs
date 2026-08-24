@@ -47,6 +47,7 @@ public sealed class NotificationOutboxDispatcher(
             .AsNoTracking()
             .Where(message =>
                 message.Status == "Pending" &&
+                message.NextAttemptAtUtc <= scanUtc &&
                 (message.LeaseToken == null || message.LeaseExpiresAtUtc <= scanUtc))
             .OrderBy(message => message.CreatedAtUtc)
             .ThenBy(message => message.Id)
@@ -64,6 +65,7 @@ public sealed class NotificationOutboxDispatcher(
                 .Where(message =>
                     message.Id == messageId &&
                     message.Status == "Pending" &&
+                    message.NextAttemptAtUtc <= claimUtc &&
                     (message.LeaseToken == null || message.LeaseExpiresAtUtc <= claimUtc))
                 .ExecuteUpdateAsync(
                     setters => setters
@@ -125,7 +127,13 @@ public sealed class NotificationOutboxDispatcher(
             }
 
             failedWorkItemIds.Add(message.WorkItemId);
-            await ReleaseLeaseAsync(messageId, leaseToken, cancellationToken);
+            var nextAttemptAtUtc = timeProvider.GetUtcNow().Add(
+                GetRetryDelay(message.NotificationKind, message.AttemptCount));
+            await ScheduleRetryAsync(
+                messageId,
+                leaseToken,
+                nextAttemptAtUtc,
+                cancellationToken);
         }
 
         return new NotificationDispatchSummary(
@@ -154,9 +162,10 @@ public sealed class NotificationOutboxDispatcher(
                 cancellationToken);
     }
 
-    private async Task ReleaseLeaseAsync(
+    private async Task ScheduleRetryAsync(
         Guid messageId,
         Guid leaseToken,
+        DateTimeOffset nextAttemptAtUtc,
         CancellationToken cancellationToken)
     {
         await database.NotificationOutboxes
@@ -167,7 +176,17 @@ public sealed class NotificationOutboxDispatcher(
             .ExecuteUpdateAsync(
                 setters => setters
                     .SetProperty(message => message.LeaseToken, (Guid?)null)
-                    .SetProperty(message => message.LeaseExpiresAtUtc, (DateTimeOffset?)null),
+                    .SetProperty(message => message.LeaseExpiresAtUtc, (DateTimeOffset?)null)
+                    .SetProperty(message => message.NextAttemptAtUtc, nextAttemptAtUtc),
                 cancellationToken);
     }
+
+    private static TimeSpan GetRetryDelay(string notificationKind, int attemptCount) =>
+        notificationKind == "Escalation"
+            ? attemptCount == 1
+                ? TimeSpan.FromMinutes(5)
+                : TimeSpan.FromMinutes(30)
+            : attemptCount == 1
+                ? TimeSpan.FromMinutes(15)
+                : TimeSpan.FromMinutes(60);
 }
