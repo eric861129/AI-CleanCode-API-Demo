@@ -4,6 +4,22 @@ using WorkItems.Api.Models;
 namespace WorkItems.Api.Notifications;
 
 /// <summary>
+/// 通知 Provider 的 Composition Root 設定。
+/// </summary>
+public sealed class NotificationProviderOptions
+{
+    /// <summary>
+    /// 取得設定區段名稱。
+    /// </summary>
+    public const string SectionName = "Notification";
+
+    /// <summary>
+    /// 取得通知 Provider 名稱；未設定時使用 Demo。
+    /// </summary>
+    public string Provider { get; init; } = "Demo";
+}
+
+/// <summary>
 /// Demo 通知供應商的設定。
 /// </summary>
 public sealed class DemoNotificationOptions
@@ -33,7 +49,7 @@ public interface INotificationGateway
     Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken);
 
     /// <summary>
-    /// 傳送高優先序工作項目的逾期升級通知。
+    /// 傳送工作項目的逾期升級通知。
     /// </summary>
     /// <param name="workItem">要通知的工作項目。</param>
     /// <param name="cancellationToken">取消權杖。</param>
@@ -44,6 +60,32 @@ public interface INotificationGateway
 /// 提供本機範例使用的決定性通知 Gateway。
 /// </summary>
 public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> options)
+    : INotificationGateway
+{
+    private readonly DemoNotificationOptions notificationOptions = options.Value;
+
+    /// <inheritdoc />
+    public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var succeeded = !workItem.Title.Contains(
+            notificationOptions.FailureTitleMarker,
+            StringComparison.OrdinalIgnoreCase);
+        return Task.FromResult(succeeded);
+    }
+
+    /// <inheritdoc />
+    public Task<bool> SendEscalationAsync(
+        WorkItem workItem,
+        CancellationToken cancellationToken) =>
+        SendOverdueAsync(workItem, cancellationToken);
+}
+
+/// <summary>
+/// 提供 Queue 情境使用的決定性通知 Gateway，不連接外部 Queue。
+/// </summary>
+public sealed class QueuedNotificationGateway(IOptions<DemoNotificationOptions> options)
     : INotificationGateway
 {
     private readonly DemoNotificationOptions notificationOptions = options.Value;

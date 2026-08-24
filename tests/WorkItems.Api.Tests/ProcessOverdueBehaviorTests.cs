@@ -214,6 +214,56 @@ public sealed class ProcessOverdueBehaviorTests
     }
 
     [Fact]
+    public async Task ProcessOverdue_NormalPriorityExactlyDue_UsesAssignmentEscalationOnlyWhenUnassigned()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory();
+        var nullAssigneeItem = CreateWorkItem(
+            "未指派負責人",
+            "Open",
+            factory.UtcNow);
+        var emptyAssigneeItem = CreateWorkItem(
+            "空字串負責人",
+            "Open",
+            factory.UtcNow,
+            assignee: string.Empty);
+        var whitespaceAssigneeItem = CreateWorkItem(
+            "空白負責人",
+            "Open",
+            factory.UtcNow,
+            assignee: "   ");
+        var assignedItem = CreateWorkItem(
+            "已指派負責人",
+            "Open",
+            factory.UtcNow,
+            assignee: "owner@example.test");
+        await SeedAsync(
+            factory,
+            cancellationToken,
+            nullAssigneeItem,
+            emptyAssigneeItem,
+            whitespaceAssigneeItem,
+            assignedItem);
+        await SetPersistedAssigneeAsync(
+            factory,
+            whitespaceAssigneeItem.Id,
+            "   ",
+            cancellationToken);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var processor = scope.ServiceProvider.GetRequiredService<OverdueWorkItemProcessor>();
+
+        var summary = await processor.ProcessAsync(cancellationToken);
+
+        Assert.Equal(4, summary.NotificationAttemptCount);
+        Assert.Equal(
+            new[] { nullAssigneeItem.Id, emptyAssigneeItem.Id, whitespaceAssigneeItem.Id }
+                .Order(),
+            factory.Notifications.EscalatedWorkItemIds.Order());
+        Assert.Equal([assignedItem.Id], factory.Notifications.OverdueWorkItemIds);
+    }
+
+    [Fact]
     public async Task ProcessOverdue_AlreadyOverdueHighPriority_WhenRunAgain_UsesEscalationWithoutIncreasingProcessedCount()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -395,7 +445,8 @@ public sealed class ProcessOverdueBehaviorTests
         string title,
         string status,
         DateTimeOffset dueAtUtc,
-        string priority = "Normal")
+        string priority = "Normal",
+        string? assignee = null)
     {
         var workItem = new WorkItem
         {
@@ -405,6 +456,11 @@ public sealed class ProcessOverdueBehaviorTests
             DueAtUtc = dueAtUtc,
             CreatedAtUtc = dueAtUtc.AddDays(-1)
         };
+
+        if (assignee is not null)
+        {
+            workItem.AssignTo(assignee);
+        }
 
         switch (status)
         {
@@ -443,6 +499,21 @@ public sealed class ProcessOverdueBehaviorTests
         return await database.WorkItems
             .AsNoTracking()
             .ToDictionaryAsync(item => item.Id, item => item.Status, cancellationToken);
+    }
+
+    private static async Task SetPersistedAssigneeAsync(
+        WorkItemsApiFactory factory,
+        Guid workItemId,
+        string assignee,
+        CancellationToken cancellationToken)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
+        var workItem = await database.WorkItems.SingleAsync(
+            candidate => candidate.Id == workItemId,
+            cancellationToken);
+        database.Entry(workItem).Property(candidate => candidate.Assignee).CurrentValue = assignee;
+        await database.SaveChangesAsync(cancellationToken);
     }
 
     private sealed class OverdueBehaviorScenario : IDisposable
@@ -538,7 +609,8 @@ public sealed class ProcessOverdueBehaviorTests
                         title,
                         initialStatus,
                         factory.UtcNow.Subtract(configuredOverdueDuration),
-                        priority);
+                        priority,
+                        assignee: "owner@example.test");
                     await SeedAsync(factory, cancellationToken, workItem);
                     client = factory.CreateClient();
                     return new OverdueBehaviorScenario(factory, client, workItem.Id);

@@ -3,6 +3,7 @@ using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
 using WorkItems.Api.Notifications;
+using WorkItems.ServiceLevel;
 
 namespace WorkItems.Api;
 
@@ -84,7 +85,8 @@ public sealed class OverdueWorkItemProcessor(
         var notificationSucceeded = RequiresEscalationNotification(
                 workItem.Priority,
                 workItem.DueAtUtc,
-                currentUtc)
+                currentUtc,
+                workItem.Assignee)
                 ? await notificationGateway.SendEscalationAsync(workItem, cancellationToken)
                 : await notificationGateway.SendOverdueAsync(workItem, cancellationToken);
 
@@ -97,16 +99,17 @@ public sealed class OverdueWorkItemProcessor(
     private static bool RequiresEscalationNotification(
         string priority,
         DateTimeOffset dueAtUtc,
-        DateTimeOffset currentUtc)
+        DateTimeOffset currentUtc,
+        string? assignee)
     {
-        var reachedPriorityIndependentEscalationThreshold =
-            dueAtUtc <= currentUtc.AddHours(-72);
-        var reachedHighPriorityEscalationThreshold =
-            string.Equals(priority, "High", StringComparison.Ordinal) &&
-            dueAtUtc <= currentUtc.AddHours(-24);
+        var requiresAssignmentEscalation = string.IsNullOrWhiteSpace(assignee);
+        var requiresServiceLevelEscalation = ServiceLevelNotificationRule.Determine(
+            priority,
+            dueAtUtc,
+            currentUtc) == NotificationLevel.Escalation;
 
-        return reachedPriorityIndependentEscalationThreshold ||
-               reachedHighPriorityEscalationThreshold;
+        return requiresAssignmentEscalation ||
+               requiresServiceLevelEscalation;
     }
 
     private sealed record DueIncompleteWorkItemProcessingResult(
