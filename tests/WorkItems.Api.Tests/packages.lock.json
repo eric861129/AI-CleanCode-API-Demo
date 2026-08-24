@@ -525,7 +525,18 @@
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "[10.0.10, )",
           "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.10, )",
+          "WorkItems.NotificationContracts": "[1.0.0, )",
+          "WorkItems.NotificationProviders": "[1.0.0, )",
           "WorkItems.ServiceLevel": "[1.0.0, )"
+        }
+      },
+      "workitems.notificationcontracts": {
+        "type": "Project"
+      },
+      "workitems.notificationproviders": {
+        "type": "Project",
+        "dependencies": {
+          "WorkItems.NotificationContracts": "[1.0.0, )"
         }
       },
       "workitems.servicelevel": {

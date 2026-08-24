@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>WorkItems.NotificationProviders</RootNamespace>
+    <PackageId>WorkItems.NotificationProviders</PackageId>
+    <Description>工作項目通知的 Demo 與 Queued Provider。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WorkItems.NotificationContracts\WorkItems.NotificationContracts.csproj" />
+  </ItemGroup>
+</Project>

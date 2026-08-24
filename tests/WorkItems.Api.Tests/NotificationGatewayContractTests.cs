@@ -1,7 +1,5 @@
-using Microsoft.Extensions.Options;
-using WorkItems.Api.Models;
-using WorkItems.Api.Notifications;
-using WorkItems.Api.UseCases.NotificationDelivery;
+using WorkItems.NotificationContracts;
+using WorkItems.NotificationProviders;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
@@ -16,8 +14,7 @@ public abstract class NotificationGatewayContractTests
         var sender = CreateSender();
 
         var succeeded = await sender.SendOverdueAsync(
-            CreateWorkItem("一般逾期通知"),
-            "test-key",
+            CreateNotification("一般逾期通知"),
             TestContext.Current.CancellationToken);
 
         Assert.True(succeeded);
@@ -29,8 +26,7 @@ public abstract class NotificationGatewayContractTests
         var sender = CreateSender();
 
         var succeeded = await sender.SendEscalationAsync(
-            CreateWorkItem("升級通知"),
-            "test-key",
+            CreateNotification("升級通知"),
             TestContext.Current.CancellationToken);
 
         Assert.True(succeeded);
@@ -42,16 +38,14 @@ public abstract class NotificationGatewayContractTests
     public async Task SendAsync_WithFailureMarker_ReturnsFailure(bool sendEscalation)
     {
         var sender = CreateSender();
-        var workItem = CreateWorkItem("[notify-fail] 決定性失敗");
+        var notification = CreateNotification("[notify-fail] 決定性失敗");
 
         var succeeded = sendEscalation
             ? await sender.SendEscalationAsync(
-                workItem,
-                "test-key",
+                notification,
                 TestContext.Current.CancellationToken)
             : await sender.SendOverdueAsync(
-                workItem,
-                "test-key",
+                notification,
                 TestContext.Current.CancellationToken);
 
         Assert.False(succeeded);
@@ -69,36 +63,27 @@ public abstract class NotificationGatewayContractTests
         var exception = await Assert.ThrowsAsync<OperationCanceledException>(
             () => sendEscalation
                 ? sender.SendEscalationAsync(
-                    CreateWorkItem("取消升級通知"),
-                    "test-key",
+                    CreateNotification("取消升級通知"),
                     cancellationSource.Token)
                 : sender.SendOverdueAsync(
-                    CreateWorkItem("取消一般通知"),
-                    "test-key",
+                    CreateNotification("取消一般通知"),
                     cancellationSource.Token));
 
         Assert.Equal(cancellationSource.Token, exception.CancellationToken);
     }
 
-    private static WorkItem CreateWorkItem(string title) =>
-        new()
-        {
-            Id = Guid.NewGuid(),
-            Title = title,
-            Priority = "Normal",
-            DueAtUtc = new DateTimeOffset(2026, 9, 1, 8, 0, 0, TimeSpan.Zero),
-            CreatedAtUtc = new DateTimeOffset(2026, 8, 31, 8, 0, 0, TimeSpan.Zero)
-        };
+    private static WorkItemNotification CreateNotification(string title) =>
+        new(title, "test-key");
 }
 
 public sealed class DemoNotificationGatewayContractTests : NotificationGatewayContractTests
 {
     protected override IWorkItemNotificationSender CreateSender() =>
-        new DemoNotificationGateway(Options.Create(new DemoNotificationOptions()));
+        new DemoNotificationGateway("[notify-fail]");
 }
 
 public sealed class QueuedNotificationGatewayContractTests : NotificationGatewayContractTests
 {
     protected override IWorkItemNotificationSender CreateSender() =>
-        new QueuedNotificationGateway(Options.Create(new QueuedNotificationOptions()));
+        new QueuedNotificationGateway("[notify-fail]");
 }

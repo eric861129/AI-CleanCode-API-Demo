@@ -92,6 +92,15 @@
           "SQLitePCLRaw.core": "2.1.12"
         }
       },
+      "workitems.notificationcontracts": {
+        "type": "Project"
+      },
+      "workitems.notificationproviders": {
+        "type": "Project",
+        "dependencies": {
+          "WorkItems.NotificationContracts": "[1.0.0, )"
+        }
+      },
       "workitems.servicelevel": {
         "type": "Project"
       },

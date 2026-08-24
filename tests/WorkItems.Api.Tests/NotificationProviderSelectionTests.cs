@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using WorkItems.Api.Notifications;
-using WorkItems.Api.UseCases.NotificationDelivery;
+using WorkItems.NotificationContracts;
+using WorkItems.NotificationProviders;
 using Xunit;
 
 namespace WorkItems.Api.Tests;

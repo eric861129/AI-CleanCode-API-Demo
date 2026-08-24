@@ -1,7 +1,3 @@
-using Microsoft.Extensions.Options;
-using WorkItems.Api.Models;
-using WorkItems.Api.UseCases.NotificationDelivery;
-
 namespace WorkItems.Api.Notifications;
 
 /// <summary>
@@ -55,64 +51,4 @@ public sealed class QueuedNotificationOptions
     /// 取得會讓 Queued 通知回報失敗的標題文字。
     /// </summary>
     public string FailureTitleMarker { get; init; } = "[notify-fail]";
-}
-
-/// <summary>
-/// 提供本機範例使用的決定性通知 Gateway。
-/// </summary>
-public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> options)
-    : IWorkItemNotificationSender
-{
-    private readonly DemoNotificationOptions notificationOptions = options.Value;
-
-    /// <inheritdoc />
-    public Task<bool> SendOverdueAsync(
-        WorkItem workItem,
-        string idempotencyKey,
-        CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var succeeded = !workItem.Title.Contains(
-            notificationOptions.FailureTitleMarker,
-            StringComparison.OrdinalIgnoreCase);
-        return Task.FromResult(succeeded);
-    }
-
-    /// <inheritdoc />
-    public Task<bool> SendEscalationAsync(
-        WorkItem workItem,
-        string idempotencyKey,
-        CancellationToken cancellationToken) =>
-        SendOverdueAsync(workItem, idempotencyKey, cancellationToken);
-}
-
-/// <summary>
-/// 提供佇列情境使用的決定性通知 Gateway，不進行真實網路呼叫。
-/// </summary>
-public sealed class QueuedNotificationGateway(IOptions<QueuedNotificationOptions> options)
-    : IWorkItemNotificationSender
-{
-    private readonly QueuedNotificationOptions notificationOptions = options.Value;
-
-    /// <inheritdoc />
-    public Task<bool> SendOverdueAsync(
-        WorkItem workItem,
-        string idempotencyKey,
-        CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var succeeded = !workItem.Title.Contains(
-            notificationOptions.FailureTitleMarker,
-            StringComparison.OrdinalIgnoreCase);
-        return Task.FromResult(succeeded);
-    }
-
-    /// <inheritdoc />
-    public Task<bool> SendEscalationAsync(
-        WorkItem workItem,
-        string idempotencyKey,
-        CancellationToken cancellationToken) =>
-        SendOverdueAsync(workItem, idempotencyKey, cancellationToken);
 }

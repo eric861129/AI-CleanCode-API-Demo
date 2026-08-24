@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WorkItems.Api.Data;
+using WorkItems.NotificationContracts;
 
 namespace WorkItems.Api.UseCases.NotificationDelivery;
 
@@ -96,15 +97,16 @@ public sealed class NotificationOutboxDispatcher(
             bool acknowledged;
             try
             {
+                var notification = new WorkItemNotification(
+                    workItem.Title,
+                    message.IdempotencyKey);
                 acknowledged = dispatchPolicy.SelectDeliveryRoute(message.NotificationKind) ==
                     NotificationDeliveryRoute.Escalation
                     ? await notificationSender.SendEscalationAsync(
-                        workItem,
-                        message.IdempotencyKey,
+                        notification,
                         cancellationToken)
                     : await notificationSender.SendOverdueAsync(
-                        workItem,
-                        message.IdempotencyKey,
+                        notification,
                         cancellationToken);
             }
             catch (OperationCanceledException)

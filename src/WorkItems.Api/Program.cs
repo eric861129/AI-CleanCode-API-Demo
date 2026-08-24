@@ -4,6 +4,8 @@ using WorkItems.Api.Data;
 using WorkItems.Api.Notifications;
 using WorkItems.Api.UseCases.NotificationDelivery;
 using WorkItems.Api.UseCases.WorkItemLifecycle;
+using WorkItems.NotificationContracts;
+using WorkItems.NotificationProviders;
 using WorkItems.ServiceLevel;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -42,8 +44,18 @@ builder.Services
         "啟用排程逾期處理時，執行間隔秒數必須大於零。")
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<DemoNotificationGateway>();
-builder.Services.AddScoped<QueuedNotificationGateway>();
+builder.Services.AddScoped(serviceProvider =>
+    new DemoNotificationGateway(
+        serviceProvider.GetRequiredService<
+            Microsoft.Extensions.Options.IOptions<DemoNotificationOptions>>()
+            .Value
+            .FailureTitleMarker));
+builder.Services.AddScoped(serviceProvider =>
+    new QueuedNotificationGateway(
+        serviceProvider.GetRequiredService<
+            Microsoft.Extensions.Options.IOptions<QueuedNotificationOptions>>()
+            .Value
+            .FailureTitleMarker));
 builder.Services.AddScoped<IWorkItemNotificationSender>(serviceProvider =>
 {
     var options = serviceProvider.GetRequiredService<

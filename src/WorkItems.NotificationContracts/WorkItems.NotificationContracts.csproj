@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>WorkItems.NotificationContracts</RootNamespace>
+    <PackageId>WorkItems.NotificationContracts</PackageId>
+    <Description>工作項目通知 Provider 的穩定編譯期契約。</Description>
+  </PropertyGroup>
+</Project>

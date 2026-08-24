@@ -8,8 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
-using WorkItems.Api.Notifications;
-using WorkItems.Api.UseCases.NotificationDelivery;
+using WorkItems.NotificationContracts;
 
 namespace WorkItems.Api.Tests;
 
@@ -38,8 +37,8 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
     /// <param name="saveChangesInterceptor">測試期間套用的儲存攔截器。</param>
     public WorkItemsApiFactory(
         DateTimeOffset? utcNow = null,
-        Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null,
-        Func<WorkItem, string, CancellationToken, Task<bool>>?
+        Func<WorkItemNotification, CancellationToken, Task<bool>>? notificationHandler = null,
+        Func<WorkItemNotification, string, CancellationToken, Task<bool>>?
             idempotentNotificationHandler = null,
         IInterceptor? saveChangesInterceptor = null)
     {
@@ -150,8 +149,8 @@ public sealed class FixedTimeProvider : TimeProvider
 /// 記錄通知嘗試，並允許測試指定成功、失敗或觀察行為。
 /// </summary>
 public sealed class RecordingNotificationGateway(
-    Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null,
-    Func<WorkItem, string, CancellationToken, Task<bool>>?
+    Func<WorkItemNotification, CancellationToken, Task<bool>>? notificationHandler = null,
+    Func<WorkItemNotification, string, CancellationToken, Task<bool>>?
         idempotentNotificationHandler = null)
     : IWorkItemNotificationSender
 {
@@ -159,7 +158,7 @@ public sealed class RecordingNotificationGateway(
     private readonly ConcurrentQueue<Guid> overdueWorkItemIds = new();
     private readonly ConcurrentQueue<Guid> escalatedWorkItemIds = new();
     private readonly ConcurrentQueue<string> attemptedIdempotencyKeys = new();
-    private readonly Func<WorkItem, string, CancellationToken, Task<bool>> handler =
+    private readonly Func<WorkItemNotification, string, CancellationToken, Task<bool>> handler =
         idempotentNotificationHandler ??
         (notificationHandler is null
             ? ((_, _, _) => Task.FromResult(true))
@@ -189,31 +188,44 @@ public sealed class RecordingNotificationGateway(
 
     /// <inheritdoc />
     public async Task<bool> SendOverdueAsync(
-        WorkItem workItem,
-        string idempotencyKey,
+        WorkItemNotification notification,
         CancellationToken cancellationToken)
     {
-        attemptedWorkItemIds.Enqueue(workItem.Id);
-        overdueWorkItemIds.Enqueue(workItem.Id);
-        attemptedIdempotencyKeys.Enqueue(idempotencyKey);
-        return await handler(workItem, idempotencyKey, cancellationToken);
+        var workItemId = ReadWorkItemId(notification.IdempotencyKey);
+        attemptedWorkItemIds.Enqueue(workItemId);
+        overdueWorkItemIds.Enqueue(workItemId);
+        attemptedIdempotencyKeys.Enqueue(notification.IdempotencyKey);
+        return await handler(
+            notification,
+            notification.IdempotencyKey,
+            cancellationToken);
     }
 
     /// <summary>
     /// 記錄一次升級通知嘗試，並執行測試指定的通知行為。
     /// </summary>
-    /// <param name="workItem">要通知的工作項目。</param>
-    /// <param name="idempotencyKey">通知重試時沿用的穩定冪等鍵。</param>
+    /// <param name="notification">Provider 傳送通知所需的資料。</param>
     /// <param name="cancellationToken">取消權杖。</param>
     /// <returns>測試指定的通知結果。</returns>
     public async Task<bool> SendEscalationAsync(
-        WorkItem workItem,
-        string idempotencyKey,
+        WorkItemNotification notification,
         CancellationToken cancellationToken)
     {
-        attemptedWorkItemIds.Enqueue(workItem.Id);
-        escalatedWorkItemIds.Enqueue(workItem.Id);
-        attemptedIdempotencyKeys.Enqueue(idempotencyKey);
-        return await handler(workItem, idempotencyKey, cancellationToken);
+        var workItemId = ReadWorkItemId(notification.IdempotencyKey);
+        attemptedWorkItemIds.Enqueue(workItemId);
+        escalatedWorkItemIds.Enqueue(workItemId);
+        attemptedIdempotencyKeys.Enqueue(notification.IdempotencyKey);
+        return await handler(
+            notification,
+            notification.IdempotencyKey,
+            cancellationToken);
+    }
+
+    private static Guid ReadWorkItemId(string idempotencyKey)
+    {
+        const string prefix = "work-item:";
+        const string suffix = ":status:";
+        var idEndIndex = idempotencyKey.IndexOf(suffix, StringComparison.Ordinal);
+        return Guid.Parse(idempotencyKey.AsSpan(prefix.Length, idEndIndex - prefix.Length));
     }
 }
