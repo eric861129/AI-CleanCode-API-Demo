@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using WorkItems.Api;
 using WorkItems.Api.Data;
 using WorkItems.Api.Notifications;
@@ -17,8 +18,29 @@ builder.Services
         options => !string.IsNullOrWhiteSpace(options.FailureTitleMarker),
         "通知失敗標記不可為空白。")
     .ValidateOnStart();
+builder.Services
+    .AddOptions<NotificationProviderOptions>()
+    .BindConfiguration(NotificationProviderOptions.SectionName)
+    .Validate(
+        options =>
+            string.Equals(options.Provider, "Demo", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(options.Provider, "Queued", StringComparison.OrdinalIgnoreCase),
+        "通知 Provider 只接受 Demo 或 Queued。")
+    .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<INotificationGateway, DemoNotificationGateway>();
+builder.Services.AddScoped<DemoNotificationGateway>();
+builder.Services.AddScoped<QueuedNotificationGateway>();
+builder.Services.AddScoped<INotificationGateway>(serviceProvider =>
+{
+    var provider = serviceProvider
+        .GetRequiredService<IOptions<NotificationProviderOptions>>()
+        .Value
+        .Provider;
+
+    return string.Equals(provider, "Queued", StringComparison.OrdinalIgnoreCase)
+        ? serviceProvider.GetRequiredService<QueuedNotificationGateway>()
+        : serviceProvider.GetRequiredService<DemoNotificationGateway>();
+});
 builder.Services.AddScoped<OverdueWorkItemProcessor>();
 
 var app = builder.Build();
