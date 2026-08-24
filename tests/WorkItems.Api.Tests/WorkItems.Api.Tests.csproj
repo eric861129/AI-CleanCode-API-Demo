@@ -13,8 +13,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WorkItems.Api\WorkItems.Api.csproj" />
+    <ProjectReference Include="..\..\src\WorkItems.NotificationDelivery\WorkItems.NotificationDelivery.csproj" />
     <ProjectReference
       Include="..\..\src\WorkItems.ServiceLevelReporter\WorkItems.ServiceLevelReporter.csproj"
       ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\WorkItems.WorkItemLifecycle\WorkItems.WorkItemLifecycle.csproj" />
   </ItemGroup>
 </Project>

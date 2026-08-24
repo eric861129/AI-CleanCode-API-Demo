@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
-using WorkItems.Api.Models;
 using WorkItems.Api.Notifications;
+using WorkItems.NotificationDelivery;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
@@ -79,15 +79,8 @@ public abstract class NotificationGatewayContractTests
         Assert.Equal(cancellationSource.Token, exception.CancellationToken);
     }
 
-    private static WorkItem CreateWorkItem(string title) =>
-        new()
-        {
-            Id = Guid.NewGuid(),
-            Title = title,
-            Priority = "Normal",
-            DueAtUtc = new DateTimeOffset(2026, 9, 1, 8, 0, 0, TimeSpan.Zero),
-            CreatedAtUtc = new DateTimeOffset(2026, 8, 31, 8, 0, 0, TimeSpan.Zero)
-        };
+    private static NotificationWorkItem CreateWorkItem(string title) =>
+        new(Guid.NewGuid(), title);
 }
 
 public sealed class DemoNotificationGatewayContractTests : NotificationGatewayContractTests

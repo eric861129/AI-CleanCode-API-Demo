@@ -1,4 +1,4 @@
-namespace WorkItems.Api.Models;
+namespace WorkItems.WorkItemLifecycle;
 
 /// <summary>
 /// 表示系列範例中的工作項目資料。

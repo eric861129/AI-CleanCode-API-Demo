@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WorkItems.Api.Models;
+using WorkItems.WorkItemLifecycle;
 
 namespace WorkItems.Api.Data;
 

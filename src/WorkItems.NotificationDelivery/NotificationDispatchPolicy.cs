@@ -1,18 +1,14 @@
-namespace WorkItems.Api.Policies;
+namespace WorkItems.NotificationDelivery;
 
 /// <summary>
 /// 表示通知傳送時要使用的通知路由。
 /// </summary>
 public enum NotificationDeliveryRoute
 {
-    /// <summary>
-    /// 使用一般逾期通知。
-    /// </summary>
+    /// <summary>使用一般逾期通知。</summary>
     Overdue,
 
-    /// <summary>
-    /// 使用升級通知。
-    /// </summary>
+    /// <summary>使用升級通知。</summary>
     Escalation
 }
 
@@ -21,14 +17,10 @@ public enum NotificationDeliveryRoute
 /// </summary>
 public enum NotificationDispatchCompletion
 {
-    /// <summary>
-    /// 將通知意圖標記為已傳送。
-    /// </summary>
+    /// <summary>將通知意圖標記為已傳送。</summary>
     MarkSent,
 
-    /// <summary>
-    /// 保留待傳送狀態、安排下次處理時間並釋放目前 Lease。
-    /// </summary>
+    /// <summary>保留待傳送狀態、安排下次處理時間並釋放目前 Lease。</summary>
     ScheduleRetry
 }
 

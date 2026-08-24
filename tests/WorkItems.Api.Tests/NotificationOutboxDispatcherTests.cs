@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
+using WorkItems.NotificationDelivery;
+using WorkItems.WorkItemLifecycle;
 using Xunit;
 
 namespace WorkItems.Api.Tests;

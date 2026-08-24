@@ -1,5 +1,7 @@
 namespace WorkItems.Api.Models;
 
+using WorkItems.WorkItemLifecycle;
+
 /// <summary>
 /// 保存工作項目狀態轉換所建立的通知意圖。
 /// </summary>
@@ -71,13 +73,21 @@ public sealed class NotificationOutbox
         Guid workItemId,
         string notificationKind,
         DateTimeOffset createdAtUtc) =>
+        Create(NotificationIntent.Create(workItemId, notificationKind, createdAtUtc));
+
+    /// <summary>
+    /// 將 Lifecycle Use Case 建立的通知意圖映射為持久化資料。
+    /// </summary>
+    /// <param name="notificationIntent">要持久化的通知意圖。</param>
+    /// <returns>待傳送的通知 Outbox 資料。</returns>
+    public static NotificationOutbox Create(NotificationIntent notificationIntent) =>
         new()
         {
             Id = Guid.NewGuid(),
-            WorkItemId = workItemId,
-            NotificationKind = notificationKind,
-            IdempotencyKey = $"work-item:{workItemId}:status:Overdue",
-            CreatedAtUtc = createdAtUtc,
-            NextAttemptAtUtc = createdAtUtc
+            WorkItemId = notificationIntent.WorkItemId,
+            NotificationKind = notificationIntent.NotificationKind,
+            IdempotencyKey = notificationIntent.IdempotencyKey,
+            CreatedAtUtc = notificationIntent.CreatedAtUtc,
+            NextAttemptAtUtc = notificationIntent.CreatedAtUtc
         };
 }

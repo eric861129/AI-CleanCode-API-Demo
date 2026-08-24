@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
-using WorkItems.Api.Models;
+using WorkItems.WorkItemLifecycle;
 
 namespace WorkItems.Api;
 
