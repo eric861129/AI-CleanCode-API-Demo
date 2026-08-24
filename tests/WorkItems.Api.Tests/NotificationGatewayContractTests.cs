@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using WorkItems.Api.Models;
-using WorkItems.Api.Notifications;
+using WorkItems.Api.NotificationProviders.Demo;
+using WorkItems.Api.NotificationProviders.Queued;
 using WorkItems.Api.UseCases.NotificationDelivery;
 using Xunit;
 
