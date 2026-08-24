@@ -1,0 +1,126 @@
+{
+  "experiment": "day-20-two-values",
+  "date": "2026-08-24",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "baseline": {
+    "tag": "day-19-concurrency-race",
+    "commit": "388f0af06987056516a7fbc9b461c107127b067c"
+  },
+  "phase1": [
+    {
+      "candidate": "integrated-dispatcher",
+      "run": "phase1-integrated-run-01",
+      "commit": "388f0af06987056516a7fbc9b461c107127b067c",
+      "tests": 57,
+      "productionAdded": 0,
+      "productionDeleted": 0
+    },
+    {
+      "candidate": "policy-separated-dispatcher",
+      "run": "phase1-policy-separated-run-01",
+      "commit": "431e8da27047877b8b7f984f70493c2d3da0c410",
+      "tests": 64,
+      "productionAdded": 78,
+      "productionDeleted": 6
+    }
+  ],
+  "pressureRuns": [
+    {
+      "candidate": "integrated-dispatcher",
+      "run": "01",
+      "commit": "4f7f15cf7e1f94bd7ae1a4b1ae592432833a10b0",
+      "tests": 63,
+      "productionAdded": 33,
+      "productionDeleted": 4,
+      "testAdded": 159,
+      "testDeleted": 0,
+      "durationSeconds": 556.747,
+      "inputTokens": 1768369,
+      "outputTokens": 17183,
+      "reasoningTokens": 7811,
+      "commands": 17
+    },
+    {
+      "candidate": "integrated-dispatcher",
+      "run": "02",
+      "commit": "3099d74d09f45ba610ab442a5815718b97106adb",
+      "tests": 62,
+      "productionAdded": 34,
+      "productionDeleted": 3,
+      "testAdded": 114,
+      "testDeleted": 2,
+      "durationSeconds": 567.058,
+      "inputTokens": 2961168,
+      "outputTokens": 14742,
+      "reasoningTokens": 5154,
+      "commands": 25
+    },
+    {
+      "candidate": "integrated-dispatcher",
+      "run": "03",
+      "commit": "7fb49f5325f993c02fd131b820d5fcf6dbe725b8",
+      "tests": 62,
+      "productionAdded": 32,
+      "productionDeleted": 3,
+      "testAdded": 152,
+      "testDeleted": 1,
+      "durationSeconds": 628.885,
+      "inputTokens": 2442044,
+      "outputTokens": 17999,
+      "reasoningTokens": 6926,
+      "commands": 22
+    },
+    {
+      "candidate": "policy-separated-dispatcher",
+      "run": "01",
+      "commit": "e5ab2ec12b4df185ec08d36c15ff5466ed0083b7",
+      "tests": 69,
+      "productionAdded": 56,
+      "productionDeleted": 2,
+      "testAdded": 121,
+      "testDeleted": 0,
+      "durationSeconds": 584.448,
+      "inputTokens": 1403813,
+      "outputTokens": 13935,
+      "reasoningTokens": 5193,
+      "commands": 40
+    },
+    {
+      "candidate": "policy-separated-dispatcher",
+      "run": "02",
+      "commit": "7f4c2384c780b4b82d48d39ebb283593e8ed33d8",
+      "tests": 69,
+      "productionAdded": 54,
+      "productionDeleted": 4,
+      "testAdded": 130,
+      "testDeleted": 0,
+      "durationSeconds": 625.702,
+      "inputTokens": 2415905,
+      "outputTokens": 16112,
+      "reasoningTokens": 6169,
+      "commands": 23
+    },
+    {
+      "candidate": "policy-separated-dispatcher",
+      "run": "03",
+      "commit": "2ae2de5abeb500d8645ee16171de9a7b9e74fa7e",
+      "tests": 69,
+      "productionAdded": 57,
+      "productionDeleted": 6,
+      "testAdded": 127,
+      "testDeleted": 2,
+      "durationSeconds": 722.567,
+      "inputTokens": 2153735,
+      "outputTokens": 17036,
+      "reasoningTokens": 8024,
+      "commands": 16
+    }
+  ],
+  "accepted": {
+    "candidate": "policy-separated-dispatcher",
+    "run": "03",
+    "commit": "2ae2de5abeb500d8645ee16171de9a7b9e74fa7e",
+    "reason": "The retry matrix became an independently changing rule family, reused the existing policy boundary, and renamed the stale ReleaseLease completion to ScheduleRetry."
+  }
+}

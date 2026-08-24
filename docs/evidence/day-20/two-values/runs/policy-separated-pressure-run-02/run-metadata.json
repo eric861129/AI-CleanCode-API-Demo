@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-08-24T13:47:30.4402382+08:00",
+  "finishedAt": "2026-08-24T13:57:56.1425396+08:00",
+  "durationSeconds": 625.702,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-20\\policy-separated-pressure-run-02",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-20\\control\\docs\\evidence\\day-20\\two-values\\prompts\\retry-policy-pressure.md",
+  "promptSha256": "457543abc4f2d17ead309337532f85db237a54c4eb5c4d023eb47d38e688c1b7",
+  "headBefore": "431e8da27047877b8b7f984f70493c2d3da0c410",
+  "headAfter": "431e8da27047877b8b7f984f70493c2d3da0c410",
+  "exitCode": 0
+}

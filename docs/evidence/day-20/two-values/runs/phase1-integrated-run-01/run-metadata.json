@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-08-24T13:29:08.0232390+08:00",
+  "finishedAt": "2026-08-24T13:33:48.1130999+08:00",
+  "durationSeconds": 280.09,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-20\\integrated-run-01",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-20\\control\\docs\\evidence\\day-20\\two-values\\prompts\\integrated-dispatcher.md",
+  "promptSha256": "b2847a3f9bbca38a4501ce8d9ba8836b572dd376b5029073147d0b7ff1f648b0",
+  "headBefore": "388f0af06987056516a7fbc9b461c107127b067c",
+  "headAfter": "388f0af06987056516a7fbc9b461c107127b067c",
+  "exitCode": 0
+}
