@@ -7,9 +7,10 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
-using WorkItems.Api.Models;
-using WorkItems.Api.Policies;
+using WorkItems.Domain;
+using WorkItems.NotificationDelivery;
 using WorkItems.ServiceLevel;
+using WorkItems.WorkItemLifecycle;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
@@ -457,15 +458,16 @@ public sealed class ProcessOverdueBehaviorTests
             database,
             new FixedTimeProvider(factory.UtcNow),
             new OverdueWorkItemProcessor(
-                database,
+                new OverdueWorkItemLifecycle(
+                    new EfOverdueWorkItemStore(database),
+                    new FixedTimeProvider(factory.UtcNow),
+                    new ServiceLevelEscalationPolicy(),
+                    new AssignmentManagementEscalationPolicy()),
                 new NotificationOutboxDispatcher(
-                    database,
+                    new EfNotificationOutboxStore(database),
                     factory.Notifications,
                     new FixedTimeProvider(factory.UtcNow),
-                    new NotificationDispatchPolicy()),
-                new FixedTimeProvider(factory.UtcNow),
-                new ServiceLevelEscalationPolicy(),
-                new AssignmentManagementEscalationPolicy()));
+                    new NotificationDispatchPolicy())));
 
         var exception = await Assert.ThrowsAsync<OperationCanceledException>(
             () => controller.ProcessOverdue(cancellationToken));

@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using WorkItems.Api.Models;
+using WorkItems.NotificationDelivery;
 
 namespace WorkItems.Api.Notifications;
 
@@ -66,7 +66,7 @@ public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> op
 
     /// <inheritdoc />
     public Task<bool> SendOverdueAsync(
-        WorkItem workItem,
+        NotificationWorkItem workItem,
         string idempotencyKey,
         CancellationToken cancellationToken)
     {
@@ -80,7 +80,7 @@ public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> op
 
     /// <inheritdoc />
     public Task<bool> SendEscalationAsync(
-        WorkItem workItem,
+        NotificationWorkItem workItem,
         string idempotencyKey,
         CancellationToken cancellationToken) =>
         SendOverdueAsync(workItem, idempotencyKey, cancellationToken);
@@ -96,7 +96,7 @@ public sealed class QueuedNotificationGateway(IOptions<QueuedNotificationOptions
 
     /// <inheritdoc />
     public Task<bool> SendOverdueAsync(
-        WorkItem workItem,
+        NotificationWorkItem workItem,
         string idempotencyKey,
         CancellationToken cancellationToken)
     {
@@ -110,7 +110,7 @@ public sealed class QueuedNotificationGateway(IOptions<QueuedNotificationOptions
 
     /// <inheritdoc />
     public Task<bool> SendEscalationAsync(
-        WorkItem workItem,
+        NotificationWorkItem workItem,
         string idempotencyKey,
         CancellationToken cancellationToken) =>
         SendOverdueAsync(workItem, idempotencyKey, cancellationToken);

@@ -7,6 +7,9 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\WorkItems.Domain\WorkItems.Domain.csproj" />
+    <ProjectReference Include="..\WorkItems.NotificationDelivery\WorkItems.NotificationDelivery.csproj" />
     <ProjectReference Include="..\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj" />
+    <ProjectReference Include="..\WorkItems.WorkItemLifecycle\WorkItems.WorkItemLifecycle.csproj" />
   </ItemGroup>
 </Project>

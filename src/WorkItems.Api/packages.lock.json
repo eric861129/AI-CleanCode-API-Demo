@@ -92,8 +92,21 @@
           "SQLitePCLRaw.core": "2.1.12"
         }
       },
+      "workitems.domain": {
+        "type": "Project"
+      },
+      "workitems.notificationdelivery": {
+        "type": "Project"
+      },
       "workitems.servicelevel": {
         "type": "Project"
+      },
+      "workitems.workitemlifecycle": {
+        "type": "Project",
+        "dependencies": {
+          "WorkItems.Domain": "[1.0.0, )",
+          "WorkItems.ServiceLevel": "[1.0.0, )"
+        }
       },
       "Microsoft.OpenApi": {
         "type": "CentralTransitive",

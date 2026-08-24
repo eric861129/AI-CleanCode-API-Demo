@@ -525,11 +525,27 @@
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "[10.0.10, )",
           "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.10, )",
-          "WorkItems.ServiceLevel": "[1.0.0, )"
+          "WorkItems.Domain": "[1.0.0, )",
+          "WorkItems.NotificationDelivery": "[1.0.0, )",
+          "WorkItems.ServiceLevel": "[1.0.0, )",
+          "WorkItems.WorkItemLifecycle": "[1.0.0, )"
         }
+      },
+      "workitems.domain": {
+        "type": "Project"
+      },
+      "workitems.notificationdelivery": {
+        "type": "Project"
       },
       "workitems.servicelevel": {
         "type": "Project"
+      },
+      "workitems.workitemlifecycle": {
+        "type": "Project",
+        "dependencies": {
+          "WorkItems.Domain": "[1.0.0, )",
+          "WorkItems.ServiceLevel": "[1.0.0, )"
+        }
       },
       "Microsoft.AspNetCore.OpenApi": {
         "type": "CentralTransitive",

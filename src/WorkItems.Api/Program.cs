@@ -2,8 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using WorkItems.Api;
 using WorkItems.Api.Data;
 using WorkItems.Api.Notifications;
-using WorkItems.Api.Policies;
+using WorkItems.NotificationDelivery;
 using WorkItems.ServiceLevel;
+using WorkItems.WorkItemLifecycle;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,6 +60,9 @@ builder.Services.AddScoped<IWorkItemNotificationSender>(serviceProvider =>
 builder.Services.AddSingleton<ServiceLevelEscalationPolicy>();
 builder.Services.AddSingleton<AssignmentManagementEscalationPolicy>();
 builder.Services.AddSingleton<NotificationDispatchPolicy>();
+builder.Services.AddScoped<IOverdueWorkItemStore, EfOverdueWorkItemStore>();
+builder.Services.AddScoped<IOverdueWorkItemLifecycle, OverdueWorkItemLifecycle>();
+builder.Services.AddScoped<INotificationOutboxStore, EfNotificationOutboxStore>();
 builder.Services.AddScoped<INotificationOutboxDispatcher, NotificationOutboxDispatcher>();
 builder.Services.AddScoped<IOverdueWorkItemProcessor, OverdueWorkItemProcessor>();
 builder.Services.AddHostedService<OverdueProcessingWorker>();
