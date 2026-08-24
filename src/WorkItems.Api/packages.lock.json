@@ -92,6 +92,9 @@
           "SQLitePCLRaw.core": "2.1.12"
         }
       },
+      "workitems.servicelevel": {
+        "type": "Project"
+      },
       "Microsoft.OpenApi": {
         "type": "CentralTransitive",
         "requested": "[2.7.5, )",

@@ -20,6 +20,22 @@ public sealed class DemoNotificationOptions
 }
 
 /// <summary>
+/// 通知 Provider 的選用設定。
+/// </summary>
+public sealed class NotificationProviderOptions
+{
+    /// <summary>
+    /// 取得設定區段名稱。
+    /// </summary>
+    public const string SectionName = "Notification";
+
+    /// <summary>
+    /// 取得要使用的通知 Provider 名稱。
+    /// </summary>
+    public string Provider { get; init; } = "Demo";
+}
+
+/// <summary>
 /// 定義逾期通知的傳送入口。
 /// </summary>
 public interface INotificationGateway
@@ -33,7 +49,7 @@ public interface INotificationGateway
     Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken);
 
     /// <summary>
-    /// 傳送高優先序工作項目的逾期升級通知。
+    /// 傳送工作項目的逾期升級通知。
     /// </summary>
     /// <param name="workItem">要通知的工作項目。</param>
     /// <param name="cancellationToken">取消權杖。</param>
@@ -50,18 +66,30 @@ public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> op
 
     /// <inheritdoc />
     public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var succeeded = !workItem.Title.Contains(
+        => DeterministicNotificationResult.FromTitle(
+            workItem.Title,
             notificationOptions.FailureTitleMarker,
-            StringComparison.OrdinalIgnoreCase);
-        return Task.FromResult(succeeded);
-    }
+            cancellationToken);
 
     /// <inheritdoc />
     public Task<bool> SendEscalationAsync(
         WorkItem workItem,
         CancellationToken cancellationToken) =>
         SendOverdueAsync(workItem, cancellationToken);
+}
+
+internal static class DeterministicNotificationResult
+{
+    public static Task<bool> FromTitle(
+        string title,
+        string failureTitleMarker,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var succeeded = !title.Contains(
+            failureTitleMarker,
+            StringComparison.OrdinalIgnoreCase);
+        return Task.FromResult(succeeded);
+    }
 }

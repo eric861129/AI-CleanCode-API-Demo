@@ -23,18 +23,26 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
 
     private readonly FixedTimeProvider timeProvider;
     private readonly RecordingNotificationGateway notificationGateway;
+    private readonly string? notificationProvider;
+    private readonly bool useConfiguredNotificationGateway;
 
     /// <summary>
     /// 初始化測試主機。
     /// </summary>
     /// <param name="utcNow">測試期間固定的 UTC 時間。</param>
     /// <param name="notificationHandler">通知時要執行的可選測試行為。</param>
+    /// <param name="notificationProvider">Composition Root 要選用的通知 Provider。</param>
+    /// <param name="useConfiguredNotificationGateway">是否保留 Composition Root 註冊的通知 Gateway。</param>
     public WorkItemsApiFactory(
         DateTimeOffset? utcNow = null,
-        Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null)
+        Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null,
+        string? notificationProvider = null,
+        bool useConfiguredNotificationGateway = false)
     {
         timeProvider = new FixedTimeProvider(utcNow ?? DefaultUtcNow);
         notificationGateway = new RecordingNotificationGateway(notificationHandler);
+        this.notificationProvider = notificationProvider;
+        this.useConfiguredNotificationGateway = useConfiguredNotificationGateway;
     }
 
     /// <summary>
@@ -53,11 +61,17 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.ConfigureAppConfiguration((_, configuration) =>
         {
-            configuration.AddInMemoryCollection(
-                new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:WorkItems"] = $"Data Source={databasePath};Pooling=False"
-                });
+            var settings = new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:WorkItems"] = $"Data Source={databasePath};Pooling=False"
+            };
+
+            if (notificationProvider is not null)
+            {
+                settings["Notification:Provider"] = notificationProvider;
+            }
+
+            configuration.AddInMemoryCollection(settings);
         });
 
         builder.ConfigureServices(services =>
@@ -65,8 +79,11 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(timeProvider);
 
-            services.RemoveAll<INotificationGateway>();
-            services.AddSingleton<INotificationGateway>(notificationGateway);
+            if (!useConfiguredNotificationGateway)
+            {
+                services.RemoveAll<INotificationGateway>();
+                services.AddSingleton<INotificationGateway>(notificationGateway);
+            }
         });
     }
 

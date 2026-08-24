@@ -17,8 +17,30 @@ builder.Services
         options => !string.IsNullOrWhiteSpace(options.FailureTitleMarker),
         "通知失敗標記不可為空白。")
     .ValidateOnStart();
+builder.Services
+    .AddOptions<NotificationProviderOptions>()
+    .BindConfiguration(NotificationProviderOptions.SectionName)
+    .Validate(
+        options => string.Equals(options.Provider, "Demo", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(options.Provider, "Queued", StringComparison.OrdinalIgnoreCase),
+        "通知 Provider 只接受 Demo 或 Queued。")
+    .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<INotificationGateway, DemoNotificationGateway>();
+builder.Services.AddScoped<INotificationGateway>(services =>
+{
+    var providerOptions = services
+        .GetRequiredService<Microsoft.Extensions.Options.IOptions<NotificationProviderOptions>>()
+        .Value;
+    var notificationOptions = services
+        .GetRequiredService<Microsoft.Extensions.Options.IOptions<DemoNotificationOptions>>();
+
+    return string.Equals(
+        providerOptions.Provider,
+        "Queued",
+        StringComparison.OrdinalIgnoreCase)
+        ? new QueuedNotificationGateway(notificationOptions)
+        : new DemoNotificationGateway(notificationOptions);
+});
 builder.Services.AddScoped<OverdueWorkItemProcessor>();
 
 var app = builder.Build();

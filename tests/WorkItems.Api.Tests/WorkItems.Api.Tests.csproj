@@ -13,5 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WorkItems.Api\WorkItems.Api.csproj" />
+    <ProjectReference Include="..\..\src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj" />
+    <ProjectReference Include="..\..\src\WorkItems.ServiceLevelReporter\WorkItems.ServiceLevelReporter.csproj" />
   </ItemGroup>
 </Project>
