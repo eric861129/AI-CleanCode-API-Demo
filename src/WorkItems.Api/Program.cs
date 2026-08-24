@@ -33,6 +33,13 @@ builder.Services
         options => !string.IsNullOrWhiteSpace(options.FailureTitleMarker),
         "通知失敗標記不可為空白。")
     .ValidateOnStart();
+builder.Services
+    .AddOptions<OverdueProcessingOptions>()
+    .BindConfiguration(OverdueProcessingOptions.SectionName)
+    .Validate(
+        options => !options.Enabled || options.IntervalSeconds > 0,
+        "啟用排程逾期處理時，執行間隔秒數必須大於零。")
+    .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<DemoNotificationGateway>();
 builder.Services.AddScoped<QueuedNotificationGateway>();
@@ -51,7 +58,8 @@ builder.Services.AddScoped<IWorkItemNotificationSender>(serviceProvider =>
 });
 builder.Services.AddSingleton<ServiceLevelEscalationPolicy>();
 builder.Services.AddSingleton<AssignmentManagementEscalationPolicy>();
-builder.Services.AddScoped<OverdueWorkItemProcessor>();
+builder.Services.AddScoped<IOverdueWorkItemProcessor, OverdueWorkItemProcessor>();
+builder.Services.AddHostedService<OverdueProcessingWorker>();
 
 var app = builder.Build();
 

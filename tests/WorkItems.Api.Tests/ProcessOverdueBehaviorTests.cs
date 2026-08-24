@@ -24,7 +24,7 @@ public sealed class ProcessOverdueBehaviorTests
         await SeedAsync(factory, cancellationToken, dueOpenItem, dueOverdueItem, futureItem);
 
         await using var scope = factory.Services.CreateAsyncScope();
-        var processor = scope.ServiceProvider.GetRequiredService<OverdueWorkItemProcessor>();
+        var processor = scope.ServiceProvider.GetRequiredService<IOverdueWorkItemProcessor>();
 
         var summary = await processor.ProcessAsync(cancellationToken);
 

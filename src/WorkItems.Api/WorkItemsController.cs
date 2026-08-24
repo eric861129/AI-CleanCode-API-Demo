@@ -14,7 +14,7 @@ namespace WorkItems.Api;
 public sealed class WorkItemsController(
     WorkItemsDbContext database,
     TimeProvider timeProvider,
-    OverdueWorkItemProcessor overdueWorkItemProcessor) : ControllerBase
+    IOverdueWorkItemProcessor overdueWorkItemProcessor) : ControllerBase
 {
     /// <summary>
     /// 建立工作項目。

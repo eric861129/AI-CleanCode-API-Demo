@@ -8,6 +8,19 @@ using WorkItems.ServiceLevel;
 namespace WorkItems.Api;
 
 /// <summary>
+/// 定義處理到期未完成工作項目的共用入口。
+/// </summary>
+public interface IOverdueWorkItemProcessor
+{
+    /// <summary>
+    /// 處理目前已到期且尚未完成的工作項目。
+    /// </summary>
+    /// <param name="cancellationToken">取消權杖。</param>
+    /// <returns>本次狀態轉換與通知嘗試摘要。</returns>
+    Task<ProcessOverdueResponse> ProcessAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>
 /// 處理到期未完成工作項目的狀態轉換、通知與摘要。
 /// </summary>
 public sealed class OverdueWorkItemProcessor(
@@ -16,6 +29,7 @@ public sealed class OverdueWorkItemProcessor(
     TimeProvider timeProvider,
     ServiceLevelEscalationPolicy serviceLevelEscalationPolicy,
     AssignmentManagementEscalationPolicy assignmentManagementEscalationPolicy)
+    : IOverdueWorkItemProcessor
 {
     /// <summary>
     /// 處理目前已到期且尚未完成的工作項目。
