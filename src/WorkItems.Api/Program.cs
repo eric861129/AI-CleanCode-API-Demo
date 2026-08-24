@@ -58,6 +58,7 @@ builder.Services.AddScoped<IWorkItemNotificationSender>(serviceProvider =>
 });
 builder.Services.AddSingleton<ServiceLevelEscalationPolicy>();
 builder.Services.AddSingleton<AssignmentManagementEscalationPolicy>();
+builder.Services.AddScoped<INotificationOutboxDispatcher, NotificationOutboxDispatcher>();
 builder.Services.AddScoped<IOverdueWorkItemProcessor, OverdueWorkItemProcessor>();
 builder.Services.AddHostedService<OverdueProcessingWorker>();
 

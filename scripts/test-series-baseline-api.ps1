@@ -130,7 +130,7 @@ $secondProcess = $secondProcessResponse.Content | ConvertFrom-Json
 
 Assert-Equal -Expected 200 -Actual ([int]$secondProcessResponse.StatusCode) -Message "Unexpected second overdue-processing status"
 Assert-Equal -Expected 0 -Actual $secondProcess.processedCount -Message "The second run should not transition item states again"
-Assert-Equal -Expected 2 -Actual $secondProcess.notificationAttemptCount -Message "The series behavior baseline must preserve duplicate notification attempts"
+Assert-Equal -Expected 0 -Actual $secondProcess.notificationAttemptCount -Message "A sent Outbox message must not be dispatched again"
 Assert-Equal -Expected 0 -Actual $secondProcess.notificationFailureCount -Message "The second run should have no notification failures"
 
 [pscustomobject]@{
@@ -141,5 +141,5 @@ Assert-Equal -Expected 0 -Actual $secondProcess.notificationFailureCount -Messag
     firstNotificationAttempts          = $firstProcess.notificationAttemptCount
     secondProcessedCount               = $secondProcess.processedCount
     secondNotificationAttempts         = $secondProcess.notificationAttemptCount
-    knownDuplicateNotificationObserved = $true
+    duplicateNotificationPrevented      = ($secondProcess.notificationAttemptCount -eq 0)
 } | ConvertTo-Json -Depth 5

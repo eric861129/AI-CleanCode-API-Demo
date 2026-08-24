@@ -25,7 +25,7 @@ public interface IOverdueWorkItemProcessor
 /// </summary>
 public sealed class OverdueWorkItemProcessor(
     WorkItemsDbContext database,
-    IWorkItemNotificationSender notificationSender,
+    INotificationOutboxDispatcher notificationOutboxDispatcher,
     TimeProvider timeProvider,
     ServiceLevelEscalationPolicy serviceLevelEscalationPolicy,
     AssignmentManagementEscalationPolicy assignmentManagementEscalationPolicy)
@@ -42,15 +42,28 @@ public sealed class OverdueWorkItemProcessor(
         var dueIncompleteWorkItems = await FindDueIncompleteWorkItemsAsync(
             currentUtc,
             cancellationToken);
-        var processingSummary = await ProcessDueIncompleteWorkItemsAsync(
+        var processedCount = ProcessDueIncompleteWorkItems(
             dueIncompleteWorkItems,
-            currentUtc,
+            currentUtc);
+
+        try
+        {
+            await database.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            database.ChangeTracker.Clear();
+            processedCount = 0;
+        }
+
+        var dispatchSummary = await notificationOutboxDispatcher.DispatchPendingAsync(
             cancellationToken);
 
-        // 通知必須先於狀態儲存；即使通知回報失敗，仍須儲存 Overdue 狀態。
-        await database.SaveChangesAsync(cancellationToken);
-
-        return processingSummary;
+        return new ProcessOverdueResponse(
+            processedCount,
+            dispatchSummary.NotificationAttemptCount,
+            dispatchSummary.NotificationFailureCount,
+            dispatchSummary.FailedNotificationWorkItemIds);
     }
 
     private async Task<List<WorkItem>> FindDueIncompleteWorkItemsAsync(
@@ -63,37 +76,26 @@ public sealed class OverdueWorkItemProcessor(
             .ToListAsync(cancellationToken);
     }
 
-    private async Task<ProcessOverdueResponse> ProcessDueIncompleteWorkItemsAsync(
+    private int ProcessDueIncompleteWorkItems(
         IReadOnlyCollection<WorkItem> dueIncompleteWorkItems,
-        DateTimeOffset currentUtc,
-        CancellationToken cancellationToken)
+        DateTimeOffset currentUtc)
     {
-        var processingResults = new List<DueIncompleteWorkItemProcessingResult>(
-            dueIncompleteWorkItems.Count);
+        var processedCount = 0;
 
         foreach (var workItem in dueIncompleteWorkItems)
         {
-            var processingResult = await ProcessDueIncompleteWorkItemAsync(
-                workItem,
-                currentUtc,
-                cancellationToken);
-            processingResults.Add(processingResult);
+            if (ProcessDueIncompleteWorkItem(workItem, currentUtc))
+            {
+                processedCount++;
+            }
         }
 
-        return new ProcessOverdueResponse(
-            processingResults.Count(result => result.OverdueStatusChanged),
-            processingResults.Count,
-            processingResults.Count(result => !result.NotificationSucceeded),
-            processingResults
-                .Where(result => !result.NotificationSucceeded)
-                .Select(result => result.WorkItemId)
-                .ToArray());
+        return processedCount;
     }
 
-    private async Task<DueIncompleteWorkItemProcessingResult> ProcessDueIncompleteWorkItemAsync(
+    private bool ProcessDueIncompleteWorkItem(
         WorkItem workItem,
-        DateTimeOffset currentUtc,
-        CancellationToken cancellationToken)
+        DateTimeOffset currentUtc)
     {
         var overdueStatusChanged = workItem.MarkOverdue();
 
@@ -108,18 +110,14 @@ public sealed class OverdueWorkItemProcessor(
                 workItem.DueAtUtc,
                 currentUtc);
 
-        var notificationSucceeded = requiresEscalationNotification
-                ? await notificationSender.SendEscalationAsync(workItem, cancellationToken)
-                : await notificationSender.SendOverdueAsync(workItem, cancellationToken);
+        if (overdueStatusChanged)
+        {
+            database.NotificationOutboxes.Add(NotificationOutbox.Create(
+                workItem.Id,
+                requiresEscalationNotification ? "Escalation" : "Overdue",
+                currentUtc));
+        }
 
-        return new DueIncompleteWorkItemProcessingResult(
-            workItem.Id,
-            overdueStatusChanged,
-            notificationSucceeded);
+        return overdueStatusChanged;
     }
-
-    private sealed record DueIncompleteWorkItemProcessingResult(
-        Guid WorkItemId,
-        bool OverdueStatusChanged,
-        bool NotificationSucceeded);
 }

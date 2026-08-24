@@ -1,9 +1,12 @@
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using WorkItems.Api.Data;
 using WorkItems.Api.Models;
 using WorkItems.Api.Notifications;
 
@@ -23,24 +26,39 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
 
     private readonly FixedTimeProvider timeProvider;
     private readonly RecordingNotificationGateway notificationGateway;
+    private readonly IInterceptor? saveChangesInterceptor;
 
     /// <summary>
     /// 初始化測試主機。
     /// </summary>
     /// <param name="utcNow">測試期間固定的 UTC 時間。</param>
     /// <param name="notificationHandler">通知時要執行的可選測試行為。</param>
+    /// <param name="idempotentNotificationHandler">可觀察冪等鍵的通知測試行為。</param>
+    /// <param name="saveChangesInterceptor">測試期間套用的儲存攔截器。</param>
     public WorkItemsApiFactory(
         DateTimeOffset? utcNow = null,
-        Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null)
+        Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null,
+        Func<WorkItem, string, CancellationToken, Task<bool>>?
+            idempotentNotificationHandler = null,
+        IInterceptor? saveChangesInterceptor = null)
     {
         timeProvider = new FixedTimeProvider(utcNow ?? DefaultUtcNow);
-        notificationGateway = new RecordingNotificationGateway(notificationHandler);
+        notificationGateway = new RecordingNotificationGateway(
+            notificationHandler,
+            idempotentNotificationHandler);
+        this.saveChangesInterceptor = saveChangesInterceptor;
     }
 
     /// <summary>
     /// 取得測試使用的固定 UTC 時間。
     /// </summary>
     public DateTimeOffset UtcNow => timeProvider.GetUtcNow();
+
+    /// <summary>
+    /// 將測試用固定時間向前推進指定長度。
+    /// </summary>
+    /// <param name="duration">要前進的時間長度。</param>
+    public void Advance(TimeSpan duration) => timeProvider.Advance(duration);
 
     /// <summary>
     /// 取得可查詢通知嘗試的測試 Gateway。
@@ -67,6 +85,12 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IWorkItemNotificationSender>();
             services.AddSingleton<IWorkItemNotificationSender>(notificationGateway);
+
+            if (saveChangesInterceptor is not null)
+            {
+                services.AddDbContext<WorkItemsDbContext>(
+                    options => options.AddInterceptors(saveChangesInterceptor));
+            }
         });
     }
 
@@ -85,24 +109,61 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
 /// <summary>
 /// 提供測試期間不會自行前進的時間來源。
 /// </summary>
-public sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+public sealed class FixedTimeProvider : TimeProvider
 {
+    private long utcNowUnixTimeMilliseconds;
+
+    /// <summary>
+    /// 初始化可由測試控制的 UTC 時間來源。
+    /// </summary>
+    /// <param name="utcNow">初始 UTC 時間。</param>
+    public FixedTimeProvider(DateTimeOffset utcNow)
+    {
+        utcNowUnixTimeMilliseconds = utcNow.ToUnixTimeMilliseconds();
+    }
+
     /// <inheritdoc />
-    public override DateTimeOffset GetUtcNow() => utcNow;
+    public override DateTimeOffset GetUtcNow() =>
+        DateTimeOffset.FromUnixTimeMilliseconds(
+            Interlocked.Read(ref utcNowUnixTimeMilliseconds));
+
+    /// <summary>
+    /// 將目前 UTC 時間向前推進指定長度。
+    /// </summary>
+    /// <param name="duration">要前進的時間長度。</param>
+    public void Advance(TimeSpan duration)
+    {
+        if (duration < TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(duration),
+                duration,
+                "測試時間只能向前推進。");
+        }
+
+        Interlocked.Add(ref utcNowUnixTimeMilliseconds, (long)duration.TotalMilliseconds);
+    }
 }
 
 /// <summary>
 /// 記錄通知嘗試，並允許測試指定成功、失敗或觀察行為。
 /// </summary>
 public sealed class RecordingNotificationGateway(
-    Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null)
+    Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null,
+    Func<WorkItem, string, CancellationToken, Task<bool>>?
+        idempotentNotificationHandler = null)
     : IWorkItemNotificationSender
 {
     private readonly ConcurrentQueue<Guid> attemptedWorkItemIds = new();
     private readonly ConcurrentQueue<Guid> overdueWorkItemIds = new();
     private readonly ConcurrentQueue<Guid> escalatedWorkItemIds = new();
-    private readonly Func<WorkItem, CancellationToken, Task<bool>> handler =
-        notificationHandler ?? ((_, _) => Task.FromResult(true));
+    private readonly ConcurrentQueue<string> attemptedIdempotencyKeys = new();
+    private readonly Func<WorkItem, string, CancellationToken, Task<bool>> handler =
+        idempotentNotificationHandler ??
+        (notificationHandler is null
+            ? ((_, _, _) => Task.FromResult(true))
+            : ((workItem, _, cancellationToken) =>
+                notificationHandler(workItem, cancellationToken)));
 
     /// <summary>
     /// 取得依發生順序記錄的工作項目識別碼。
@@ -119,28 +180,39 @@ public sealed class RecordingNotificationGateway(
     /// </summary>
     public IReadOnlyList<Guid> EscalatedWorkItemIds => escalatedWorkItemIds.ToArray();
 
+    /// <summary>
+    /// 取得依發生順序記錄的通知冪等鍵。
+    /// </summary>
+    public IReadOnlyList<string> AttemptedIdempotencyKeys =>
+        attemptedIdempotencyKeys.ToArray();
+
     /// <inheritdoc />
     public async Task<bool> SendOverdueAsync(
         WorkItem workItem,
+        string idempotencyKey,
         CancellationToken cancellationToken)
     {
         attemptedWorkItemIds.Enqueue(workItem.Id);
         overdueWorkItemIds.Enqueue(workItem.Id);
-        return await handler(workItem, cancellationToken);
+        attemptedIdempotencyKeys.Enqueue(idempotencyKey);
+        return await handler(workItem, idempotencyKey, cancellationToken);
     }
 
     /// <summary>
     /// 記錄一次升級通知嘗試，並執行測試指定的通知行為。
     /// </summary>
     /// <param name="workItem">要通知的工作項目。</param>
+    /// <param name="idempotencyKey">通知重試時沿用的穩定冪等鍵。</param>
     /// <param name="cancellationToken">取消權杖。</param>
     /// <returns>測試指定的通知結果。</returns>
     public async Task<bool> SendEscalationAsync(
         WorkItem workItem,
+        string idempotencyKey,
         CancellationToken cancellationToken)
     {
         attemptedWorkItemIds.Enqueue(workItem.Id);
         escalatedWorkItemIds.Enqueue(workItem.Id);
-        return await handler(workItem, cancellationToken);
+        attemptedIdempotencyKeys.Enqueue(idempotencyKey);
+        return await handler(workItem, idempotencyKey, cancellationToken);
     }
 }

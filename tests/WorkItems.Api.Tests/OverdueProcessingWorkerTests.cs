@@ -9,6 +9,29 @@ namespace WorkItems.Api.Tests;
 public sealed class OverdueProcessingWorkerTests
 {
     [Fact]
+    public async Task StopAsync_WhenUseCaseIsRunning_PropagatesHostStoppingCancellation()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var processor = new StoppingAwareOverdueWorkItemProcessor();
+        await using var serviceProvider = CreateServiceProvider(processor);
+        var worker = CreateWorker(
+            serviceProvider,
+            new OverdueProcessingOptions
+            {
+                Enabled = true,
+                IntervalSeconds = 60
+            });
+
+        await worker.StartAsync(cancellationToken);
+        await processor.Started.WaitAsync(cancellationToken);
+
+        await worker.StopAsync(cancellationToken);
+        var stoppingToken = await processor.CancellationObserved.WaitAsync(cancellationToken);
+
+        Assert.True(stoppingToken.IsCancellationRequested);
+    }
+
+    [Fact]
     public async Task StartAsync_WhenEnabled_ImmediatelyCallsUseCaseAndPassesStoppingCancellation()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -83,6 +106,36 @@ public sealed class OverdueProcessingWorkerTests
             invocation.TrySetResult(cancellationToken);
 
             return Task.FromResult(new ProcessOverdueResponse(0, 0, 0, []));
+        }
+    }
+
+    private sealed class StoppingAwareOverdueWorkItemProcessor : IOverdueWorkItemProcessor
+    {
+        private readonly TaskCompletionSource started = new(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource<CancellationToken> cancellationObserved = new(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task Started => started.Task;
+
+        public Task<CancellationToken> CancellationObserved => cancellationObserved.Task;
+
+        public async Task<ProcessOverdueResponse> ProcessAsync(
+            CancellationToken cancellationToken)
+        {
+            started.TrySetResult();
+
+            try
+            {
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                cancellationObserved.TrySetResult(cancellationToken);
+                throw;
+            }
+
+            throw new InvalidOperationException("停止前不應結束等待。");
         }
     }
 }

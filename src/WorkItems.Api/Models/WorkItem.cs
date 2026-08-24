@@ -41,12 +41,18 @@ public sealed class WorkItem
     public DateTimeOffset CreatedAtUtc { get; set; }
 
     /// <summary>
+    /// 取得應用程式管理的樂觀並行權杖。
+    /// </summary>
+    public Guid ConcurrencyToken { get; private set; } = Guid.NewGuid();
+
+    /// <summary>
     /// 指派工作項目負責人，並移除輸入前後空白。
     /// </summary>
     /// <param name="assignee">負責人名稱或識別文字。</param>
     public void AssignTo(string assignee)
     {
         Assignee = assignee.Trim();
+        RefreshConcurrencyToken();
     }
 
     /// <summary>
@@ -55,6 +61,7 @@ public sealed class WorkItem
     public void Complete()
     {
         Status = "Completed";
+        RefreshConcurrencyToken();
     }
 
     /// <summary>
@@ -69,6 +76,12 @@ public sealed class WorkItem
         }
 
         Status = "Overdue";
+        RefreshConcurrencyToken();
         return true;
+    }
+
+    private void RefreshConcurrencyToken()
+    {
+        ConcurrencyToken = Guid.NewGuid();
     }
 }

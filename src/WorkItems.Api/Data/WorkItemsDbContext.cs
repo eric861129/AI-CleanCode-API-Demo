@@ -13,6 +13,11 @@ public sealed class WorkItemsDbContext(DbContextOptions<WorkItemsDbContext> opti
     /// </summary>
     public DbSet<WorkItem> WorkItems => Set<WorkItem>();
 
+    /// <summary>
+    /// 取得通知 Outbox 集合。
+    /// </summary>
+    public DbSet<NotificationOutbox> NotificationOutboxes => Set<NotificationOutbox>();
+
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,6 +28,7 @@ public sealed class WorkItemsDbContext(DbContextOptions<WorkItemsDbContext> opti
             entity.Property(item => item.Title).HasMaxLength(200).IsRequired();
             entity.Property(item => item.Priority).HasMaxLength(20).IsRequired();
             entity.Property(item => item.Status).HasMaxLength(20).IsRequired();
+            entity.Property(item => item.ConcurrencyToken).IsConcurrencyToken();
             entity.Property(item => item.Assignee).HasMaxLength(200);
             entity.Property(item => item.DueAtUtc)
                 .HasConversion(
@@ -32,6 +38,39 @@ public sealed class WorkItemsDbContext(DbContextOptions<WorkItemsDbContext> opti
                 .HasConversion(
                     value => value.ToUnixTimeMilliseconds(),
                     value => DateTimeOffset.FromUnixTimeMilliseconds(value));
+        });
+
+        modelBuilder.Entity<NotificationOutbox>(entity =>
+        {
+            entity.ToTable("NotificationOutboxes");
+            entity.HasKey(message => message.Id);
+            entity.Property(message => message.NotificationKind).HasMaxLength(20).IsRequired();
+            entity.Property(message => message.IdempotencyKey).HasMaxLength(100).IsRequired();
+            entity.Property(message => message.Status).HasMaxLength(20).IsRequired();
+            entity.Property(message => message.CreatedAtUtc)
+                .HasConversion(
+                    value => value.ToUnixTimeMilliseconds(),
+                    value => DateTimeOffset.FromUnixTimeMilliseconds(value));
+            entity.Property(message => message.LeaseExpiresAtUtc)
+                .HasConversion(
+                    value => value.HasValue
+                        ? value.Value.ToUnixTimeMilliseconds()
+                        : (long?)null,
+                    value => value.HasValue
+                        ? DateTimeOffset.FromUnixTimeMilliseconds(value.Value)
+                        : null);
+            entity.Property(message => message.SentAtUtc)
+                .HasConversion(
+                    value => value.HasValue
+                        ? value.Value.ToUnixTimeMilliseconds()
+                        : (long?)null,
+                    value => value.HasValue
+                        ? DateTimeOffset.FromUnixTimeMilliseconds(value.Value)
+                        : null);
+            entity.HasOne<WorkItem>()
+                .WithMany()
+                .HasForeignKey(message => message.WorkItemId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

@@ -16,6 +16,7 @@ public abstract class NotificationGatewayContractTests
 
         var succeeded = await sender.SendOverdueAsync(
             CreateWorkItem("一般逾期通知"),
+            "test-key",
             TestContext.Current.CancellationToken);
 
         Assert.True(succeeded);
@@ -28,6 +29,7 @@ public abstract class NotificationGatewayContractTests
 
         var succeeded = await sender.SendEscalationAsync(
             CreateWorkItem("升級通知"),
+            "test-key",
             TestContext.Current.CancellationToken);
 
         Assert.True(succeeded);
@@ -44,9 +46,11 @@ public abstract class NotificationGatewayContractTests
         var succeeded = sendEscalation
             ? await sender.SendEscalationAsync(
                 workItem,
+                "test-key",
                 TestContext.Current.CancellationToken)
             : await sender.SendOverdueAsync(
                 workItem,
+                "test-key",
                 TestContext.Current.CancellationToken);
 
         Assert.False(succeeded);
@@ -65,9 +69,11 @@ public abstract class NotificationGatewayContractTests
             () => sendEscalation
                 ? sender.SendEscalationAsync(
                     CreateWorkItem("取消升級通知"),
+                    "test-key",
                     cancellationSource.Token)
                 : sender.SendOverdueAsync(
                     CreateWorkItem("取消一般通知"),
+                    "test-key",
                     cancellationSource.Token));
 
         Assert.Equal(cancellationSource.Token, exception.CancellationToken);

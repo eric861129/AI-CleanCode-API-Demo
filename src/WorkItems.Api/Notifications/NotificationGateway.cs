@@ -65,7 +65,10 @@ public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> op
     private readonly DemoNotificationOptions notificationOptions = options.Value;
 
     /// <inheritdoc />
-    public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken)
+    public Task<bool> SendOverdueAsync(
+        WorkItem workItem,
+        string idempotencyKey,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -78,8 +81,9 @@ public sealed class DemoNotificationGateway(IOptions<DemoNotificationOptions> op
     /// <inheritdoc />
     public Task<bool> SendEscalationAsync(
         WorkItem workItem,
+        string idempotencyKey,
         CancellationToken cancellationToken) =>
-        SendOverdueAsync(workItem, cancellationToken);
+        SendOverdueAsync(workItem, idempotencyKey, cancellationToken);
 }
 
 /// <summary>
@@ -91,7 +95,10 @@ public sealed class QueuedNotificationGateway(IOptions<QueuedNotificationOptions
     private readonly QueuedNotificationOptions notificationOptions = options.Value;
 
     /// <inheritdoc />
-    public Task<bool> SendOverdueAsync(WorkItem workItem, CancellationToken cancellationToken)
+    public Task<bool> SendOverdueAsync(
+        WorkItem workItem,
+        string idempotencyKey,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -104,6 +111,7 @@ public sealed class QueuedNotificationGateway(IOptions<QueuedNotificationOptions
     /// <inheritdoc />
     public Task<bool> SendEscalationAsync(
         WorkItem workItem,
+        string idempotencyKey,
         CancellationToken cancellationToken) =>
-        SendOverdueAsync(workItem, cancellationToken);
+        SendOverdueAsync(workItem, idempotencyKey, cancellationToken);
 }
