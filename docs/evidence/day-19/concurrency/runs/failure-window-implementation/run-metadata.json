@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-08-24T10:56:53.4580198+08:00",
+  "finishedAt": "2026-08-24T11:20:41.7127264+08:00",
+  "durationSeconds": 1428.255,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-19\\concurrency-race",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-19\\concurrency-race\\docs\\evidence\\day-19\\concurrency\\prompts\\failure-window-implementation.md",
+  "promptSha256": "f02a9ccfe0719c03456bdabd180d5faaca2bfec706d12a63013bca6d0a3d55ae",
+  "headBefore": "be987152555b651532e4ba68ba1029aa777fb40e",
+  "headAfter": "be987152555b651532e4ba68ba1029aa777fb40e",
+  "exitCode": 0
+}
