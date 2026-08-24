@@ -20,7 +20,7 @@ public interface INotificationOutboxDispatcher
 /// <summary>
 /// 表示一次 Outbox 傳送執行的通知統計。
 /// </summary>
-/// <param name="NotificationAttemptCount">實際呼叫通知 Gateway 的次數。</param>
+/// <param name="NotificationAttemptCount">實際呼叫通知 Provider 的次數。</param>
 /// <param name="NotificationFailureCount">沒有取得成功 ACK 的次數。</param>
 /// <param name="FailedNotificationWorkItemIds">依失敗嘗試順序排列的工作項目識別碼。</param>
 public sealed record NotificationDispatchSummary(
@@ -33,7 +33,6 @@ public sealed record NotificationDispatchSummary(
 /// </summary>
 public sealed class NotificationOutboxDispatcher(
     WorkItemsDbContext database,
-    IWorkItemNotificationSender notificationSender,
     TimeProvider timeProvider,
     NotificationDispatchPolicy dispatchPolicy) : INotificationOutboxDispatcher
 {
@@ -96,16 +95,12 @@ public sealed class NotificationOutboxDispatcher(
             bool acknowledged;
             try
             {
-                acknowledged = dispatchPolicy.SelectDeliveryRoute(message.NotificationKind) ==
-                    NotificationDeliveryRoute.Escalation
-                    ? await notificationSender.SendEscalationAsync(
-                        workItem,
-                        message.IdempotencyKey,
-                        cancellationToken)
-                    : await notificationSender.SendOverdueAsync(
-                        workItem,
-                        message.IdempotencyKey,
-                        cancellationToken);
+                acknowledged = await dispatchPolicy.DeliverAsync(
+                    message.NotificationKind,
+                    workItem.Id,
+                    workItem.Title,
+                    message.IdempotencyKey,
+                    cancellationToken);
             }
             catch (OperationCanceledException)
             {

@@ -10,6 +10,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkItems.ServiceLevel", "s
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkItems.ServiceLevelReporter", "src\WorkItems.ServiceLevelReporter\WorkItems.ServiceLevelReporter.csproj", "{020815F2-2DC4-4FAD-A328-569554C8801C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkItems.Notifications.Contracts", "src\WorkItems.Notifications.Contracts\WorkItems.Notifications.Contracts.csproj", "{6DA7ED86-C1D4-4608-91D4-C52F35536B7E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkItems.Notifications.Plugins", "src\WorkItems.Notifications.Plugins\WorkItems.Notifications.Plugins.csproj", "{8A123C1A-F770-4A8B-9E32-51069913EFAB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -32,5 +36,13 @@ Global
 		{020815F2-2DC4-4FAD-A328-569554C8801C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{020815F2-2DC4-4FAD-A328-569554C8801C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{020815F2-2DC4-4FAD-A328-569554C8801C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6DA7ED86-C1D4-4608-91D4-C52F35536B7E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6DA7ED86-C1D4-4608-91D4-C52F35536B7E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6DA7ED86-C1D4-4608-91D4-C52F35536B7E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6DA7ED86-C1D4-4608-91D4-C52F35536B7E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8A123C1A-F770-4A8B-9E32-51069913EFAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8A123C1A-F770-4A8B-9E32-51069913EFAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8A123C1A-F770-4A8B-9E32-51069913EFAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8A123C1A-F770-4A8B-9E32-51069913EFAB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using WorkItems.Api.Notifications;
-using WorkItems.Api.UseCases.NotificationDelivery;
+using WorkItems.Notifications.Contracts;
+using WorkItems.Notifications.Plugins;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
@@ -15,9 +15,9 @@ public sealed class NotificationProviderSelectionTests
     {
         using var factory = new NotificationProviderApiFactory(provider: null);
 
-        var sender = ResolveNotificationSender(factory);
+        var provider = ResolveNotificationProvider(factory);
 
-        Assert.IsType<DemoNotificationGateway>(sender);
+        Assert.IsType<DemoNotificationProvider>(provider);
     }
 
     [Fact]
@@ -25,9 +25,9 @@ public sealed class NotificationProviderSelectionTests
     {
         using var factory = new NotificationProviderApiFactory(provider: "Demo");
 
-        var sender = ResolveNotificationSender(factory);
+        var provider = ResolveNotificationProvider(factory);
 
-        Assert.IsType<DemoNotificationGateway>(sender);
+        Assert.IsType<DemoNotificationProvider>(provider);
     }
 
     [Fact]
@@ -35,16 +35,16 @@ public sealed class NotificationProviderSelectionTests
     {
         using var factory = new NotificationProviderApiFactory(provider: "Queued");
 
-        var sender = ResolveNotificationSender(factory);
+        var provider = ResolveNotificationProvider(factory);
 
-        Assert.IsType<QueuedNotificationGateway>(sender);
+        Assert.IsType<QueuedNotificationProvider>(provider);
     }
 
-    private static IWorkItemNotificationSender ResolveNotificationSender(
+    private static INotificationDeliveryProvider ResolveNotificationProvider(
         NotificationProviderApiFactory factory)
     {
         using var scope = factory.Services.CreateScope();
-        return scope.ServiceProvider.GetRequiredService<IWorkItemNotificationSender>();
+        return scope.ServiceProvider.GetRequiredService<INotificationDeliveryProvider>();
     }
 
     private sealed class NotificationProviderApiFactory(string? provider)

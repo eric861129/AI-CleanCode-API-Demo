@@ -363,8 +363,8 @@ public sealed class ProcessOverdueBehaviorTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         using var factory = new WorkItemsApiFactory(
-            notificationHandler: (workItem, _) =>
-                Task.FromResult(!workItem.Title.StartsWith("通知失敗", StringComparison.Ordinal)));
+            notificationHandler: (delivery, _) =>
+                Task.FromResult(!delivery.Title.StartsWith("通知失敗", StringComparison.Ordinal)));
         using var client = factory.CreateClient();
         var firstFailedItem = CreateWorkItem("通知失敗一", "Open", factory.UtcNow.AddHours(-3));
         var successfulItem = CreateWorkItem("通知成功", "Open", factory.UtcNow.AddHours(-2));
@@ -483,13 +483,13 @@ public sealed class ProcessOverdueBehaviorTests
         string? persistedStatusDuringNotification = null;
 
         using var factory = new WorkItemsApiFactory(
-            notificationHandler: async (workItem, token) =>
+            notificationHandler: async (delivery, token) =>
             {
                 await using var scope = factoryForCallback!.Services.CreateAsyncScope();
                 var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
                 persistedStatusDuringNotification = await database.WorkItems
                     .AsNoTracking()
-                    .Where(candidate => candidate.Id == workItem.Id)
+                    .Where(candidate => candidate.Id == delivery.WorkItemId)
                     .Select(candidate => candidate.Status)
                     .SingleAsync(token);
                 return true;

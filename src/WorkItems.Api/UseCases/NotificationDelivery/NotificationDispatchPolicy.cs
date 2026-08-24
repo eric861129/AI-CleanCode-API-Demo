@@ -1,20 +1,6 @@
+using WorkItems.Notifications.Contracts;
+
 namespace WorkItems.Api.UseCases.NotificationDelivery;
-
-/// <summary>
-/// 表示通知傳送時要使用的通知路由。
-/// </summary>
-public enum NotificationDeliveryRoute
-{
-    /// <summary>
-    /// 使用一般逾期通知。
-    /// </summary>
-    Overdue,
-
-    /// <summary>
-    /// 使用升級通知。
-    /// </summary>
-    Escalation
-}
 
 /// <summary>
 /// 表示通知嘗試完成後要套用的 Outbox 狀態動作。
@@ -33,9 +19,10 @@ public enum NotificationDispatchCompletion
 }
 
 /// <summary>
-/// 封裝通知傳送生命週期中不需要基礎設施的決策。
+/// 封裝通知傳送生命週期與跨界派送決策。
 /// </summary>
-public sealed class NotificationDispatchPolicy
+public sealed class NotificationDispatchPolicy(
+    INotificationDeliveryProvider notificationProvider)
 {
     private static readonly TimeSpan LeaseDuration = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan EscalationFirstRetryDelay = TimeSpan.FromMinutes(5);
@@ -56,10 +43,33 @@ public sealed class NotificationDispatchPolicy
     /// </summary>
     /// <param name="notificationKind">通知意圖保存的通知種類。</param>
     /// <returns>要使用的通知路由。</returns>
-    public NotificationDeliveryRoute SelectDeliveryRoute(string notificationKind) =>
+    public NotificationDeliveryKind SelectDeliveryRoute(string notificationKind) =>
         notificationKind == "Escalation"
-            ? NotificationDeliveryRoute.Escalation
-            : NotificationDeliveryRoute.Overdue;
+            ? NotificationDeliveryKind.Escalation
+            : NotificationDeliveryKind.Overdue;
+
+    /// <summary>
+    /// 將既有通知意圖與工作項目資料對應成穩定契約，並交給通知供應端傳送。
+    /// </summary>
+    /// <param name="notificationKind">通知意圖保存的通知種類。</param>
+    /// <param name="workItemId">工作項目識別碼。</param>
+    /// <param name="title">工作項目標題。</param>
+    /// <param name="idempotencyKey">通知重試時沿用的穩定冪等鍵。</param>
+    /// <param name="cancellationToken">取消權杖。</param>
+    /// <returns>取得成功 ACK 時為 <see langword="true"/>；否則為 <see langword="false"/>。</returns>
+    public Task<bool> DeliverAsync(
+        string notificationKind,
+        Guid workItemId,
+        string title,
+        string idempotencyKey,
+        CancellationToken cancellationToken) =>
+        notificationProvider.DeliverAsync(
+            new NotificationDeliveryRequest(
+                workItemId,
+                title,
+                SelectDeliveryRoute(notificationKind),
+                idempotencyKey),
+            cancellationToken);
 
     /// <summary>
     /// 依通知種類與本次嘗試次數計算一般失敗後的下一次處理時間。
@@ -76,10 +86,10 @@ public sealed class NotificationDispatchPolicy
         var isFirstAttempt = attemptCount == 1;
         var retryDelay = SelectDeliveryRoute(notificationKind) switch
         {
-            NotificationDeliveryRoute.Escalation when isFirstAttempt =>
+            NotificationDeliveryKind.Escalation when isFirstAttempt =>
                 EscalationFirstRetryDelay,
-            NotificationDeliveryRoute.Escalation => EscalationSubsequentRetryDelay,
-            NotificationDeliveryRoute.Overdue when isFirstAttempt => OverdueFirstRetryDelay,
+            NotificationDeliveryKind.Escalation => EscalationSubsequentRetryDelay,
+            NotificationDeliveryKind.Overdue when isFirstAttempt => OverdueFirstRetryDelay,
             _ => OverdueSubsequentRetryDelay
         };
 

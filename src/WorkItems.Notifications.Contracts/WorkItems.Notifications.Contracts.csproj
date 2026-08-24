@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>WorkItems.Notifications.Contracts</RootNamespace>
+  </PropertyGroup>
+</Project>

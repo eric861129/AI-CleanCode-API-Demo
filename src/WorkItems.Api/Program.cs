@@ -4,6 +4,8 @@ using WorkItems.Api.Data;
 using WorkItems.Api.Notifications;
 using WorkItems.Api.UseCases.NotificationDelivery;
 using WorkItems.Api.UseCases.WorkItemLifecycle;
+using WorkItems.Notifications.Contracts;
+using WorkItems.Notifications.Plugins;
 using WorkItems.ServiceLevel;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -42,24 +44,30 @@ builder.Services
         "啟用排程逾期處理時，執行間隔秒數必須大於零。")
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<DemoNotificationGateway>();
-builder.Services.AddScoped<QueuedNotificationGateway>();
-builder.Services.AddScoped<IWorkItemNotificationSender>(serviceProvider =>
+builder.Services.AddScoped<INotificationDeliveryProvider>(serviceProvider =>
 {
-    var options = serviceProvider.GetRequiredService<
+    var notificationOptions = serviceProvider.GetRequiredService<
         Microsoft.Extensions.Options.IOptions<NotificationOptions>>().Value;
 
-    return options.Provider switch
+    return notificationOptions.Provider switch
     {
-        "Demo" => serviceProvider.GetRequiredService<DemoNotificationGateway>(),
-        "Queued" => serviceProvider.GetRequiredService<QueuedNotificationGateway>(),
+        "Demo" => new DemoNotificationProvider(
+            serviceProvider.GetRequiredService<
+                Microsoft.Extensions.Options.IOptions<DemoNotificationOptions>>()
+                .Value
+                .FailureTitleMarker),
+        "Queued" => new QueuedNotificationProvider(
+            serviceProvider.GetRequiredService<
+                Microsoft.Extensions.Options.IOptions<QueuedNotificationOptions>>()
+                .Value
+                .FailureTitleMarker),
         _ => throw new InvalidOperationException(
-            $"不支援的通知供應商設定：'{options.Provider}'。")
+            $"不支援的通知供應商設定：'{notificationOptions.Provider}'。")
     };
 });
 builder.Services.AddSingleton<ServiceLevelEscalationPolicy>();
 builder.Services.AddSingleton<AssignmentManagementEscalationPolicy>();
-builder.Services.AddSingleton<NotificationDispatchPolicy>();
+builder.Services.AddScoped<NotificationDispatchPolicy>();
 builder.Services.AddScoped<INotificationOutboxDispatcher, NotificationOutboxDispatcher>();
 builder.Services.AddScoped<OverdueWorkItemMarker>();
 builder.Services.AddScoped<IOverdueWorkItemProcessor, OverdueWorkItemProcessor>();
