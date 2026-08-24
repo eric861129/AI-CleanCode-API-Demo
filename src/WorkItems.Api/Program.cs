@@ -27,6 +27,13 @@ builder.Services
             string.Equals(options.Provider, "Queued", StringComparison.OrdinalIgnoreCase),
         "通知 Provider 只接受 Demo 或 Queued。")
     .ValidateOnStart();
+builder.Services
+    .AddOptions<OverdueProcessingOptions>()
+    .BindConfiguration(OverdueProcessingOptions.SectionName)
+    .Validate(
+        options => !options.Enabled || options.IntervalSeconds > 0,
+        "啟用排程逾期處理時，執行間隔秒數必須大於 0。")
+    .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<DemoNotificationGateway>();
 builder.Services.AddScoped<QueuedNotificationGateway>();
@@ -42,6 +49,7 @@ builder.Services.AddScoped<INotificationGateway>(serviceProvider =>
         : serviceProvider.GetRequiredService<DemoNotificationGateway>();
 });
 builder.Services.AddScoped<OverdueWorkItemProcessor>();
+builder.Services.AddHostedService<OverdueProcessingWorker>();
 
 var app = builder.Build();
 
