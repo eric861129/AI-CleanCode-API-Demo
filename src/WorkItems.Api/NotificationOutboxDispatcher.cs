@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WorkItems.Api.Data;
+using WorkItems.Api.Policies;
 
 namespace WorkItems.Api;
 
@@ -34,10 +35,9 @@ public sealed record NotificationDispatchSummary(
 public sealed class NotificationOutboxDispatcher(
     WorkItemsDbContext database,
     IWorkItemNotificationSender notificationSender,
-    TimeProvider timeProvider) : INotificationOutboxDispatcher
+    TimeProvider timeProvider,
+    NotificationDispatchPolicy dispatchPolicy) : INotificationOutboxDispatcher
 {
-    private static readonly TimeSpan LeaseDuration = TimeSpan.FromMinutes(1);
-
     /// <inheritdoc />
     public async Task<NotificationDispatchSummary> DispatchPendingAsync(
         CancellationToken cancellationToken)
@@ -59,7 +59,7 @@ public sealed class NotificationOutboxDispatcher(
         {
             var claimUtc = timeProvider.GetUtcNow();
             var leaseToken = Guid.NewGuid();
-            var leaseExpiresAtUtc = claimUtc.Add(LeaseDuration);
+            var leaseExpiresAtUtc = dispatchPolicy.CalculateLeaseExpiration(claimUtc);
             var claimed = await database.NotificationOutboxes
                 .Where(message =>
                     message.Id == messageId &&
@@ -95,7 +95,8 @@ public sealed class NotificationOutboxDispatcher(
             bool acknowledged;
             try
             {
-                acknowledged = message.NotificationKind == "Escalation"
+                acknowledged = dispatchPolicy.SelectDeliveryRoute(message.NotificationKind) ==
+                    NotificationDeliveryRoute.Escalation
                     ? await notificationSender.SendEscalationAsync(
                         workItem,
                         message.IdempotencyKey,
@@ -114,7 +115,8 @@ public sealed class NotificationOutboxDispatcher(
                 acknowledged = false;
             }
 
-            if (acknowledged)
+            if (dispatchPolicy.DecideCompletion(acknowledged) ==
+                NotificationDispatchCompletion.MarkSent)
             {
                 await MarkSentAsync(
                     messageId,

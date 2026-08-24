@@ -461,7 +461,8 @@ public sealed class ProcessOverdueBehaviorTests
                 new NotificationOutboxDispatcher(
                     database,
                     factory.Notifications,
-                    new FixedTimeProvider(factory.UtcNow)),
+                    new FixedTimeProvider(factory.UtcNow),
+                    new NotificationDispatchPolicy()),
                 new FixedTimeProvider(factory.UtcNow),
                 new ServiceLevelEscalationPolicy(),
                 new AssignmentManagementEscalationPolicy()));
