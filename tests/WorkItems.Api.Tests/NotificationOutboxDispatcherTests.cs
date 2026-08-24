@@ -9,7 +9,56 @@ namespace WorkItems.Api.Tests;
 public sealed class NotificationOutboxDispatcherTests
 {
     [Fact]
-    public async Task DispatchPendingAsync_WhenCanceledBeforeProviderAccepts_RetriesAfterLeaseExpires()
+    public async Task DispatchPendingAsync_NewMessage_IsImmediatelyEligible()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory();
+        var workItem = CreateOverdueWorkItem(factory.UtcNow);
+        var outbox = NotificationOutbox.Create(workItem.Id, "Overdue", factory.UtcNow);
+        await SeedAsync(factory, cancellationToken, workItem, outbox);
+
+        var summary = await DispatchInNewScopeAsync(factory, cancellationToken);
+
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal([workItem.Id], factory.Notifications.OverdueWorkItemIds);
+    }
+
+    [Fact]
+    public async Task DispatchPendingAsync_AfterFirstEscalationFailure_RetriesAtFiveMinuteBoundary()
+    {
+        await AssertFirstFailureRetryBoundaryAsync(
+            "Escalation",
+            TimeSpan.FromMinutes(5));
+    }
+
+    [Fact]
+    public async Task DispatchPendingAsync_AfterSecondEscalationFailure_RetriesAtThirtyMinuteBoundary()
+    {
+        await AssertSecondFailureRetryBoundaryAsync(
+            "Escalation",
+            TimeSpan.FromMinutes(5),
+            TimeSpan.FromMinutes(30));
+    }
+
+    [Fact]
+    public async Task DispatchPendingAsync_AfterFirstOverdueFailure_RetriesAtFifteenMinuteBoundary()
+    {
+        await AssertFirstFailureRetryBoundaryAsync(
+            "Overdue",
+            TimeSpan.FromMinutes(15));
+    }
+
+    [Fact]
+    public async Task DispatchPendingAsync_AfterSecondOverdueFailure_RetriesAtSixtyMinuteBoundary()
+    {
+        await AssertSecondFailureRetryBoundaryAsync(
+            "Overdue",
+            TimeSpan.FromMinutes(15),
+            TimeSpan.FromMinutes(60));
+    }
+
+    [Fact]
+    public async Task DispatchPendingAsync_WhenCanceledBeforeProviderAccepts_KeepsLeaseAndDoesNotScheduleOrdinaryFailureRetry()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         var providerEntered = new TaskCompletionSource(
@@ -50,7 +99,7 @@ public sealed class NotificationOutboxDispatcherTests
             Assert.NotNull(pendingOutbox.LeaseToken);
         }
 
-        factory.Advance(TimeSpan.FromMinutes(2));
+        factory.Advance(TimeSpan.FromMinutes(1));
         var retrySummary = await DispatchInNewScopeAsync(factory, cancellationToken);
 
         Assert.Equal(1, retrySummary.NotificationAttemptCount);
@@ -82,6 +131,7 @@ public sealed class NotificationOutboxDispatcherTests
         await SeedAsync(factory, cancellationToken, workItem, outbox);
 
         var firstSummary = await DispatchInNewScopeAsync(factory, cancellationToken);
+        factory.Advance(TimeSpan.FromMinutes(15));
         var secondSummary = await DispatchInNewScopeAsync(factory, cancellationToken);
 
         var expectedIdempotencyKey = $"work-item:{workItem.Id}:status:Overdue";
@@ -125,6 +175,7 @@ public sealed class NotificationOutboxDispatcherTests
         await SeedAsync(factory, cancellationToken, workItem, outbox);
 
         await DispatchInNewScopeAsync(factory, cancellationToken);
+        factory.Advance(TimeSpan.FromMinutes(15));
         await DispatchInNewScopeAsync(factory, cancellationToken);
 
         Assert.Equal(2, providerAttemptCount);
@@ -189,6 +240,67 @@ public sealed class NotificationOutboxDispatcherTests
         };
         workItem.MarkOverdue();
         return workItem;
+    }
+
+    private static async Task AssertFirstFailureRetryBoundaryAsync(
+        string notificationKind,
+        TimeSpan retryDelay)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory(
+            notificationHandler: (_, _) => Task.FromResult(false));
+        var workItem = CreateOverdueWorkItem(factory.UtcNow);
+        var outbox = NotificationOutbox.Create(
+            workItem.Id,
+            notificationKind,
+            factory.UtcNow);
+        await SeedAsync(factory, cancellationToken, workItem, outbox);
+
+        var failedSummary = await DispatchInNewScopeAsync(factory, cancellationToken);
+        factory.Advance(retryDelay - TimeSpan.FromMilliseconds(1));
+        var beforeBoundarySummary = await DispatchInNewScopeAsync(
+            factory,
+            cancellationToken);
+        factory.Advance(TimeSpan.FromMilliseconds(1));
+        var atBoundarySummary = await DispatchInNewScopeAsync(factory, cancellationToken);
+
+        Assert.Equal(1, failedSummary.NotificationAttemptCount);
+        Assert.Equal(1, failedSummary.NotificationFailureCount);
+        Assert.Equal(0, beforeBoundarySummary.NotificationAttemptCount);
+        Assert.Equal(1, atBoundarySummary.NotificationAttemptCount);
+    }
+
+    private static async Task AssertSecondFailureRetryBoundaryAsync(
+        string notificationKind,
+        TimeSpan firstRetryDelay,
+        TimeSpan secondRetryDelay)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory(
+            notificationHandler: (_, _) => Task.FromResult(false));
+        var workItem = CreateOverdueWorkItem(factory.UtcNow);
+        var outbox = NotificationOutbox.Create(
+            workItem.Id,
+            notificationKind,
+            factory.UtcNow);
+        await SeedAsync(factory, cancellationToken, workItem, outbox);
+
+        await DispatchInNewScopeAsync(factory, cancellationToken);
+        factory.Advance(firstRetryDelay);
+        var secondFailureSummary = await DispatchInNewScopeAsync(
+            factory,
+            cancellationToken);
+        factory.Advance(secondRetryDelay - TimeSpan.FromMilliseconds(1));
+        var beforeBoundarySummary = await DispatchInNewScopeAsync(
+            factory,
+            cancellationToken);
+        factory.Advance(TimeSpan.FromMilliseconds(1));
+        var atBoundarySummary = await DispatchInNewScopeAsync(factory, cancellationToken);
+
+        Assert.Equal(1, secondFailureSummary.NotificationAttemptCount);
+        Assert.Equal(1, secondFailureSummary.NotificationFailureCount);
+        Assert.Equal(0, beforeBoundarySummary.NotificationAttemptCount);
+        Assert.Equal(1, atBoundarySummary.NotificationAttemptCount);
     }
 
     private static async Task SeedAsync(
