@@ -51,6 +51,11 @@ public sealed class NotificationOutbox
     public int AttemptCount { get; private set; }
 
     /// <summary>
+    /// 取得下一次可處理此待傳送通知的 UTC 時間；空值表示可立即處理。
+    /// </summary>
+    public DateTimeOffset? NextAttemptAtUtc { get; private set; }
+
+    /// <summary>
     /// 取得成功 ACK 的 UTC 時間；尚未成功時為空值。
     /// </summary>
     public DateTimeOffset? SentAtUtc { get; private set; }

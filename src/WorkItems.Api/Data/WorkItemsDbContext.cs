@@ -59,6 +59,14 @@ public sealed class WorkItemsDbContext(DbContextOptions<WorkItemsDbContext> opti
                     value => value.HasValue
                         ? DateTimeOffset.FromUnixTimeMilliseconds(value.Value)
                         : null);
+            entity.Property(message => message.NextAttemptAtUtc)
+                .HasConversion(
+                    value => value.HasValue
+                        ? value.Value.ToUnixTimeMilliseconds()
+                        : (long?)null,
+                    value => value.HasValue
+                        ? DateTimeOffset.FromUnixTimeMilliseconds(value.Value)
+                        : null);
             entity.Property(message => message.SentAtUtc)
                 .HasConversion(
                     value => value.HasValue

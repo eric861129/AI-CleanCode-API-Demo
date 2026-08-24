@@ -38,6 +38,10 @@ public enum NotificationDispatchCompletion
 public sealed class NotificationDispatchPolicy
 {
     private static readonly TimeSpan LeaseDuration = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan FirstEscalationRetryDelay = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan LaterEscalationRetryDelay = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan FirstOverdueRetryDelay = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan LaterOverdueRetryDelay = TimeSpan.FromMinutes(60);
 
     /// <summary>
     /// 計算取得通知意圖後的 Lease 到期時間。
@@ -46,6 +50,29 @@ public sealed class NotificationDispatchPolicy
     /// <returns>Lease 的 UTC 到期時間。</returns>
     public DateTimeOffset CalculateLeaseExpiration(DateTimeOffset claimUtc) =>
         claimUtc.Add(LeaseDuration);
+
+    /// <summary>
+    /// 依通知種類與本次嘗試次數計算一般失敗後的下一次可處理時間。
+    /// </summary>
+    /// <param name="notificationKind">通知意圖保存的通知種類。</param>
+    /// <param name="attemptCount">Atomic Claim 增加後的累計嘗試次數。</param>
+    /// <param name="failureUtc">確認本次嘗試失敗的 UTC 時間。</param>
+    /// <returns>下一次可處理此通知的 UTC 時間。</returns>
+    public DateTimeOffset CalculateNextAttemptAtUtc(
+        string notificationKind,
+        int attemptCount,
+        DateTimeOffset failureUtc)
+    {
+        var retryDelay = (notificationKind, attemptCount) switch
+        {
+            ("Escalation", 1) => FirstEscalationRetryDelay,
+            ("Escalation", _) => LaterEscalationRetryDelay,
+            (_, 1) => FirstOverdueRetryDelay,
+            _ => LaterOverdueRetryDelay
+        };
+
+        return failureUtc.Add(retryDelay);
+    }
 
     /// <summary>
     /// 依既有通知種類選擇傳送路由。
