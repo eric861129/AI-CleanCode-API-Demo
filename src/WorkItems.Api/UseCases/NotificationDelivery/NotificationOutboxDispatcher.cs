@@ -1,8 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WorkItems.Api.Data;
-using WorkItems.Api.Policies;
 
-namespace WorkItems.Api;
+namespace WorkItems.Api.UseCases.NotificationDelivery;
 
 /// <summary>
 /// 定義通知 Outbox 的待傳送訊息處理入口。

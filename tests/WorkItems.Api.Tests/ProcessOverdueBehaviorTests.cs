@@ -8,8 +8,6 @@ using Microsoft.Extensions.DependencyInjection;
 using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
-using WorkItems.Api.Policies;
-using WorkItems.ServiceLevel;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
@@ -453,19 +451,11 @@ public sealed class ProcessOverdueBehaviorTests
 
         await using var scope = factory.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
+        var processor = scope.ServiceProvider.GetRequiredService<IOverdueWorkItemProcessor>();
         var controller = new WorkItemsController(
             database,
             new FixedTimeProvider(factory.UtcNow),
-            new OverdueWorkItemProcessor(
-                database,
-                new NotificationOutboxDispatcher(
-                    database,
-                    factory.Notifications,
-                    new FixedTimeProvider(factory.UtcNow),
-                    new NotificationDispatchPolicy()),
-                new FixedTimeProvider(factory.UtcNow),
-                new ServiceLevelEscalationPolicy(),
-                new AssignmentManagementEscalationPolicy()));
+            processor);
 
         var exception = await Assert.ThrowsAsync<OperationCanceledException>(
             () => controller.ProcessOverdue(cancellationToken));

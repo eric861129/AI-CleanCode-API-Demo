@@ -1,4 +1,4 @@
-namespace WorkItems.Api.Policies;
+namespace WorkItems.Api.UseCases.NotificationDelivery;
 
 /// <summary>
 /// 表示通知傳送時要使用的通知路由。

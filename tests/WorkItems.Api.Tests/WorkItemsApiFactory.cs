@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
 using WorkItems.Api.Notifications;
+using WorkItems.Api.UseCases.NotificationDelivery;
 
 namespace WorkItems.Api.Tests;
 

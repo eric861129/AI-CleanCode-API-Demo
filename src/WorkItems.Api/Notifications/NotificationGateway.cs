@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using WorkItems.Api.Models;
+using WorkItems.Api.UseCases.NotificationDelivery;
 
 namespace WorkItems.Api.Notifications;
 

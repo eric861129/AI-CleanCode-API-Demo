@@ -1,9 +1,9 @@
 using WorkItems.Api.Models;
 
-namespace WorkItems.Api;
+namespace WorkItems.Api.UseCases.NotificationDelivery;
 
 /// <summary>
-/// 定義逾期處理流程需要的工作項目通知能力。
+/// 定義通知傳送 Use Case 需要的工作項目通知能力。
 /// </summary>
 public interface IWorkItemNotificationSender
 {

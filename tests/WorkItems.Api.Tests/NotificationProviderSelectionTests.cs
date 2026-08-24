@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WorkItems.Api.Notifications;
+using WorkItems.Api.UseCases.NotificationDelivery;
 using Xunit;
 
 namespace WorkItems.Api.Tests;

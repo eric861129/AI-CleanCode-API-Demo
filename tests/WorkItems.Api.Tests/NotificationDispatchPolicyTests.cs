@@ -1,4 +1,4 @@
-using WorkItems.Api.Policies;
+using WorkItems.Api.UseCases.NotificationDelivery;
 using Xunit;
 
 namespace WorkItems.Api.Tests;

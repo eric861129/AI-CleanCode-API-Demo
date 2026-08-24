@@ -1,4 +1,4 @@
-using WorkItems.Api.Policies;
+using WorkItems.Api.UseCases.WorkItemLifecycle;
 using WorkItems.ServiceLevel;
 using Xunit;
 
