@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
+using WorkItems.Api.UseCases.NotificationDelivery;
 using WorkItems.Api.UseCases.OverdueProcessing;
 
 namespace WorkItems.Api;
@@ -156,6 +157,52 @@ public sealed class WorkItemsController(
             processingSummary.NotificationAttemptCount,
             processingSummary.NotificationFailureCount,
             processingSummary.FailedNotificationWorkItemIds));
+    }
+
+    /// <summary>
+    /// 人工重送工作項目的一般逾期通知。
+    /// </summary>
+    /// <param name="id">工作項目識別碼。</param>
+    /// <param name="notificationSender">一般逾期通知傳送介面。</param>
+    /// <param name="cancellationToken">取消權杖。</param>
+    /// <returns>通知嘗試已受理時回傳 202。</returns>
+    [HttpPost("{id:guid}/overdue-notification/retry")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> RetryOverdueNotification(
+        Guid id,
+        [FromServices] IWorkItemNotificationSender notificationSender,
+        CancellationToken cancellationToken)
+    {
+        var item = await database.WorkItems.FirstOrDefaultAsync(
+            workItem => workItem.Id == id,
+            cancellationToken);
+
+        if (item is null)
+        {
+            return NotFound();
+        }
+
+        if (item.Status != "Overdue")
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "工作項目狀態不允許重送逾期通知。",
+                detail: "只有 Overdue 狀態的工作項目可以重送逾期通知。");
+        }
+
+        _ = await notificationSender.SendOverdueAsync(
+            new WorkItemNotification(
+                item.Id,
+                item.Title,
+                item.Priority,
+                item.DueAtUtc,
+                item.Assignee),
+            Guid.NewGuid().ToString("N"),
+            cancellationToken);
+
+        return Accepted();
     }
 
     private static WorkItemResponse ToResponse(WorkItem item) =>
