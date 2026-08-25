@@ -1,4 +1,7 @@
 using System.Text.RegularExpressions;
+using WorkItems.Api.UseCases.NotificationDelivery;
+using WorkItems.Api.UseCases.OverdueProcessing;
+using WorkItems.Api.UseCases.WorkItemLifecycle;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
@@ -6,25 +9,109 @@ namespace WorkItems.Api.Tests;
 public sealed partial class ProductionBoundaryTests
 {
     [Fact]
-    public void UseCasesProductionSource_DoesNotReferenceOuterTechnologyTypes()
+    public void ApiUseCaseTypes_AreOwnedByUseCasesNamespace()
+    {
+        Type[] highLevelPolicyTypes =
+        [
+            typeof(IOverdueWorkItemProcessor),
+            typeof(OverdueWorkItemProcessor),
+            typeof(OverdueProcessingSummary),
+            typeof(IOverdueWorkItemMarker),
+            typeof(AssignmentManagementEscalationPolicy),
+            typeof(INotificationOutboxDispatcher),
+            typeof(NotificationDispatchSummary),
+            typeof(IWorkItemNotificationSender),
+            typeof(WorkItemNotification),
+            typeof(NotificationDispatchPolicy),
+            typeof(NotificationDeliveryRoute),
+            typeof(NotificationDispatchCompletion)
+        ];
+        var typesOutsideUseCasesNamespace = highLevelPolicyTypes
+            .Where(type => type.Namespace is null || !type.Namespace.StartsWith(
+                "WorkItems.Api.UseCases.",
+                StringComparison.Ordinal))
+            .Select(type => type.FullName ?? type.Name)
+            .ToArray();
+
+        Assert.True(
+            typesOutsideUseCasesNamespace.Length == 0,
+            $"Dependency Rule 違規：API Use Case 高階政策型別必須由 WorkItems.Api.UseCases Namespace 擁有。{Environment.NewLine}" +
+            string.Join(Environment.NewLine, typesOutsideUseCasesNamespace));
+    }
+
+    [Fact]
+    public void ApiUseCaseProductionSource_DoesNotReferenceOuterTechnologyTypes()
     {
         var repositoryRoot = FindRepositoryRoot();
-        var useCasesPath = Path.Combine(repositoryRoot, "src", "WorkItems.Api", "UseCases");
-        var source = string.Join(
-            Environment.NewLine,
-            Directory.GetFiles(useCasesPath, "*.cs", SearchOption.AllDirectories)
-                .Order(StringComparer.Ordinal)
-                .Select(File.ReadAllText));
+        var productionPath = Path.Combine(repositoryRoot, "src", "WorkItems.Api");
+        var highLevelPolicySources = Directory
+            .GetFiles(productionPath, "*.cs", SearchOption.AllDirectories)
+            .Select(path => new { Path = path, Source = File.ReadAllText(path) })
+            .Where(file => UseCasesNamespacePattern().IsMatch(file.Source))
+            .OrderBy(file => file.Path, StringComparer.Ordinal)
+            .ToArray();
+        Assert.True(
+            highLevelPolicySources.Length > 0,
+            "Architecture Test 設定錯誤：沒有找到 WorkItems.Api.UseCases Production Source。");
+        var forbiddenReferences = new[]
+        {
+            "Microsoft.AspNetCore",
+            "Microsoft.EntityFrameworkCore",
+            "WorkItems.Api.Contracts",
+            "WorkItems.Api.Data",
+            "WorkItemsDbContext",
+            "WorkItems.Api.Models",
+            "WorkItems.SimulatedExternalNotificationSdk"
+        };
+        var violations = new List<string>();
 
-        Assert.DoesNotContain("Microsoft.AspNetCore", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("Microsoft.EntityFrameworkCore", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("WorkItemsDbContext", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("WorkItems.Api.Models", source, StringComparison.Ordinal);
-        Assert.DoesNotContain(
-            "WorkItems.SimulatedExternalNotificationSdk",
-            source,
-            StringComparison.Ordinal);
-        Assert.DoesNotMatch(EfEntityTypePattern(), source);
+        foreach (var file in highLevelPolicySources)
+        {
+            var relativePath = Path.GetRelativePath(repositoryRoot, file.Path);
+
+            foreach (var forbiddenReference in forbiddenReferences)
+            {
+                if (file.Source.Contains(forbiddenReference, StringComparison.Ordinal))
+                {
+                    violations.Add($"{relativePath}: 禁止引用 {forbiddenReference}");
+                }
+            }
+
+            if (EfEntityTypePattern().IsMatch(file.Source))
+            {
+                violations.Add($"{relativePath}: 禁止跨界使用 EF Entity WorkItem");
+            }
+        }
+
+        if (violations.Count > 0)
+        {
+            Assert.Fail(
+                "Dependency Rule 違規：API Use Case 高階政策（協調器、Port、跨邊界資料）" +
+                $"不得引用外層 Delivery Contract、Framework、Persistence 或具體 Adapter。{Environment.NewLine}" +
+                string.Join(Environment.NewLine, violations.Select(violation => $"- {violation}")));
+        }
+    }
+
+    [Fact]
+    public void ServiceLevelPolicyProject_DoesNotReferenceOuterProjectsOrPackages()
+    {
+        var repositoryRoot = FindRepositoryRoot();
+        var projectPath = Path.Combine(
+            repositoryRoot,
+            "src",
+            "WorkItems.ServiceLevel",
+            "WorkItems.ServiceLevel.csproj");
+        var projectSource = File.ReadAllText(projectPath);
+        var forbiddenReferences = new[] { "PackageReference", "ProjectReference" };
+        var violations = forbiddenReferences
+            .Where(reference => projectSource.Contains(reference, StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.True(
+            violations.Length == 0,
+            "Dependency Rule 違規：獨立的 Service Level 高階政策 Assembly " +
+            $"不得引用外層 Project 或 Package。{Environment.NewLine}" +
+            string.Join(Environment.NewLine, violations));
     }
 
     [Fact]
@@ -59,4 +146,7 @@ public sealed partial class ProductionBoundaryTests
 
     [GeneratedRegex(@"(?<![A-Za-z0-9_])WorkItem(?![A-Za-z0-9_])")]
     private static partial Regex EfEntityTypePattern();
+
+    [GeneratedRegex(@"^\s*namespace WorkItems\.Api\.UseCases(?:[.;])", RegexOptions.Multiline)]
+    private static partial Regex UseCasesNamespacePattern();
 }

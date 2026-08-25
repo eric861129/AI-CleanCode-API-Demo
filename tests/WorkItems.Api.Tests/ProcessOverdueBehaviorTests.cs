@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
+using WorkItems.Api.UseCases.OverdueProcessing;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
@@ -543,7 +544,7 @@ public sealed class ProcessOverdueBehaviorTests
         return workItem;
     }
 
-    private static async Task<ProcessOverdueResponse> ProcessInNewScopeAsync(
+    private static async Task<OverdueProcessingSummary> ProcessInNewScopeAsync(
         WorkItemsApiFactory factory,
         CancellationToken cancellationToken)
     {

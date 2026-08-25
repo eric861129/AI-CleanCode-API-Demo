@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using WorkItems.Api.Contracts;
+using WorkItems.Api.UseCases.OverdueProcessing;
 using Xunit;
 
 namespace WorkItems.Api.Tests;
@@ -99,13 +99,13 @@ public sealed class OverdueProcessingWorkerTests
 
         public int InvocationCount => invocationCount;
 
-        public Task<ProcessOverdueResponse> ProcessAsync(
+        public Task<OverdueProcessingSummary> ProcessAsync(
             CancellationToken cancellationToken)
         {
             Interlocked.Increment(ref invocationCount);
             invocation.TrySetResult(cancellationToken);
 
-            return Task.FromResult(new ProcessOverdueResponse(0, 0, 0, []));
+            return Task.FromResult(new OverdueProcessingSummary(0, 0, 0, []));
         }
     }
 
@@ -120,7 +120,7 @@ public sealed class OverdueProcessingWorkerTests
 
         public Task<CancellationToken> CancellationObserved => cancellationObserved.Task;
 
-        public async Task<ProcessOverdueResponse> ProcessAsync(
+        public async Task<OverdueProcessingSummary> ProcessAsync(
             CancellationToken cancellationToken)
         {
             started.TrySetResult();

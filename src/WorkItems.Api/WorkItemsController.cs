@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using WorkItems.Api.Contracts;
 using WorkItems.Api.Data;
 using WorkItems.Api.Models;
+using WorkItems.Api.UseCases.OverdueProcessing;
 
 namespace WorkItems.Api;
 
@@ -150,7 +151,11 @@ public sealed class WorkItemsController(
     {
         var processingSummary = await overdueWorkItemProcessor.ProcessAsync(cancellationToken);
 
-        return Ok(processingSummary);
+        return Ok(new ProcessOverdueResponse(
+            processingSummary.ProcessedCount,
+            processingSummary.NotificationAttemptCount,
+            processingSummary.NotificationFailureCount,
+            processingSummary.FailedNotificationWorkItemIds));
     }
 
     private static WorkItemResponse ToResponse(WorkItem item) =>
