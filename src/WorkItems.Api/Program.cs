@@ -68,6 +68,9 @@ builder.Services.AddSingleton<ServiceLevelEscalationPolicy>();
 builder.Services.AddSingleton<AssignmentManagementEscalationPolicy>();
 builder.Services.AddSingleton<NotificationDispatchPolicy>();
 builder.Services.AddScoped<INotificationOutboxDispatcher, EfCoreNotificationOutboxDispatcher>();
+builder.Services.AddScoped<
+    IOverdueNotificationRetryScheduler,
+    EfCoreOverdueNotificationRetryScheduler>();
 builder.Services.AddScoped<IOverdueWorkItemMarker, EfCoreOverdueWorkItemMarker>();
 builder.Services.AddScoped<IOverdueWorkItemProcessor, OverdueWorkItemProcessor>();
 builder.Services.AddHostedService<OverdueProcessingWorker>();

@@ -160,49 +160,41 @@ public sealed class WorkItemsController(
     }
 
     /// <summary>
-    /// 人工重送工作項目的一般逾期通知。
+    /// 人工重新排定工作項目的既有逾期通知。
     /// </summary>
     /// <param name="id">工作項目識別碼。</param>
-    /// <param name="notificationSender">一般逾期通知傳送介面。</param>
+    /// <param name="retryScheduler">人工重新排定逾期通知的應用程式能力。</param>
     /// <param name="cancellationToken">取消權杖。</param>
-    /// <returns>通知嘗試已受理時回傳 202。</returns>
+    /// <returns>既有通知意圖已重新排定為可立即處理時回傳 202。</returns>
     [HttpPost("{id:guid}/overdue-notification/retry")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> RetryOverdueNotification(
         Guid id,
-        [FromServices] IWorkItemNotificationSender notificationSender,
+        [FromServices] IOverdueNotificationRetryScheduler retryScheduler,
         CancellationToken cancellationToken)
     {
-        var item = await database.WorkItems.FirstOrDefaultAsync(
-            workItem => workItem.Id == id,
-            cancellationToken);
+        var result = await retryScheduler.ScheduleAsync(id, cancellationToken);
 
-        if (item is null)
+        if (result == OverdueNotificationRetryScheduleResult.WorkItemNotFound)
         {
             return NotFound();
         }
 
-        if (item.Status != "Overdue")
+        return result switch
         {
-            return Problem(
+            OverdueNotificationRetryScheduleResult.Accepted => Accepted(),
+            OverdueNotificationRetryScheduleResult.WorkItemNotOverdue => Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 title: "工作項目狀態不允許重送逾期通知。",
-                detail: "只有 Overdue 狀態的工作項目可以重送逾期通知。");
-        }
-
-        _ = await notificationSender.SendOverdueAsync(
-            new WorkItemNotification(
-                item.Id,
-                item.Title,
-                item.Priority,
-                item.DueAtUtc,
-                item.Assignee),
-            Guid.NewGuid().ToString("N"),
-            cancellationToken);
-
-        return Accepted();
+                detail: "只有 Overdue 狀態的工作項目可以重送逾期通知。"),
+            OverdueNotificationRetryScheduleResult.NoPendingNotification => Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "找不到可重試的逾期通知。",
+                detail: "工作項目目前沒有待傳送且可重新排定的逾期通知。"),
+            _ => throw new InvalidOperationException($"未知的人工通知重試結果：{result}。")
+        };
     }
 
     private static WorkItemResponse ToResponse(WorkItem item) =>

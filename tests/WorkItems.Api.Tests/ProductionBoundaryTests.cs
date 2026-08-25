@@ -22,6 +22,8 @@ public sealed partial class ProductionBoundaryTests
             typeof(NotificationDispatchSummary),
             typeof(IWorkItemNotificationSender),
             typeof(WorkItemNotification),
+            typeof(IOverdueNotificationRetryScheduler),
+            typeof(OverdueNotificationRetryScheduleResult),
             typeof(NotificationDispatchPolicy),
             typeof(NotificationDeliveryRoute),
             typeof(NotificationDispatchCompletion)
@@ -127,6 +129,23 @@ public sealed partial class ProductionBoundaryTests
 
         Assert.DoesNotContain("WorkItems.Api", projectSource, StringComparison.Ordinal);
         Assert.DoesNotContain("ProjectReference", projectSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WorkItemsController_DoesNotCallNotificationSenderDirectly()
+    {
+        var repositoryRoot = FindRepositoryRoot();
+        var controllerPath = Path.Combine(
+            repositoryRoot,
+            "src",
+            "WorkItems.Api",
+            "WorkItemsController.cs");
+        var controllerSource = File.ReadAllText(controllerPath);
+
+        Assert.DoesNotContain(
+            "IWorkItemNotificationSender",
+            controllerSource,
+            StringComparison.Ordinal);
     }
 
     private static string FindRepositoryRoot()
