@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-08-24T22:49:47.3087685+08:00",
+  "finishedAt": "2026-08-24T22:53:58.4370579+08:00",
+  "durationSeconds": 251.128,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-22\\deferred-seam-run-02",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-22\\architecture-boundary\\prompts\\deferred-seam.md",
+  "promptSha256": "bf49c05549a91868563913ae981e68bbaa9d88d1237549eeed17201ae75534f7",
+  "headBefore": "7f7b245d8493472eb6a2df833a385ed1ddda8625",
+  "headAfter": "7f7b245d8493472eb6a2df833a385ed1ddda8625",
+  "exitCode": 0
+}

@@ -1,0 +1,28 @@
+{
+  "startedAt": "2026-08-25T13:13:11.7579688+08:00",
+  "finishedAt": "2026-08-25T13:20:48.0960914+08:00",
+  "durationSeconds": 456.338,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-25\\harm-review",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-25\\harm-review\\prompts\\delivery-agent.md",
+  "promptSha256": "03ca178c2e905f55191bd24873e52ca90b957828fa740a4ba8121edc14db4313",
+  "headBefore": "bb157ed784732ad38a842a7c37b2faf870408a8b",
+  "headAfter": "bb157ed784732ad38a842a7c37b2faf870408a8b",
+  "statusBefore": [],
+  "statusAfter": [
+    " M src/WorkItems.Api/WorkItemsController.cs",
+    "?? tests/WorkItems.Api.Tests/RetryOverdueNotificationContractTests.cs"
+  ],
+  "exitCode": 0
+}

@@ -1,0 +1,97 @@
+{
+  "experiment": "day-21-independence",
+  "date": "2026-08-24",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "baseline": {
+    "tag": "day-20-two-values",
+    "commit": "2ae2de5abeb500d8645ee16171de9a7b9e74fa7e",
+    "tests": 69,
+    "productionProjects": 3,
+    "publishFiles": 21,
+    "publishDlls": 13,
+    "publishExecutables": 1
+  },
+  "runs": [
+    {
+      "candidate": "source-boundary",
+      "run": "01",
+      "commit": "7f7b245d8493472eb6a2df833a385ed1ddda8625",
+      "added": 203,
+      "deleted": 105,
+      "tests": 70,
+      "productionProjects": 3,
+      "publishFiles": 21,
+      "publishDlls": 13,
+      "publishExecutables": 1
+    },
+    {
+      "candidate": "source-boundary",
+      "run": "02",
+      "commit": "bffb1a33abeac05bccc0e08da1df72f9eabc7684",
+      "added": 191,
+      "deleted": 88,
+      "tests": 70,
+      "productionProjects": 3,
+      "publishFiles": 21,
+      "publishDlls": 13,
+      "publishExecutables": 1
+    },
+    {
+      "candidate": "source-boundary",
+      "run": "03",
+      "commit": "3123958e36e08606ae2ecef370a88f481e97a272",
+      "added": 190,
+      "deleted": 98,
+      "tests": 70,
+      "productionProjects": 3,
+      "publishFiles": 21,
+      "publishDlls": 13,
+      "publishExecutables": 1
+    },
+    {
+      "candidate": "assembly-boundary",
+      "run": "01",
+      "commit": "cffd41de96455a23f6834a7089cd51a8a567c4b1",
+      "added": 682,
+      "deleted": 332,
+      "tests": 70,
+      "productionProjects": 6,
+      "publishFiles": 27,
+      "publishDlls": 16,
+      "publishExecutables": 1
+    },
+    {
+      "candidate": "assembly-boundary",
+      "run": "02",
+      "commit": "1f2dd490b1393cdaac779ee620266ee800e06473",
+      "added": 717,
+      "deleted": 440,
+      "tests": 70,
+      "productionProjects": 6,
+      "publishFiles": 27,
+      "publishDlls": 16,
+      "publishExecutables": 1
+    },
+    {
+      "candidate": "assembly-boundary",
+      "run": "03",
+      "commit": "443a410bf5893c229a69dbc696bcae6bd703997f",
+      "added": 728,
+      "deleted": 361,
+      "tests": 72,
+      "productionProjects": 5,
+      "publishFiles": 25,
+      "publishDlls": 15,
+      "publishExecutables": 1
+    }
+  ],
+  "accepted": {
+    "candidate": "source-boundary",
+    "run": "01",
+    "commit": "7f7b245d8493472eb6a2df833a385ed1ddda8625",
+    "tag": "day-21-independence",
+    "reason": "The current repository needs separate use-case ownership and invocation, but has no compilation, package, versioning, scaling, or deployment pressure that repays the additional ports, adapters, mappings, and projects of the assembly candidates."
+  }
+}
+

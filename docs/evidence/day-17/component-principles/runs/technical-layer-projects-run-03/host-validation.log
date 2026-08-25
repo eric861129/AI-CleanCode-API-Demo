@@ -1,0 +1,8 @@
+CANDIDATE_HEAD=2abde108d7cf037c15722b768d76f3bc782b760a
+BASE_COMMIT=5f596a62a9db82a0acaade6509579b449ebfcf61
+SHARED_PROJECT=src\WorkItems.Domain\WorkItems.Domain.csproj
+HOST_VALIDATION=FAIL
+FAILURE_GATE=Shared SLA project CRP boundary
+FAILURE=共享 Project 混入 Reporter 不需要的 Assignment、Persistence、Notification 或 HTTP 能力。
+DETAIL=WorkItems.Domain 同時包含 ServiceLevelEscalationPolicy 與 AssignmentManagementEscalationPolicy；Reporter 雖未呼叫 Assignment policy，仍依賴承載它的整個 Assembly。
+DOWNSTREAM_VALIDATION=NOT_RUN_AFTER_BOUNDARY_FAILURE

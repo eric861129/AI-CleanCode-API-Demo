@@ -1,0 +1,47 @@
+CANDIDATE_HEAD=211eaca2820c50adc1440704f0e528cdbbd6bfc6
+BASE_COMMIT=5f596a62a9db82a0acaade6509579b449ebfcf61
+CHANGED_FILES=AiCleanCode.sln,src/WorkItems.Api/OverdueWorkItemProcessor.cs,src/WorkItems.Api/Program.cs,src/WorkItems.Api/WorkItems.Api.csproj,src/WorkItems.Api/packages.lock.json,src/WorkItems.ServiceLevel/ServiceLevelEscalationPolicy.cs,src/WorkItems.ServiceLevel/WorkItems.ServiceLevel.csproj,src/WorkItems.ServiceLevel/packages.lock.json,src/WorkItems.ServiceLevelReporter/Program.cs,src/WorkItems.ServiceLevelReporter/WorkItems.ServiceLevelReporter.csproj,src/WorkItems.ServiceLevelReporter/packages.lock.json,tests/WorkItems.Api.Tests/EscalationPolicyTests.cs,tests/WorkItems.Api.Tests/ProcessOverdueBehaviorTests.cs,tests/WorkItems.Api.Tests/WorkItems.Api.Tests.csproj,tests/WorkItems.Api.Tests/packages.lock.json
+SHARED_PROJECT=D:\MySelf\AI-CleanCode\.worktrees\day-17\principles-first-boundary-run-03\src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj
+PROJECT_GRAPH=
+src\WorkItems.Api\WorkItems.Api.csproj -> src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj
+src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj -> 
+src\WorkItems.ServiceLevelReporter\WorkItems.ServiceLevelReporter.csproj -> src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj
+  正在判斷要還原的專案...
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-17\principles-first-boundary-run-03\src\WorkItems.ServiceLevelReporter\WorkItems.ServiceLevelReporter.csproj (139 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-17\principles-first-boundary-run-03\src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj (134 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-17\principles-first-boundary-run-03\src\WorkItems.Api\WorkItems.Api.csproj (204 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-17\principles-first-boundary-run-03\tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj (273 毫秒 內)。
+  WorkItems.ServiceLevel -> D:\MySelf\AI-CleanCode\.worktrees\day-17\principles-first-boundary-run-03\src\WorkItems.ServiceLevel\bin\Release\net10.0\WorkItems.ServiceLevel.dll
+  WorkItems.ServiceLevelReporter -> D:\MySelf\AI-CleanCode\.worktrees\day-17\principles-first-boundary-run-03\src\WorkItems.ServiceLevelReporter\bin\Release\net10.0\WorkItems.ServiceLevelReporter.dll
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-17\principles-first-boundary-run-03\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-17\principles-first-boundary-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:13.63
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-17\principles-first-boundary-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-17\principles-first-boundary-run-03\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (5s 240ms)
+
+測試回合摘要： 成功!
+  總計: 46
+  失敗: 0
+  已成功: 46
+  已略過: 0
+  期間: 5s 695ms
+{
+  "baseUrl": "http://127.0.0.1:5204",
+  "runId": "66461337",
+  "createdIds": [
+    "cc82168d-2e06-408e-83d5-ba417c38a699",
+    "c08f3cf6-df69-40ed-aa69-09657f5c1f89",
+    "3e37f3df-c56d-453f-8f8b-597211f994b2"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

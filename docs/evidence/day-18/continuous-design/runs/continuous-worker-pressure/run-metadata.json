@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-08-24T09:14:28.1955010+08:00",
+  "finishedAt": "2026-08-24T09:19:58.1174477+08:00",
+  "durationSeconds": 329.922,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-18\\continuous-worker-pressure",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-18\\continuous-design\\prompts\\add-background-worker-pressure.md",
+  "promptSha256": "6a214c2928a11db13aaa71c6295dbe14a75f655e9ad29b0d2c33cd5746b3ebb8",
+  "headBefore": "76de5b546bd07179676423cb7e336ba20add2f95",
+  "headAfter": "76de5b546bd07179676423cb7e336ba20add2f95",
+  "exitCode": 0
+}

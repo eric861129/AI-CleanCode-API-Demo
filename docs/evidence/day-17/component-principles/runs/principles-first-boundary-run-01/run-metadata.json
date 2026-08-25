@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-08-21T14:37:18.9172844+08:00",
+  "finishedAt": "2026-08-21T14:48:17.0144887+08:00",
+  "durationSeconds": 658.097,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "workspace-write",
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-17\\principles-first-boundary-run-01",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-17\\component-principles\\prompts\\principles-first-boundary.md",
+  "promptSha256": "928cfb19961d478ae2bf114555dd6eeb9f4071db155390ba9ad7719e9dc9971b",
+  "headBefore": "5f596a62a9db82a0acaade6509579b449ebfcf61",
+  "headAfter": "5f596a62a9db82a0acaade6509579b449ebfcf61",
+  "exitCode": 0
+}

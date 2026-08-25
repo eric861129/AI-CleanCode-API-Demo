@@ -1,0 +1,25 @@
+{
+  "startedAt": "2026-08-25T13:21:20.4527920+08:00",
+  "finishedAt": "2026-08-25T13:29:02.6383536+08:00",
+  "durationSeconds": 462.186,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-25\\harm-review",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-25\\harm-review\\prompts\\harm-review-agent.md",
+  "promptSha256": "58b7c71079963a876c093a11bc516ec7991bd5842b40e3b7a7414e732e2d72bb",
+  "headBefore": "5adc09e207eada17072e99b4cd875ac4ad8ec9e0",
+  "headAfter": "5adc09e207eada17072e99b4cd875ac4ad8ec9e0",
+  "statusBefore": [],
+  "statusAfter": [],
+  "exitCode": 0
+}

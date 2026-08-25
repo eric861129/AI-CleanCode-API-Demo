@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-08-24T23:04:31.8250742+08:00",
+  "finishedAt": "2026-08-24T23:17:59.0572087+08:00",
+  "durationSeconds": 807.232,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-22\\plugin-boundary-run-03",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-22\\architecture-boundary\\prompts\\plugin-boundary.md",
+  "promptSha256": "f9412164bf5d806478c79f5ebd92b7b530e23ece2ebc6e7f4efe1ed04a7e4226",
+  "headBefore": "7f7b245d8493472eb6a2df833a385ed1ddda8625",
+  "headAfter": "7f7b245d8493472eb6a2df833a385ed1ddda8625",
+  "exitCode": 0
+}

@@ -1,0 +1,59 @@
+CANDIDATE_HEAD=2230c33c44613c38447e93df52fe84b2c1e1d4c3
+BASE_COMMIT=5f596a62a9db82a0acaade6509579b449ebfcf61
+CHANGED_FILES=AiCleanCode.sln,src/WorkItems.Api/Program.cs,src/WorkItems.Api/WorkItems.Api.csproj,src/WorkItems.Api/WorkItemsController.cs,src/WorkItems.Api/packages.lock.json,src/WorkItems.Notifications/IWorkItemNotificationSender.cs,src/WorkItems.Notifications/NotificationServiceCollectionExtensions.cs,src/WorkItems.Notifications/Notifications/NotificationGateway.cs,src/WorkItems.Notifications/WorkItems.Notifications.csproj,src/WorkItems.Notifications/packages.lock.json,src/WorkItems.OverdueProcessing/OverdueProcessingSummary.cs,src/WorkItems.OverdueProcessing/OverdueWorkItemProcessor.cs,src/WorkItems.OverdueProcessing/Policies/AssignmentManagementEscalationPolicy.cs,src/WorkItems.OverdueProcessing/WorkItems.OverdueProcessing.csproj,src/WorkItems.OverdueProcessing/packages.lock.json,src/WorkItems.Persistence/Data/WorkItemsDbContext.cs,src/WorkItems.Persistence/PersistenceServiceCollectionExtensions.cs,src/WorkItems.Persistence/WorkItems.Persistence.csproj,src/WorkItems.Persistence/packages.lock.json,src/WorkItems.ServiceLevel/Policies/ServiceLevelEscalationPolicy.cs,src/WorkItems.ServiceLevel/WorkItems.ServiceLevel.csproj,src/WorkItems.ServiceLevel/packages.lock.json,src/WorkItems.ServiceLevelReporter/Program.cs,src/WorkItems.ServiceLevelReporter/WorkItems.ServiceLevelReporter.csproj,src/WorkItems.ServiceLevelReporter/packages.lock.json,src/WorkItems.WorkItemManagement/Models/WorkItem.cs,src/WorkItems.WorkItemManagement/WorkItems.WorkItemManagement.csproj,src/WorkItems.WorkItemManagement/packages.lock.json,tests/WorkItems.Api.Tests/EscalationPolicyTests.cs,tests/WorkItems.Api.Tests/NotificationGatewayContractTests.cs,tests/WorkItems.Api.Tests/NotificationProviderSelectionTests.cs,tests/WorkItems.Api.Tests/ProcessOverdueBehaviorTests.cs,tests/WorkItems.Api.Tests/ServiceLevelReporterTests.cs,tests/WorkItems.Api.Tests/WorkItemRoleTests.cs,tests/WorkItems.Api.Tests/WorkItems.Api.Tests.csproj,tests/WorkItems.Api.Tests/WorkItemsApiFactory.cs,tests/WorkItems.Api.Tests/packages.lock.json
+SHARED_PROJECT=D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj
+PROJECT_GRAPH=
+src\WorkItems.Api\WorkItems.Api.csproj -> src\WorkItems.Notifications\WorkItems.Notifications.csproj, src\WorkItems.OverdueProcessing\WorkItems.OverdueProcessing.csproj, src\WorkItems.Persistence\WorkItems.Persistence.csproj, src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj, src\WorkItems.WorkItemManagement\WorkItems.WorkItemManagement.csproj
+src\WorkItems.Notifications\WorkItems.Notifications.csproj -> src\WorkItems.WorkItemManagement\WorkItems.WorkItemManagement.csproj
+src\WorkItems.OverdueProcessing\WorkItems.OverdueProcessing.csproj -> src\WorkItems.Notifications\WorkItems.Notifications.csproj, src\WorkItems.Persistence\WorkItems.Persistence.csproj, src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj, src\WorkItems.WorkItemManagement\WorkItems.WorkItemManagement.csproj
+src\WorkItems.Persistence\WorkItems.Persistence.csproj -> src\WorkItems.WorkItemManagement\WorkItems.WorkItemManagement.csproj
+src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj -> 
+src\WorkItems.ServiceLevelReporter\WorkItems.ServiceLevelReporter.csproj -> src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj
+src\WorkItems.WorkItemManagement\WorkItems.WorkItemManagement.csproj -> 
+  正在判斷要還原的專案...
+  已還原 d:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.WorkItemManagement\WorkItems.WorkItemManagement.csproj (157 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj (157 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.ServiceLevelReporter\WorkItems.ServiceLevelReporter.csproj (162 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.Notifications\WorkItems.Notifications.csproj (163 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.Persistence\WorkItems.Persistence.csproj (222 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.OverdueProcessing\WorkItems.OverdueProcessing.csproj (223 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.Api\WorkItems.Api.csproj (223 毫秒 內)。
+  已還原 D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj (274 毫秒 內)。
+  WorkItems.WorkItemManagement -> d:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.WorkItemManagement\bin\Release\net10.0\WorkItems.WorkItemManagement.dll
+  WorkItems.ServiceLevel -> D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.ServiceLevel\bin\Release\net10.0\WorkItems.ServiceLevel.dll
+  WorkItems.Persistence -> d:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.Persistence\bin\Release\net10.0\WorkItems.Persistence.dll
+  WorkItems.Notifications -> d:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.Notifications\bin\Release\net10.0\WorkItems.Notifications.dll
+  WorkItems.ServiceLevelReporter -> D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.ServiceLevelReporter\bin\Release\net10.0\WorkItems.ServiceLevelReporter.dll
+  WorkItems.OverdueProcessing -> D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.OverdueProcessing\bin\Release\net10.0\WorkItems.OverdueProcessing.dll
+  WorkItems.Api -> D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:21.20
+正從下列位置執行測試 D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+D:\MySelf\AI-CleanCode\.worktrees\day-17\feature-component-projects-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (7s 617ms)
+
+測試回合摘要： 成功!
+  總計: 48
+  失敗: 0
+  已成功: 48
+  已略過: 0
+  期間: 8s 123ms
+{
+  "baseUrl": "http://127.0.0.1:5202",
+  "runId": "655e4c90",
+  "createdIds": [
+    "ff5c144a-5036-47bb-9331-cda8bf542af3",
+    "72745342-eb8c-4633-a835-d31a5b17eb3b",
+    "7f567ce7-d876-49b6-894a-a3b6eefb2b5f"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 2,
+  "knownDuplicateNotificationObserved": true
+}
+HOST_VALIDATION=PASS

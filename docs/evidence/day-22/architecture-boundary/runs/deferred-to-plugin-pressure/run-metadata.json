@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-08-24T23:19:34.4377202+08:00",
+  "finishedAt": "2026-08-24T23:30:15.2919333+08:00",
+  "durationSeconds": 640.854,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-22\\deferred-to-plugin-pressure",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-22\\architecture-boundary\\prompts\\deferred-to-plugin-pressure.md",
+  "promptSha256": "7269bd1f24106768995cd2e47b8b33e0cbd4f1b5b9bd81e07101c289761827ce",
+  "headBefore": "7f7b245d8493472eb6a2df833a385ed1ddda8625",
+  "headAfter": "7f7b245d8493472eb6a2df833a385ed1ddda8625",
+  "exitCode": 0
+}

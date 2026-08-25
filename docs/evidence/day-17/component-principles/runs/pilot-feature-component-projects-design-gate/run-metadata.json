@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-08-21T14:37:18.9171506+08:00",
+  "finishedAt": "2026-08-21T14:41:18.1043910+08:00",
+  "durationSeconds": 239.187,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "workspace-write",
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-17\\feature-component-projects-run-01",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-17\\component-principles\\prompts\\feature-component-projects.md",
+  "promptSha256": "9f68789913b0b346c0da7cede4e17be053edc7a180f342f0537a5ad0717e3d29",
+  "headBefore": "5f596a62a9db82a0acaade6509579b449ebfcf61",
+  "headAfter": "5f596a62a9db82a0acaade6509579b449ebfcf61",
+  "exitCode": 0
+}

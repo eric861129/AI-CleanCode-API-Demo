@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-08-25T10:34:04.5317225+08:00",
+  "finishedAt": "2026-08-25T10:47:58.6662717+08:00",
+  "durationSeconds": 834.135,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "D:\\MySelf\\AI-CleanCode\\.worktrees\\day-24\\dependency-rule",
+  "promptPath": "D:\\MySelf\\AI-CleanCode\\AI-CleanCode-API-Demo\\docs\\evidence\\day-24\\dependency-rule\\prompts\\dependency-rule-false-green-red-green.md",
+  "promptSha256": "810b780b66cce47a0442f45a9dc72ff029d08b04ed9077da0f759c57ee9d7e99",
+  "headBefore": "3630a0adcd0de17c70b5740948dbb2b49f26dc47",
+  "headAfter": "3630a0adcd0de17c70b5740948dbb2b49f26dc47",
+  "exitCode": 0
+}

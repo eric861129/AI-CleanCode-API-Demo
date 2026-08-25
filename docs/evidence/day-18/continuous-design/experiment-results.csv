@@ -1,0 +1,6 @@
+route,run,base_commit,head_commit,tag,changed_files,insertions,deletions,tests_passed,fresh_input_tokens,output_tokens,reasoning_output_tokens,tool_calls,duration_seconds,host_validation
+big-bang,01,fb22f445f383c7977dfac71f35cc028b0ca53e00,83a19ec9000413fc4d449c1bed1aa56f684733de,day-18-formal-big-bang-run-01,21,652,22,29,126877,25431,9213,38,795.758,PASS
+big-bang,02,fb22f445f383c7977dfac71f35cc028b0ca53e00,15aff9d4170dd09aa7f7e88a6ca4380b29f7132f,day-18-formal-big-bang-run-02,19,474,24,34,98587,19549,7002,42,487.543,PASS
+big-bang,03,fb22f445f383c7977dfac71f35cc028b0ca53e00,ce45071e6b97abbbcbc2ada03e6140ab5557d5ad,day-18-formal-big-bang-run-03,22,536,35,35,125517,24676,8753,76,661.405,PASS
+big-bang-worker,01,15aff9d4170dd09aa7f7e88a6ca4380b29f7132f,c97f168dbb81e4e75504611325b2882bb39e3a1b,day-18-formal-big-bang-worker-pressure,4,281,0,39,100612,19756,9026,31,653.832,PASS
+continuous-worker,01,76de5b546bd07179676423cb7e336ba20add2f95,be987152555b651532e4ba68ba1029aa777fb40e,day-18-formal-continuous-worker-pressure,8,187,3,50,98858,12231,6245,23,329.922,PASS
