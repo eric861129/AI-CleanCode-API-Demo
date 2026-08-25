@@ -525,10 +525,14 @@
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "[10.0.10, )",
           "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.10, )",
-          "WorkItems.ServiceLevel": "[1.0.0, )"
+          "WorkItems.ServiceLevel": "[1.0.0, )",
+          "WorkItems.SimulatedExternalNotificationSdk": "[1.0.0, )"
         }
       },
       "workitems.servicelevel": {
+        "type": "Project"
+      },
+      "workitems.simulatedexternalnotificationsdk": {
         "type": "Project"
       },
       "Microsoft.AspNetCore.OpenApi": {

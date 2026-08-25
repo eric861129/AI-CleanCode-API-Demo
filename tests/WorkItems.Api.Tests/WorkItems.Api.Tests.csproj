@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WorkItems.Api\WorkItems.Api.csproj" />
+    <ProjectReference Include="..\..\src\WorkItems.SimulatedExternalNotificationSdk\WorkItems.SimulatedExternalNotificationSdk.csproj" />
     <ProjectReference
       Include="..\..\src\WorkItems.ServiceLevelReporter\WorkItems.ServiceLevelReporter.csproj"
       ReferenceOutputAssembly="false" />

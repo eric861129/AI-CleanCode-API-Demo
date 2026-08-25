@@ -7,7 +7,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using WorkItems.Api.Data;
-using WorkItems.Api.Models;
 using WorkItems.Api.Notifications;
 using WorkItems.Api.UseCases.NotificationDelivery;
 
@@ -38,8 +37,8 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
     /// <param name="saveChangesInterceptor">測試期間套用的儲存攔截器。</param>
     public WorkItemsApiFactory(
         DateTimeOffset? utcNow = null,
-        Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null,
-        Func<WorkItem, string, CancellationToken, Task<bool>>?
+        Func<WorkItemNotification, CancellationToken, Task<bool>>? notificationHandler = null,
+        Func<WorkItemNotification, string, CancellationToken, Task<bool>>?
             idempotentNotificationHandler = null,
         IInterceptor? saveChangesInterceptor = null)
     {
@@ -150,8 +149,8 @@ public sealed class FixedTimeProvider : TimeProvider
 /// 記錄通知嘗試，並允許測試指定成功、失敗或觀察行為。
 /// </summary>
 public sealed class RecordingNotificationGateway(
-    Func<WorkItem, CancellationToken, Task<bool>>? notificationHandler = null,
-    Func<WorkItem, string, CancellationToken, Task<bool>>?
+    Func<WorkItemNotification, CancellationToken, Task<bool>>? notificationHandler = null,
+    Func<WorkItemNotification, string, CancellationToken, Task<bool>>?
         idempotentNotificationHandler = null)
     : IWorkItemNotificationSender
 {
@@ -159,7 +158,7 @@ public sealed class RecordingNotificationGateway(
     private readonly ConcurrentQueue<Guid> overdueWorkItemIds = new();
     private readonly ConcurrentQueue<Guid> escalatedWorkItemIds = new();
     private readonly ConcurrentQueue<string> attemptedIdempotencyKeys = new();
-    private readonly Func<WorkItem, string, CancellationToken, Task<bool>> handler =
+    private readonly Func<WorkItemNotification, string, CancellationToken, Task<bool>> handler =
         idempotentNotificationHandler ??
         (notificationHandler is null
             ? ((_, _, _) => Task.FromResult(true))
@@ -189,7 +188,7 @@ public sealed class RecordingNotificationGateway(
 
     /// <inheritdoc />
     public async Task<bool> SendOverdueAsync(
-        WorkItem workItem,
+        WorkItemNotification workItem,
         string idempotencyKey,
         CancellationToken cancellationToken)
     {
@@ -207,7 +206,7 @@ public sealed class RecordingNotificationGateway(
     /// <param name="cancellationToken">取消權杖。</param>
     /// <returns>測試指定的通知結果。</returns>
     public async Task<bool> SendEscalationAsync(
-        WorkItem workItem,
+        WorkItemNotification workItem,
         string idempotencyKey,
         CancellationToken cancellationToken)
     {

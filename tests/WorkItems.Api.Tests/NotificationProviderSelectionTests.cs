@@ -40,6 +40,17 @@ public sealed class NotificationProviderSelectionTests
         Assert.IsType<QueuedNotificationGateway>(sender);
     }
 
+    [Fact]
+    public void CompositionRoot_WithSimulatedExternalSdkSetting_ResolvesSdkAdapter()
+    {
+        using var factory = new NotificationProviderApiFactory(
+            provider: "SimulatedExternalSdk");
+
+        var sender = ResolveNotificationSender(factory);
+
+        Assert.IsType<SimulatedExternalNotificationSender>(sender);
+    }
+
     private static IWorkItemNotificationSender ResolveNotificationSender(
         NotificationProviderApiFactory factory)
     {

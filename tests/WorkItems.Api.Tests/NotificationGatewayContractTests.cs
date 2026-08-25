@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Options;
-using WorkItems.Api.Models;
 using WorkItems.Api.Notifications;
 using WorkItems.Api.UseCases.NotificationDelivery;
 using Xunit;
@@ -16,7 +15,7 @@ public abstract class NotificationGatewayContractTests
         var sender = CreateSender();
 
         var succeeded = await sender.SendOverdueAsync(
-            CreateWorkItem("一般逾期通知"),
+            CreateNotification("一般逾期通知"),
             "test-key",
             TestContext.Current.CancellationToken);
 
@@ -29,7 +28,7 @@ public abstract class NotificationGatewayContractTests
         var sender = CreateSender();
 
         var succeeded = await sender.SendEscalationAsync(
-            CreateWorkItem("升級通知"),
+            CreateNotification("升級通知"),
             "test-key",
             TestContext.Current.CancellationToken);
 
@@ -42,7 +41,7 @@ public abstract class NotificationGatewayContractTests
     public async Task SendAsync_WithFailureMarker_ReturnsFailure(bool sendEscalation)
     {
         var sender = CreateSender();
-        var workItem = CreateWorkItem("[notify-fail] 決定性失敗");
+        var workItem = CreateNotification("[notify-fail] 決定性失敗");
 
         var succeeded = sendEscalation
             ? await sender.SendEscalationAsync(
@@ -69,26 +68,24 @@ public abstract class NotificationGatewayContractTests
         var exception = await Assert.ThrowsAsync<OperationCanceledException>(
             () => sendEscalation
                 ? sender.SendEscalationAsync(
-                    CreateWorkItem("取消升級通知"),
+                    CreateNotification("取消升級通知"),
                     "test-key",
                     cancellationSource.Token)
                 : sender.SendOverdueAsync(
-                    CreateWorkItem("取消一般通知"),
+                    CreateNotification("取消一般通知"),
                     "test-key",
                     cancellationSource.Token));
 
         Assert.Equal(cancellationSource.Token, exception.CancellationToken);
     }
 
-    private static WorkItem CreateWorkItem(string title) =>
-        new()
-        {
-            Id = Guid.NewGuid(),
-            Title = title,
-            Priority = "Normal",
-            DueAtUtc = new DateTimeOffset(2026, 9, 1, 8, 0, 0, TimeSpan.Zero),
-            CreatedAtUtc = new DateTimeOffset(2026, 8, 31, 8, 0, 0, TimeSpan.Zero)
-        };
+    private static WorkItemNotification CreateNotification(string title) =>
+        new(
+            Guid.NewGuid(),
+            title,
+            "Normal",
+            new DateTimeOffset(2026, 9, 1, 8, 0, 0, TimeSpan.Zero),
+            "owner@example.test");
 }
 
 public sealed class DemoNotificationGatewayContractTests : NotificationGatewayContractTests

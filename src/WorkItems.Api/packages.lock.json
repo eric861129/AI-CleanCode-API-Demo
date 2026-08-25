@@ -95,6 +95,9 @@
       "workitems.servicelevel": {
         "type": "Project"
       },
+      "workitems.simulatedexternalnotificationsdk": {
+        "type": "Project"
+      },
       "Microsoft.OpenApi": {
         "type": "CentralTransitive",
         "requested": "[2.7.5, )",

@@ -26,7 +26,7 @@ public sealed class OverdueWorkItemMarkerTests
         await SeedAsync(factory, cancellationToken, dueWorkItem, futureWorkItem);
 
         await using var scope = factory.Services.CreateAsyncScope();
-        var marker = scope.ServiceProvider.GetRequiredService<OverdueWorkItemMarker>();
+        var marker = scope.ServiceProvider.GetRequiredService<IOverdueWorkItemMarker>();
 
         var processedCount = await marker
             .MarkDueWorkItemsOverdueAndCreateNotificationOutboxesAsync(cancellationToken);

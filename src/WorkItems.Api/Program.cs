@@ -2,9 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using WorkItems.Api;
 using WorkItems.Api.Data;
 using WorkItems.Api.Notifications;
+using WorkItems.Api.Persistence;
 using WorkItems.Api.UseCases.NotificationDelivery;
 using WorkItems.Api.UseCases.WorkItemLifecycle;
 using WorkItems.ServiceLevel;
+using WorkItems.SimulatedExternalNotificationSdk;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,8 +19,8 @@ builder.Services
     .AddOptions<NotificationOptions>()
     .BindConfiguration(NotificationOptions.SectionName)
     .Validate(
-        options => options.Provider is "Demo" or "Queued",
-        "通知供應商只支援 Demo 或 Queued。")
+        options => options.Provider is "Demo" or "Queued" or "SimulatedExternalSdk",
+        "通知供應商只支援 Demo、Queued 或 SimulatedExternalSdk。")
     .ValidateOnStart();
 builder.Services
     .AddOptions<DemoNotificationOptions>()
@@ -44,6 +46,8 @@ builder.Services
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<DemoNotificationGateway>();
 builder.Services.AddScoped<QueuedNotificationGateway>();
+builder.Services.AddSingleton<SimulatedExternalNotificationClient>();
+builder.Services.AddScoped<SimulatedExternalNotificationSender>();
 builder.Services.AddScoped<IWorkItemNotificationSender>(serviceProvider =>
 {
     var options = serviceProvider.GetRequiredService<
@@ -53,6 +57,8 @@ builder.Services.AddScoped<IWorkItemNotificationSender>(serviceProvider =>
     {
         "Demo" => serviceProvider.GetRequiredService<DemoNotificationGateway>(),
         "Queued" => serviceProvider.GetRequiredService<QueuedNotificationGateway>(),
+        "SimulatedExternalSdk" =>
+            serviceProvider.GetRequiredService<SimulatedExternalNotificationSender>(),
         _ => throw new InvalidOperationException(
             $"不支援的通知供應商設定：'{options.Provider}'。")
     };
@@ -60,8 +66,8 @@ builder.Services.AddScoped<IWorkItemNotificationSender>(serviceProvider =>
 builder.Services.AddSingleton<ServiceLevelEscalationPolicy>();
 builder.Services.AddSingleton<AssignmentManagementEscalationPolicy>();
 builder.Services.AddSingleton<NotificationDispatchPolicy>();
-builder.Services.AddScoped<INotificationOutboxDispatcher, NotificationOutboxDispatcher>();
-builder.Services.AddScoped<OverdueWorkItemMarker>();
+builder.Services.AddScoped<INotificationOutboxDispatcher, EfCoreNotificationOutboxDispatcher>();
+builder.Services.AddScoped<IOverdueWorkItemMarker, EfCoreOverdueWorkItemMarker>();
 builder.Services.AddScoped<IOverdueWorkItemProcessor, OverdueWorkItemProcessor>();
 builder.Services.AddHostedService<OverdueProcessingWorker>();
 

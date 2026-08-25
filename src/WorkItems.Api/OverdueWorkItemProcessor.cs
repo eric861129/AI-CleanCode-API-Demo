@@ -21,7 +21,7 @@ public interface IOverdueWorkItemProcessor
 /// 協調逾期狀態轉換與通知 Outbox 傳送，並建立相容的處理摘要。
 /// </summary>
 public sealed class OverdueWorkItemProcessor(
-    OverdueWorkItemMarker overdueWorkItemMarker,
+    IOverdueWorkItemMarker overdueWorkItemMarker,
     INotificationOutboxDispatcher notificationOutboxDispatcher) : IOverdueWorkItemProcessor
 {
     /// <summary>
