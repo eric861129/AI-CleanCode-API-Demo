@@ -27,6 +27,11 @@ public enum NotificationDispatchCompletion
     MarkSent,
 
     /// <summary>
+    /// 將通知意圖標記為已耗盡重試次數。
+    /// </summary>
+    MarkExhausted,
+
+    /// <summary>
     /// 保留待傳送狀態、安排下次處理時間並釋放目前 Lease。
     /// </summary>
     ScheduleRetry
@@ -35,7 +40,7 @@ public enum NotificationDispatchCompletion
 /// <summary>
 /// 封裝通知傳送生命週期中不需要基礎設施的決策。
 /// </summary>
-public sealed class NotificationDispatchPolicy
+public sealed class NotificationDispatchPolicy(NotificationRetryOptions retryOptions)
 {
     private static readonly TimeSpan LeaseDuration = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan EscalationFirstRetryDelay = TimeSpan.FromMinutes(5);
@@ -87,12 +92,33 @@ public sealed class NotificationDispatchPolicy
     }
 
     /// <summary>
-    /// 依通知供應商是否確認成功決定 Outbox 後續動作。
+    /// 依既有通知供應商確認結果決定 Outbox 後續動作。
     /// </summary>
     /// <param name="acknowledged">通知供應商是否回傳成功確認。</param>
-    /// <returns>要套用的 Outbox 狀態動作。</returns>
+    /// <returns>要套用的既有 Outbox 狀態動作。</returns>
     public NotificationDispatchCompletion DecideCompletion(bool acknowledged) =>
         acknowledged
             ? NotificationDispatchCompletion.MarkSent
             : NotificationDispatchCompletion.ScheduleRetry;
+
+    /// <summary>
+    /// 依通知供應商確認結果、累計嘗試次數與重試設定決定 Outbox 後續動作。
+    /// </summary>
+    /// <param name="acknowledged">通知供應商是否回傳成功確認。</param>
+    /// <param name="attemptCount">Atomic Claim 完成後的累計嘗試次數。</param>
+    /// <returns>要套用的 Outbox 狀態動作。</returns>
+    public NotificationDispatchCompletion DecideCompletion(
+        bool acknowledged,
+        int attemptCount)
+    {
+        if (acknowledged)
+        {
+            return NotificationDispatchCompletion.MarkSent;
+        }
+
+        return retryOptions.EnableExhaustion &&
+            attemptCount >= retryOptions.MaximumAttempts
+                ? NotificationDispatchCompletion.MarkExhausted
+                : NotificationDispatchCompletion.ScheduleRetry;
+    }
 }

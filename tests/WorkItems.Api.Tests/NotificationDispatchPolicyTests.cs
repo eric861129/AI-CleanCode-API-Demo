@@ -11,7 +11,7 @@ public sealed class NotificationDispatchPolicyTests
     [Fact]
     public void CalculateLeaseExpiration_ReturnsOneMinuteAfterClaimTime()
     {
-        var policy = new NotificationDispatchPolicy();
+        var policy = CreatePolicy();
 
         var leaseExpiration = policy.CalculateLeaseExpiration(ClaimUtc);
 
@@ -27,24 +27,59 @@ public sealed class NotificationDispatchPolicyTests
         string notificationKind,
         NotificationDeliveryRoute expectedRoute)
     {
-        var policy = new NotificationDispatchPolicy();
+        var policy = CreatePolicy();
 
         var route = policy.SelectDeliveryRoute(notificationKind);
 
         Assert.Equal(expectedRoute, route);
     }
 
-    [Theory]
-    [InlineData(true, NotificationDispatchCompletion.MarkSent)]
-    [InlineData(false, NotificationDispatchCompletion.ScheduleRetry)]
-    public void DecideCompletion_ReturnsActionForAcknowledgement(
-        bool acknowledged,
-        NotificationDispatchCompletion expectedCompletion)
+    [Fact]
+    public void DecideCompletion_WhenExhaustionIsDisabled_SchedulesRetryAfterLimit()
     {
-        var policy = new NotificationDispatchPolicy();
+        var policy = CreatePolicy(enableExhaustion: false, maximumAttempts: 3);
 
-        var completion = policy.DecideCompletion(acknowledged);
+        var completion = policy.DecideCompletion(acknowledged: false, attemptCount: 3);
 
-        Assert.Equal(expectedCompletion, completion);
+        Assert.Equal(NotificationDispatchCompletion.ScheduleRetry, completion);
     }
+
+    [Fact]
+    public void DecideCompletion_BeforeMaximumAttempts_SchedulesRetry()
+    {
+        var policy = CreatePolicy(enableExhaustion: true, maximumAttempts: 3);
+
+        var completion = policy.DecideCompletion(acknowledged: false, attemptCount: 2);
+
+        Assert.Equal(NotificationDispatchCompletion.ScheduleRetry, completion);
+    }
+
+    [Fact]
+    public void DecideCompletion_AtMaximumAttempts_MarksExhausted()
+    {
+        var policy = CreatePolicy(enableExhaustion: true, maximumAttempts: 3);
+
+        var completion = policy.DecideCompletion(acknowledged: false, attemptCount: 3);
+
+        Assert.Equal(NotificationDispatchCompletion.MarkExhausted, completion);
+    }
+
+    [Fact]
+    public void DecideCompletion_WhenAcknowledgedAtMaximumAttempts_MarksSent()
+    {
+        var policy = CreatePolicy(enableExhaustion: true, maximumAttempts: 3);
+
+        var completion = policy.DecideCompletion(acknowledged: true, attemptCount: 3);
+
+        Assert.Equal(NotificationDispatchCompletion.MarkSent, completion);
+    }
+
+    private static NotificationDispatchPolicy CreatePolicy(
+        bool enableExhaustion = false,
+        int maximumAttempts = 3) =>
+        new(new NotificationRetryOptions
+        {
+            EnableExhaustion = enableExhaustion,
+            MaximumAttempts = maximumAttempts
+        });
 }
