@@ -1,0 +1,12 @@
+Gate: locked-restore
+Command: dotnet restore .\AiCleanCode.sln --locked-mode
+Working directory: <DAY26_CLEAN_REPLAY>
+Started at UTC: 2026-08-26T03:47:31.5876699+00:00
+--- raw output ---
+  正在判斷要還原的專案...
+  已還原 <DAY26_CLEAN_REPLAY>\src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj (114 毫秒 內)。
+  已還原 <DAY26_CLEAN_REPLAY>\src\WorkItems.SimulatedExternalNotificationSdk\WorkItems.SimulatedExternalNotificationSdk.csproj (114 毫秒 內)。
+  已還原 <DAY26_CLEAN_REPLAY>\src\WorkItems.Api\WorkItems.Api.csproj (355 毫秒 內)。
+  5 項專案中有 2 項在最新狀態，可進行還原。
+--- result ---
+Exit code: 0

@@ -1,0 +1,6 @@
+Validation: replay.ps1 self-test attempt 1
+Command: .\replay.ps1 -RepositoryPath '..\clean-replay' -ExpectedCommit '28758b4d9345e890e22a650d3bd7e38933982b42' -OutputDirectory '.\gate-output\replay-validation'
+Result: failed before completing the first main gate
+Exit code: 1
+Error: Cannot bind argument to parameter 'RawOutput' because it is an empty string.
+Disposition: invalid replay evidence; retained without overwrite. The script was corrected to preserve empty output lines and rerun in replay-validation-02.

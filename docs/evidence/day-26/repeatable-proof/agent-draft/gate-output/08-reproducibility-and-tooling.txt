@@ -1,0 +1,32 @@
+Check: reproducibility-and-tooling-inventory
+Commands: read global.json; hash global.json and every tracked packages.lock.json; check local tool manifest; search repository configuration for coverage and mutation tooling
+Working directory: <DAY26_CLEAN_REPLAY>
+Started at UTC: 2026-08-26T03:41:14.4954563+00:00
+--- raw output ---
+> Get-Content -Raw .\global.json
+{
+  "sdk": {
+    "version": "10.0.300",
+    "rollForward": "latestPatch",
+    "allowPrerelease": false
+  },
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
+  }
+}
+> Get-FileHash -Algorithm SHA256 .\global.json
+global.json	7F415C63700D66B89D7B25CD1D612DF79CFA53C2CC052D5F18B5D169E8560D45
+> all tracked packages.lock.json files with SHA256
+src/WorkItems.Api/packages.lock.json	lock-version=2	sha256=D96E1060D6216D43E9F7DE59B64283BF1071EAEA5CF34174DBF07A6C48478360
+src/WorkItems.ServiceLevel/packages.lock.json	lock-version=2	sha256=03EEADC5EF377C17F787AB65F41FB4C8A9C936BB7F7F4171111FDEEC8A81CB46
+src/WorkItems.ServiceLevelReporter/packages.lock.json	lock-version=2	sha256=55081D0DD05371EDBCD51377D99A7D36E6109CD7CA4DFB605EFF29A54B2B0F63
+src/WorkItems.SimulatedExternalNotificationSdk/packages.lock.json	lock-version=2	sha256=03EEADC5EF377C17F787AB65F41FB4C8A9C936BB7F7F4171111FDEEC8A81CB46
+tests/WorkItems.Api.Tests/packages.lock.json	lock-version=2	sha256=7316B45150D0A42E1B2C2E58AC27AB22C59B44642EF396B42437AC448341ED97
+> Test-Path .\.config\dotnet-tools.json
+False
+> repository coverage/mutation configuration matches
+(no matches)
+--- result ---
+Exit code: 0
+Tracked lock file count: 5
+Classification: supplementary static inventory; not a main gate

@@ -1,0 +1,16 @@
+Gate: release-test
+Command: dotnet test .\AiCleanCode.sln --configuration Release --no-build --no-restore
+Working directory: <DAY26_CLEAN_REPLAY>
+Started at UTC: 2026-08-26T03:39:45.3911738+00:00
+--- raw output ---
+正從下列位置執行測試 <DAY26_CLEAN_REPLAY>\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+<DAY26_CLEAN_REPLAY>\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (6s 923ms)
+
+測試回合摘要： 成功!
+  總計: 93
+  失敗: 0
+  已成功: 93
+  已略過: 0
+  期間: 7s 314ms
+--- result ---
+Exit code: 0

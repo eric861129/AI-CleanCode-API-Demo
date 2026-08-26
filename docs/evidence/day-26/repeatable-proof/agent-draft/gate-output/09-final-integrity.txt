@@ -1,0 +1,38 @@
+Check: final-integrity
+Commands: git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all; git diff --quiet --exit-code -- src tests; validate Evidence Worktree branch and path boundary
+Started at UTC: 2026-08-26T03:50:59.1208905+00:00
+--- raw output ---
+Clean repository HEAD: 28758b4d9345e890e22a650d3bd7e38933982b42
+Clean repository status entry count: 0
+Clean repository src/tests diff exit code: 0
+Evidence branch: experiment/day-26/evidence-compiler
+Evidence status entries:
+?? docs/evidence/day-26/repeatable-proof/agent-draft/README.md
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/00-repository-preflight.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/01-dotnet-info.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/02-restore.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/03-build.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/04-format.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/05-test.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/06-smoke.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/07-package-vulnerabilities.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/08-reproducibility-and-tooling.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/09-final-integrity.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/replay-validation-02/00-repository-preflight.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/replay-validation-02/01-dotnet-info.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/replay-validation-02/02-restore.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/replay-validation-02/03-build.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/replay-validation-02/04-format.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/replay-validation-02/05-test.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/replay-validation-02/06-smoke.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/replay-validation/00-repository-preflight.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/gate-output/replay-validation/validation-status.txt
+?? docs/evidence/day-26/repeatable-proof/agent-draft/limitations.md
+?? docs/evidence/day-26/repeatable-proof/agent-draft/proof-matrix.md
+?? docs/evidence/day-26/repeatable-proof/agent-draft/replay.ps1
+?? docs/evidence/day-26/repeatable-proof/prompts/evidence-compiler.md
+?? docs/evidence/day-26/repeatable-proof/run-codex-experiment.ps1
+?? docs/evidence/day-26/repeatable-proof/runs/evidence-compiler-run-01/raw.jsonl
+Unexpected Evidence entries outside allowed draft and known pre-existing files: 0
+--- result ---
+Exit code: 0

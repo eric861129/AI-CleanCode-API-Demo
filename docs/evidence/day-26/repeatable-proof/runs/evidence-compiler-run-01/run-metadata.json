@@ -1,0 +1,29 @@
+{
+  "startedAt": "2026-08-26T11:34:20.8456585+08:00",
+  "finishedAt": "2026-08-26T11:51:41.3529596+08:00",
+  "durationSeconds": 1040.507,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "<DAY26_EVIDENCE_WORKTREE>",
+  "promptPath": "<DAY26_EVIDENCE_WORKTREE>\\docs\\evidence\\day-26\\repeatable-proof\\prompts\\evidence-compiler.md",
+  "promptSha256": "022bfbf1bb7faee8857eabb759cf0789f54abedf542b7e7ca70e40868914492a",
+  "headBefore": "e5cafaef4ec5354bba5102af1ea1757febf2ee77",
+  "headAfter": "e5cafaef4ec5354bba5102af1ea1757febf2ee77",
+  "statusBefore": [
+    "?? docs/evidence/day-26/"
+  ],
+  "statusAfter": [
+    "?? docs/evidence/day-26/"
+  ],
+  "exitCode": 0
+}

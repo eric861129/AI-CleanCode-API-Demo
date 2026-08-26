@@ -1,0 +1,23 @@
+Gate: repository-preflight
+Commands:
+git rev-parse HEAD
+git status --porcelain=v1 --untracked-files=all
+git cat-file -t refs/tags/day-25-harm-behavior-structure
+git rev-parse day-25-harm-behavior-structure^{commit}
+Working directory: <DAY26_CLEAN_REPLAY>
+Started at UTC: 2026-08-26T03:38:27.9250093+00:00
+--- raw output ---
+> git rev-parse HEAD
+28758b4d9345e890e22a650d3bd7e38933982b42
+Command exit code: 0
+> git status --porcelain=v1 --untracked-files=all
+(no output)
+Command exit code: 0
+> git cat-file -t refs/tags/day-25-harm-behavior-structure
+tag
+Command exit code: 0
+> git rev-parse day-25-harm-behavior-structure^{commit}
+28758b4d9345e890e22a650d3bd7e38933982b42
+Command exit code: 0
+--- result ---
+Exit code: 0

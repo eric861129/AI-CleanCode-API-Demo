@@ -1,0 +1,8 @@
+Gate: format-verify
+Command: dotnet format .\AiCleanCode.sln --verify-no-changes --no-restore
+Working directory: <DAY26_CLEAN_REPLAY>
+Started at UTC: 2026-08-26T03:39:21.7186539+00:00
+--- raw output ---
+(no output)
+--- result ---
+Exit code: 0

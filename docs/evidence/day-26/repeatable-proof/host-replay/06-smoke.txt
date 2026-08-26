@@ -1,0 +1,21 @@
+Gate: series-baseline-smoke
+Command: .\scripts\run-series-baseline-smoke.ps1
+Working directory: <DAY26_CLEAN_REPLAY>
+Started at UTC: 2026-08-26T03:52:46.5291861+00:00
+--- raw output ---
+{
+  "baseUrl": "http://127.0.0.1:5199",
+  "runId": "d41f38be",
+  "createdIds": [
+    "f26ecf35-3312-43ab-b0ea-59f4baa9838d",
+    "8e65b65e-f04e-49e8-85bc-d9492d578007",
+    "b40aa436-9824-4847-99cf-e883fa9a25ba"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 0,
+  "duplicateNotificationPrevented": true
+}
+--- result ---
+Exit code: 0

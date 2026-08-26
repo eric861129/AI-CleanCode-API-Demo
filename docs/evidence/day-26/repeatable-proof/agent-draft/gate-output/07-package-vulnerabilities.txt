@@ -1,0 +1,18 @@
+Check: api-package-vulnerabilities
+Command: dotnet list .\src\WorkItems.Api\WorkItems.Api.csproj package --vulnerable --include-transitive
+Working directory: <DAY26_CLEAN_REPLAY>
+Started at UTC: 2026-08-26T03:40:35.6969928+00:00
+--- raw output ---
+  正在判斷要還原的專案...
+  已還原 <DAY26_CLEAN_REPLAY>\src\WorkItems.SimulatedExternalNotificationSdk\WorkItems.SimulatedExternalNotificationSdk.csproj (134 毫秒 內)。
+  已還原 <DAY26_CLEAN_REPLAY>\src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj (134 毫秒 內)。
+  已還原 <DAY26_CLEAN_REPLAY>\src\WorkItems.Api\WorkItems.Api.csproj (313 毫秒 內)。
+
+已使用以下來源:
+   https://api.nuget.org/v3/index.json
+   C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+
+目前來源未提供任何易受攻擊套件給指定的專案 `WorkItems.Api`。
+--- result ---
+Exit code: 0
+Classification: supplementary time-dependent query; not a main gate

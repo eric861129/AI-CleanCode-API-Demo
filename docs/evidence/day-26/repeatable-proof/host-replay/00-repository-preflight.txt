@@ -1,0 +1,10 @@
+Gate: repository-preflight
+Command: git rev-parse HEAD; git rev-parse --verify 28758b4d9345e890e22a650d3bd7e38933982b42^{commit}; git status --porcelain=v1 --untracked-files=all
+Working directory: <DAY26_CLEAN_REPLAY>
+Started at UTC: 2026-08-26T03:52:09.4982814+00:00
+--- raw output ---
+HEAD: 28758b4d9345e890e22a650d3bd7e38933982b42
+Resolved expected commit: 28758b4d9345e890e22a650d3bd7e38933982b42
+Git status: (no output)
+--- result ---
+Exit code: 0
