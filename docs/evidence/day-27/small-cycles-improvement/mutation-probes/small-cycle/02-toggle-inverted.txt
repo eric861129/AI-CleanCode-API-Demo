@@ -1,0 +1,36 @@
+正從下列位置執行測試 <small-cycle-root>\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+已失敗 WorkItems.Api.Tests.NotificationDispatchPolicyTests.DecideCompletion_AtMaximumAttempts_MarksExhausted (4ms)
+  Assert.Equal() Failure: Values differ
+Expected: MarkExhausted
+Actual:   ScheduleRetry
+  來自 <small-cycle-root>\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+  Assert.Equal() Failure: Values differ
+  Expected: MarkExhausted
+  Actual:   ScheduleRetry
+    於 WorkItems.Api.Tests.NotificationDispatchPolicyTests.DecideCompletion_AtMaximumAttempts_MarksExhausted() 在 <small-cycle-root>\tests\WorkItems.Api.Tests\NotificationDispatchPolicyTests.cs:64
+    於 System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+    於 System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+已失敗 WorkItems.Api.Tests.NotificationDispatchPolicyTests.DecideCompletion_WhenExhaustionIsDisabled_SchedulesRetryAfterLimit (0ms)
+  Assert.Equal() Failure: Values differ
+Expected: ScheduleRetry
+Actual:   MarkExhausted
+  來自 <small-cycle-root>\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+  Assert.Equal() Failure: Values differ
+  Expected: ScheduleRetry
+  Actual:   MarkExhausted
+    於 WorkItems.Api.Tests.NotificationDispatchPolicyTests.DecideCompletion_WhenExhaustionIsDisabled_SchedulesRetryAfterLimit() 在 <small-cycle-root>\tests\WorkItems.Api.Tests\NotificationDispatchPolicyTests.cs:44
+    於 System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+    於 System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+<small-cycle-root>\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 失敗，有 2 個錯誤 (1s 099ms)
+結束代碼: 2
+  標準輸出: xUnit.net v3 Microsoft.Testing.Platform v1 Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.8)
+  
+
+測試回合摘要： 失敗!
+  總計: 9
+  失敗: 2
+  已成功: 7
+  已略過: 0
+  期間: 1s 431ms
+測試執行已完成，未成功的結束代碼為: 2 (請參閱: https://aka.ms/testingplatform/exitcodes)
+EXPECTED_RED_EXIT_CODE=2

@@ -1,0 +1,25 @@
+{
+  "startedAt": "2026-08-26T15:25:15.4025646+08:00",
+  "finishedAt": "2026-08-26T15:27:45.0928453+08:00",
+  "durationSeconds": 149.69,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "WORKSPACE_ROOT\\day29-experiment\\single-point-03",
+  "promptPath": "DEMO_REPOSITORY\\docs\\evidence\\day-29\\honest-estimation\\prompts\\single-point-estimate.md",
+  "promptSha256": "aa2dfe7863cebfa58b2e26c78d0aa9a04b729ad141fa62d87e4b37f9dafa3aef",
+  "headBefore": "65e68e7977dec0284cd9450d1a82a0f38c448db0",
+  "headAfter": "65e68e7977dec0284cd9450d1a82a0f38c448db0",
+  "statusBefore": [],
+  "statusAfter": [],
+  "exitCode": 0
+}

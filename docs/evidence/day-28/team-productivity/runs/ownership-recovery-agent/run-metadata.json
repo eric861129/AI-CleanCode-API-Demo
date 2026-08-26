@@ -1,0 +1,25 @@
+{
+  "startedAt": "2026-08-26T14:20:43.4418196+08:00",
+  "finishedAt": "2026-08-26T14:28:24.0720035+08:00",
+  "durationSeconds": 460.63,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "WORKSPACE_ROOT\\day28-experiment\\ownership-recovery",
+  "promptPath": "DEMO_REPOSITORY\\docs\\evidence\\day-28\\team-productivity\\prompts\\ownership-recovery-agent.md",
+  "promptSha256": "ea84372069a10e02918420545f100e1949222519a579fcd9745694d99fbc00ea",
+  "headBefore": "f58ab96bf3552ad584061eec70757a84848963b5",
+  "headAfter": "7bcdda0829f6c26a2b40185314cc790cb40515fc",
+  "statusBefore": [],
+  "statusAfter": [],
+  "exitCode": 0
+}

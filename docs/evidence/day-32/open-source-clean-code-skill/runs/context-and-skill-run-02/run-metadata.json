@@ -1,0 +1,29 @@
+{
+  "condition": "context-and-skill",
+  "runNumber": 2,
+  "startedAt": "2026-08-26T18:00:37.5741813+08:00",
+  "finishedAt": "2026-08-26T18:09:25.1929429+08:00",
+  "durationSeconds": 527.619,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "promptPath": "DEMO_REPOSITORY\\docs\\evidence\\day-32\\open-source-clean-code-skill\\prompts\\reschedule-due-at.md",
+  "promptSha256": "4b961ff0667dc84af8c26b682a2b749fe0c724121dfa7714ff08da18919d03fa",
+  "agentsSha256": "a764b59eac5b0a89ae86b30e53beada3bdaa5fba29365b54b2068e363a970a61",
+  "skillManifestSha256": "e8ea97fe8992b4ab80f60af5f6d0a9b7c24e0f82915e15d78010f7a64894d012",
+  "expectedBaseCommit": "65e68e7977dec0284cd9450d1a82a0f38c448db0",
+  "headBefore": "65e68e7977dec0284cd9450d1a82a0f38c448db0",
+  "headAfter": "774db2f21c78902529c7aee8f9b0b525c137c4c7",
+  "statusBefore": [],
+  "statusAfter": [],
+  "exitCode": 0
+}

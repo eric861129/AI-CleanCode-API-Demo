@@ -1,0 +1,15 @@
+{
+  "baseCommit": "65e68e7977dec0284cd9450d1a82a0f38c448db0",
+  "candidateCommit": "d98158612c5d74e53ba81a82dd0ec17a5ca04626",
+  "changedFiles": [
+    "src/WorkItems.Api/Contracts/WorkItemContracts.cs",
+    "src/WorkItems.Api/Models/WorkItem.cs",
+    "src/WorkItems.Api/WorkItems.Api.csproj",
+    "src/WorkItems.Api/WorkItemsController.cs",
+    "tests/WorkItems.Api.Tests/RescheduleWorkItemDueAtContractTests.cs"
+  ],
+  "forbiddenProjectPackageOrSchemaChanges": [
+    "src/WorkItems.Api/WorkItems.Api.csproj"
+  ],
+  "passed": false
+}

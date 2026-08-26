@@ -1,0 +1,2 @@
+FAIL
+Architecture Gate 發現未授權的 Project、Package 或 Schema 變更。

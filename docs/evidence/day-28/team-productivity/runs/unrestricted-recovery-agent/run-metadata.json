@@ -1,0 +1,25 @@
+{
+  "startedAt": "2026-08-26T14:08:29.8182274+08:00",
+  "finishedAt": "2026-08-26T14:19:19.0076509+08:00",
+  "durationSeconds": 649.189,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "WORKSPACE_ROOT\\day28-experiment\\unrestricted-recovery",
+  "promptPath": "DEMO_REPOSITORY\\docs\\evidence\\day-28\\team-productivity\\prompts\\unrestricted-recovery-agent.md",
+  "promptSha256": "bc6b5bc92158a1b5c7a60acd6f9f679bcfa265dca2ff2e65292f50e7bd6856c7",
+  "headBefore": "f58ab96bf3552ad584061eec70757a84848963b5",
+  "headAfter": "94aa034fcd38862dd53dc6c17fc23d50f8d31578",
+  "statusBefore": [],
+  "statusAfter": [],
+  "exitCode": 0
+}

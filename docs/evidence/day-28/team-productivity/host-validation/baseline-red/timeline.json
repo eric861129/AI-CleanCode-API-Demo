@@ -1,0 +1,20 @@
+{
+  "01-restore": {
+    "startedAt": "2026-08-26T14:07:38.4898700+08:00",
+    "finishedAt": "2026-08-26T14:07:42.3528115+08:00",
+    "durationSeconds": 3.863,
+    "exitCode": 0
+  },
+  "02-build": {
+    "startedAt": "2026-08-26T14:07:42.3804568+08:00",
+    "finishedAt": "2026-08-26T14:07:55.1746447+08:00",
+    "durationSeconds": 12.794,
+    "exitCode": 0
+  },
+  "03-tests-with-host-oracle": {
+    "startedAt": "2026-08-26T14:07:55.1755376+08:00",
+    "finishedAt": "2026-08-26T14:08:06.3122352+08:00",
+    "durationSeconds": 11.137,
+    "exitCode": 2
+  }
+}

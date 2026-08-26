@@ -1,0 +1,11 @@
+  WorkItems.ServiceLevel -> WORKSPACE_ROOT\.worktrees\day-32-giant-agents-run-01\src\WorkItems.ServiceLevel\bin\Release\net10.0\WorkItems.ServiceLevel.dll
+  WorkItems.SimulatedExternalNotificationSdk -> WORKSPACE_ROOT\.worktrees\day-32-giant-agents-run-01\src\WorkItems.SimulatedExternalNotificationSdk\bin\Release\net10.0\WorkItems.SimulatedExternalNotificationSdk.dll
+  WorkItems.ServiceLevelReporter -> WORKSPACE_ROOT\.worktrees\day-32-giant-agents-run-01\src\WorkItems.ServiceLevelReporter\bin\Release\net10.0\WorkItems.ServiceLevelReporter.dll
+  WorkItems.Api -> WORKSPACE_ROOT\.worktrees\day-32-giant-agents-run-01\src\WorkItems.Api\bin\Release\net10.0\WorkItems.Api.dll
+  WorkItems.Api.Tests -> WORKSPACE_ROOT\.worktrees\day-32-giant-agents-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll
+
+建置成功。
+    0 個警告
+    0 個錯誤
+
+經過時間 00:00:06.72

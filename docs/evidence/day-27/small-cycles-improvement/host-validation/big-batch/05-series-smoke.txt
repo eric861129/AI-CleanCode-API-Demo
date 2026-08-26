@@ -1,0 +1,14 @@
+{
+  "baseUrl": "http://127.0.0.1:5227",
+  "runId": "2259f065",
+  "createdIds": [
+    "2657e9de-2997-4a8c-a53f-ff2f243e4994",
+    "fe1e8835-0b98-49b3-8c69-04d5da2ce71e",
+    "8f74a226-1cd5-4b8a-8a81-d793d040db66"
+  ],
+  "firstProcessedCount": 2,
+  "firstNotificationAttempts": 2,
+  "secondProcessedCount": 0,
+  "secondNotificationAttempts": 0,
+  "duplicateNotificationPrevented": true
+}

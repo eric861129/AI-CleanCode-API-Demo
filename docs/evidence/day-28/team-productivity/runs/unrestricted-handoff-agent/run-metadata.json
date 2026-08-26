@@ -1,0 +1,25 @@
+{
+  "startedAt": "2026-08-26T14:37:50.0115361+08:00",
+  "finishedAt": "2026-08-26T14:46:30.7316143+08:00",
+  "durationSeconds": 520.72,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "WORKSPACE_ROOT\\day28-experiment\\unrestricted-handoff",
+  "promptPath": "DEMO_REPOSITORY\\docs\\evidence\\day-28\\team-productivity\\prompts\\unrestricted-handoff-agent.md",
+  "promptSha256": "1ec907256199d5bac93f98124dc6f2c8cb0f41c31e5265aceacef9ff3be3cf90",
+  "headBefore": "9ea61ded181b27411543aca5dc6d6b5a22b50fe2",
+  "headAfter": "65e68e7977dec0284cd9450d1a82a0f38c448db0",
+  "statusBefore": [],
+  "statusAfter": [],
+  "exitCode": 0
+}

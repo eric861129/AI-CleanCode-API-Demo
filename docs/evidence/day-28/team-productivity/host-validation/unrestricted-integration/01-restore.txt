@@ -1,0 +1,6 @@
+  正在判斷要還原的專案...
+  已還原 WORKSPACE_ROOT\day28-experiment\unrestricted-integration\src\WorkItems.SimulatedExternalNotificationSdk\WorkItems.SimulatedExternalNotificationSdk.csproj (106 毫秒 內)。
+  已還原 WORKSPACE_ROOT\day28-experiment\unrestricted-integration\src\WorkItems.ServiceLevelReporter\WorkItems.ServiceLevelReporter.csproj (111 毫秒 內)。
+  已還原 WORKSPACE_ROOT\day28-experiment\unrestricted-integration\src\WorkItems.ServiceLevel\WorkItems.ServiceLevel.csproj (106 毫秒 內)。
+  已還原 WORKSPACE_ROOT\day28-experiment\unrestricted-integration\src\WorkItems.Api\WorkItems.Api.csproj (395 毫秒 內)。
+  已還原 WORKSPACE_ROOT\day28-experiment\unrestricted-integration\tests\WorkItems.Api.Tests\WorkItems.Api.Tests.csproj (741 毫秒 內)。

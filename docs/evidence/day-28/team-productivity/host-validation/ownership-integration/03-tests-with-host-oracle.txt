@@ -1,0 +1,9 @@
+正從下列位置執行測試 WORKSPACE_ROOT\day28-experiment\ownership-integration\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+WORKSPACE_ROOT\day28-experiment\ownership-integration\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (7s 565ms)
+
+測試回合摘要： 成功!
+  總計: 116
+  失敗: 0
+  已成功: 116
+  已略過: 0
+  期間: 7s 973ms

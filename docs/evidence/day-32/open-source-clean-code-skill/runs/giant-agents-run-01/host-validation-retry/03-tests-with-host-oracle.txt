@@ -1,0 +1,9 @@
+正從下列位置執行測試 WORKSPACE_ROOT\.worktrees\day-32-giant-agents-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+WORKSPACE_ROOT\.worktrees\day-32-giant-agents-run-01\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (4s 937ms)
+
+測試回合摘要： 成功!
+  總計: 124
+  失敗: 0
+  已成功: 124
+  已略過: 0
+  期間: 5s 366ms

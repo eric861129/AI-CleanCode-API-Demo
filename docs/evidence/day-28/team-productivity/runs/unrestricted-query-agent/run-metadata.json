@@ -1,0 +1,25 @@
+{
+  "startedAt": "2026-08-26T14:08:29.8255173+08:00",
+  "finishedAt": "2026-08-26T14:16:32.3319130+08:00",
+  "durationSeconds": 482.506,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "WORKSPACE_ROOT\\day28-experiment\\unrestricted-query",
+  "promptPath": "DEMO_REPOSITORY\\docs\\evidence\\day-28\\team-productivity\\prompts\\unrestricted-query-agent.md",
+  "promptSha256": "3f2b37d9960b00d9863340ffb644db2fbe47f1c9c35340f19764408fb437ef23",
+  "headBefore": "f58ab96bf3552ad584061eec70757a84848963b5",
+  "headAfter": "c8e7dc19ca9c5040547100f1c16e3824278e2793",
+  "statusBefore": [],
+  "statusAfter": [],
+  "exitCode": 0
+}

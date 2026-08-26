@@ -1,0 +1,2 @@
+Format Verify 未發現差異。
+COMMAND_EXIT_CODE=0

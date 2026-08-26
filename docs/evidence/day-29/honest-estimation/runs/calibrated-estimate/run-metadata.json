@@ -1,0 +1,25 @@
+{
+  "startedAt": "2026-08-26T15:28:44.9035748+08:00",
+  "finishedAt": "2026-08-26T15:38:11.0677500+08:00",
+  "durationSeconds": 566.164,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "WORKSPACE_ROOT\\day29-experiment\\calibrated-estimate",
+  "promptPath": "DEMO_REPOSITORY\\docs\\evidence\\day-29\\honest-estimation\\prompts\\calibrated-estimate.md",
+  "promptSha256": "646ddcb61685f3543096002fa467798b4fa6bead59ca9fbb528c10ec195f168e",
+  "headBefore": "65e68e7977dec0284cd9450d1a82a0f38c448db0",
+  "headAfter": "65e68e7977dec0284cd9450d1a82a0f38c448db0",
+  "statusBefore": [],
+  "statusAfter": [],
+  "exitCode": 0
+}

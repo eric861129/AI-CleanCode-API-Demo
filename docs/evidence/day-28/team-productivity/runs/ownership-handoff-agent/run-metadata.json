@@ -1,0 +1,25 @@
+{
+  "startedAt": "2026-08-26T14:37:50.0115559+08:00",
+  "finishedAt": "2026-08-26T14:48:20.3773561+08:00",
+  "durationSeconds": 630.366,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "WORKSPACE_ROOT\\day28-experiment\\ownership-handoff",
+  "promptPath": "DEMO_REPOSITORY\\docs\\evidence\\day-28\\team-productivity\\prompts\\ownership-handoff-agent.md",
+  "promptSha256": "6d14698b809b9a65ed73f3afc92652687f16c19621e6f187b65e81c5724f1cd5",
+  "headBefore": "a9bc6b4a5d33c5f51587fac92775b3341f73d15d",
+  "headAfter": "468483f8c156db58dae53ab3eaf1640adb617c2e",
+  "statusBefore": [],
+  "statusAfter": [],
+  "exitCode": 0
+}

@@ -1,0 +1,9 @@
+正從下列位置執行測試 <big-batch-root>\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64)
+<big-batch-root>\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll (net10.0|x64) 已通過 (1s 160ms)
+
+測試回合摘要： 成功!
+  總計: 11
+  失敗: 0
+  已成功: 11
+  已略過: 0
+  期間: 1s 617ms

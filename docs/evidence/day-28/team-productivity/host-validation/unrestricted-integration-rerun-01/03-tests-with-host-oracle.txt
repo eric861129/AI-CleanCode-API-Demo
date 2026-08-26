@@ -1,0 +1,9 @@
+WORKSPACE_ROOT\day28-experiment\unrestricted-integration\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll 的測試回合 (.NETCoreApp,Version=v10.0)
+總共有 1 個測試檔案與指定的模式相符。
+來源 'WORKSPACE_ROOT\day28-experiment\unrestricted-integration\tests\WorkItems.Api.Tests\bin\Release\net10.0\WorkItems.Api.Tests.dll' 的 Testhost 處理序已結束，發生錯誤: Error:
+  An assembly specified in the application dependencies manifest (testhost.deps.json) was not found:
+    package: 'testhost', version: '18.6.0-release-26230-102'
+    path: 'testhost.dll'
+。如需詳細資訊，請查看診斷記錄。
+
+測試回合已中止。

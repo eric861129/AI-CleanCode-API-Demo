@@ -1,0 +1,25 @@
+{
+  "startedAt": "2026-08-26T14:20:43.4485106+08:00",
+  "finishedAt": "2026-08-26T14:32:32.0806240+08:00",
+  "durationSeconds": 708.632,
+  "codexCli": "codex-cli 0.145.0",
+  "model": "gpt-5.6-sol",
+  "reasoningEffort": "high",
+  "sandbox": "danger-full-access",
+  "userConfig": "ignored",
+  "disabledFeatures": [
+    "plugins",
+    "apps",
+    "memories",
+    "multi_agent",
+    "skill_search"
+  ],
+  "worktree": "WORKSPACE_ROOT\\day28-experiment\\ownership-query",
+  "promptPath": "DEMO_REPOSITORY\\docs\\evidence\\day-28\\team-productivity\\prompts\\ownership-query-agent.md",
+  "promptSha256": "b7643cccf50130c74c2987f42f81344ba070c07164c75c46b12ed736dc057d6b",
+  "headBefore": "f58ab96bf3552ad584061eec70757a84848963b5",
+  "headAfter": "a1203b6ce02e050a7e33747a11cc2a3afea7985a",
+  "statusBefore": [],
+  "statusAfter": [],
+  "exitCode": 0
+}

@@ -1,0 +1,2 @@
+Git Status 沒有輸出，git diff --check 通過。
+COMMAND_EXIT_CODE=0

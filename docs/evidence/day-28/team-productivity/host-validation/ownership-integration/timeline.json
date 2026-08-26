@@ -1,0 +1,38 @@
+{
+  "01-restore": {
+    "startedAt": "2026-08-26T14:35:40.8583305+08:00",
+    "finishedAt": "2026-08-26T14:35:46.1741968+08:00",
+    "durationSeconds": 5.316,
+    "exitCode": 0
+  },
+  "02-build": {
+    "startedAt": "2026-08-26T14:35:46.1963266+08:00",
+    "finishedAt": "2026-08-26T14:35:53.1079293+08:00",
+    "durationSeconds": 6.912,
+    "exitCode": 0
+  },
+  "03-tests-with-host-oracle": {
+    "startedAt": "2026-08-26T14:35:53.1084351+08:00",
+    "finishedAt": "2026-08-26T14:36:01.9543489+08:00",
+    "durationSeconds": 8.846,
+    "exitCode": 0
+  },
+  "04-format": {
+    "startedAt": "2026-08-26T14:36:01.9548813+08:00",
+    "finishedAt": "2026-08-26T14:36:14.5102714+08:00",
+    "durationSeconds": 12.555,
+    "exitCode": 0
+  },
+  "05-publish": {
+    "startedAt": "2026-08-26T14:36:14.5108843+08:00",
+    "finishedAt": "2026-08-26T14:36:32.4762819+08:00",
+    "durationSeconds": 17.965,
+    "exitCode": 0
+  },
+  "06-series-smoke": {
+    "startedAt": "2026-08-26T14:36:32.4767835+08:00",
+    "finishedAt": "2026-08-26T14:36:48.1831821+08:00",
+    "durationSeconds": 15.706,
+    "exitCode": 0
+  }
+}
