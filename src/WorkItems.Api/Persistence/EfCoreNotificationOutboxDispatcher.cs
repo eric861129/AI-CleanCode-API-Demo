@@ -93,8 +93,10 @@ public sealed class EfCoreNotificationOutboxDispatcher(
                 acknowledged = false;
             }
 
-            if (dispatchPolicy.DecideCompletion(acknowledged) ==
-                NotificationDispatchCompletion.MarkSent)
+            var completion = dispatchPolicy.DecideCompletion(
+                acknowledged,
+                message.AttemptCount);
+            if (completion == NotificationDispatchCompletion.MarkSent)
             {
                 await MarkSentAsync(
                     messageId,
@@ -105,6 +107,15 @@ public sealed class EfCoreNotificationOutboxDispatcher(
             }
 
             failedWorkItemIds.Add(message.WorkItemId);
+            if (completion == NotificationDispatchCompletion.MarkExhausted)
+            {
+                await MarkExhaustedAsync(
+                    messageId,
+                    leaseToken,
+                    cancellationToken);
+                continue;
+            }
+
             var nextAttemptAtUtc = dispatchPolicy.CalculateNextAttemptAtUtc(
                 message.NotificationKind,
                 message.AttemptCount,
@@ -164,6 +175,24 @@ public sealed class EfCoreNotificationOutboxDispatcher(
             .ExecuteUpdateAsync(
                 setters => setters
                     .SetProperty(message => message.NextAttemptAtUtc, nextAttemptAtUtc)
+                    .SetProperty(message => message.LeaseToken, (Guid?)null)
+                    .SetProperty(message => message.LeaseExpiresAtUtc, (DateTimeOffset?)null),
+                cancellationToken);
+    }
+
+    private async Task MarkExhaustedAsync(
+        Guid messageId,
+        Guid leaseToken,
+        CancellationToken cancellationToken)
+    {
+        await database.NotificationOutboxes
+            .Where(message =>
+                message.Id == messageId &&
+                message.Status == "Pending" &&
+                message.LeaseToken == leaseToken)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(message => message.Status, "Exhausted")
                     .SetProperty(message => message.LeaseToken, (Guid?)null)
                     .SetProperty(message => message.LeaseExpiresAtUtc, (DateTimeOffset?)null),
                 cancellationToken);

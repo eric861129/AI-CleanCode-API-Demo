@@ -92,16 +92,6 @@ public sealed class NotificationDispatchPolicy(NotificationRetryOptions retryOpt
     }
 
     /// <summary>
-    /// 依既有通知供應商確認結果決定 Outbox 後續動作。
-    /// </summary>
-    /// <param name="acknowledged">通知供應商是否回傳成功確認。</param>
-    /// <returns>要套用的既有 Outbox 狀態動作。</returns>
-    public NotificationDispatchCompletion DecideCompletion(bool acknowledged) =>
-        acknowledged
-            ? NotificationDispatchCompletion.MarkSent
-            : NotificationDispatchCompletion.ScheduleRetry;
-
-    /// <summary>
     /// 依通知供應商確認結果、累計嘗試次數與重試設定決定 Outbox 後續動作。
     /// </summary>
     /// <param name="acknowledged">通知供應商是否回傳成功確認。</param>

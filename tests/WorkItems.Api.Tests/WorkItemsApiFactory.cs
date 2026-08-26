@@ -27,6 +27,7 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
     private readonly FixedTimeProvider timeProvider;
     private readonly RecordingNotificationGateway notificationGateway;
     private readonly IInterceptor? saveChangesInterceptor;
+    private readonly NotificationRetryOptions? notificationRetryOptions;
 
     /// <summary>
     /// 初始化測試主機。
@@ -35,18 +36,21 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
     /// <param name="notificationHandler">通知時要執行的可選測試行為。</param>
     /// <param name="idempotentNotificationHandler">可觀察冪等鍵的通知測試行為。</param>
     /// <param name="saveChangesInterceptor">測試期間套用的儲存攔截器。</param>
+    /// <param name="notificationRetryOptions">測試期間覆寫的通知重試設定。</param>
     public WorkItemsApiFactory(
         DateTimeOffset? utcNow = null,
         Func<WorkItemNotification, CancellationToken, Task<bool>>? notificationHandler = null,
         Func<WorkItemNotification, string, CancellationToken, Task<bool>>?
             idempotentNotificationHandler = null,
-        IInterceptor? saveChangesInterceptor = null)
+        IInterceptor? saveChangesInterceptor = null,
+        NotificationRetryOptions? notificationRetryOptions = null)
     {
         timeProvider = new FixedTimeProvider(utcNow ?? DefaultUtcNow);
         notificationGateway = new RecordingNotificationGateway(
             notificationHandler,
             idempotentNotificationHandler);
         this.saveChangesInterceptor = saveChangesInterceptor;
+        this.notificationRetryOptions = notificationRetryOptions;
     }
 
     /// <summary>
@@ -71,11 +75,20 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.ConfigureAppConfiguration((_, configuration) =>
         {
-            configuration.AddInMemoryCollection(
-                new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:WorkItems"] = $"Data Source={databasePath};Pooling=False"
-                });
+            var testSettings = new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:WorkItems"] = $"Data Source={databasePath};Pooling=False"
+            };
+
+            if (notificationRetryOptions is not null)
+            {
+                testSettings["NotificationRetry:EnableExhaustion"] =
+                    notificationRetryOptions.EnableExhaustion.ToString();
+                testSettings["NotificationRetry:MaximumAttempts"] =
+                    notificationRetryOptions.MaximumAttempts.ToString();
+            }
+
+            configuration.AddInMemoryCollection(testSettings);
         });
 
         builder.ConfigureServices(services =>

@@ -63,6 +63,81 @@ public sealed class NotificationOutboxDispatcherTests
     }
 
     [Fact]
+    public async Task DispatchPendingAsync_WhenProviderRejectsAtLimit_ExhaustsAndDoesNotScanAgain()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var providerAttemptCount = 0;
+        using var factory = new WorkItemsApiFactory(
+            notificationHandler: (_, _) =>
+            {
+                providerAttemptCount++;
+                return Task.FromResult(false);
+            },
+            notificationRetryOptions: new NotificationRetryOptions
+            {
+                EnableExhaustion = true,
+                MaximumAttempts = 1
+            });
+        var workItem = CreateOverdueWorkItem(factory.UtcNow);
+        var outbox = NotificationOutbox.Create(workItem.Id, "Overdue", factory.UtcNow);
+        await SeedAsync(factory, cancellationToken, workItem, outbox);
+
+        var exhaustedSummary = await DispatchInNewScopeAsync(factory, cancellationToken);
+        factory.Advance(TimeSpan.FromHours(2));
+        var laterSummary = await DispatchInNewScopeAsync(factory, cancellationToken);
+
+        Assert.Equal(1, exhaustedSummary.NotificationAttemptCount);
+        Assert.Equal(1, exhaustedSummary.NotificationFailureCount);
+        Assert.Equal([workItem.Id], exhaustedSummary.FailedNotificationWorkItemIds);
+        Assert.Equal(0, laterSummary.NotificationAttemptCount);
+        Assert.Equal(1, providerAttemptCount);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
+        var exhaustedOutbox = await database.NotificationOutboxes
+            .AsNoTracking()
+            .SingleAsync(cancellationToken);
+        Assert.Equal("Exhausted", exhaustedOutbox.Status);
+        Assert.Equal(1, exhaustedOutbox.AttemptCount);
+        Assert.Null(exhaustedOutbox.LeaseToken);
+        Assert.Null(exhaustedOutbox.LeaseExpiresAtUtc);
+        Assert.Equal(outbox.NextAttemptAtUtc, exhaustedOutbox.NextAttemptAtUtc);
+    }
+
+    [Fact]
+    public async Task DispatchPendingAsync_WhenProviderThrowsAtLimit_MarksExhausted()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory(
+            notificationHandler: (_, _) => Task.FromException<bool>(
+                new InvalidOperationException("通知供應商暫時無法使用。")),
+            notificationRetryOptions: new NotificationRetryOptions
+            {
+                EnableExhaustion = true,
+                MaximumAttempts = 1
+            });
+        var workItem = CreateOverdueWorkItem(factory.UtcNow);
+        var outbox = NotificationOutbox.Create(workItem.Id, "Overdue", factory.UtcNow);
+        await SeedAsync(factory, cancellationToken, workItem, outbox);
+
+        var summary = await DispatchInNewScopeAsync(factory, cancellationToken);
+
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal(1, summary.NotificationFailureCount);
+        Assert.Equal([workItem.Id], summary.FailedNotificationWorkItemIds);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
+        var exhaustedOutbox = await database.NotificationOutboxes
+            .AsNoTracking()
+            .SingleAsync(cancellationToken);
+        Assert.Equal("Exhausted", exhaustedOutbox.Status);
+        Assert.Equal(1, exhaustedOutbox.AttemptCount);
+        Assert.Null(exhaustedOutbox.LeaseToken);
+        Assert.Null(exhaustedOutbox.LeaseExpiresAtUtc);
+    }
+
+    [Fact]
     public async Task DispatchPendingAsync_WhenCanceled_KeepsLeaseAndDoesNotScheduleOrdinaryRetry()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -80,6 +155,11 @@ public sealed class NotificationOutboxDispatcherTests
                 }
 
                 return true;
+            },
+            notificationRetryOptions: new NotificationRetryOptions
+            {
+                EnableExhaustion = true,
+                MaximumAttempts = 1
             });
         var workItem = CreateOverdueWorkItem(factory.UtcNow);
         var outbox = NotificationOutbox.Create(workItem.Id, "Overdue", factory.UtcNow);
