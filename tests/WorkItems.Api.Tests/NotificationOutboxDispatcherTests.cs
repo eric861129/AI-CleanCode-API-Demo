@@ -138,6 +138,75 @@ public sealed class NotificationOutboxDispatcherTests
     }
 
     [Fact]
+    public async Task DispatchPendingAsync_WithDefaultRetryOptions_ContinuesAfterThirdFailure()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var providerAttemptCount = 0;
+        using var factory = new WorkItemsApiFactory(
+            notificationHandler: (_, _) =>
+            {
+                providerAttemptCount++;
+                return Task.FromResult(false);
+            });
+        var workItem = CreateOverdueWorkItem(factory.UtcNow);
+        var outbox = NotificationOutbox.Create(workItem.Id, "Overdue", factory.UtcNow);
+        await SeedAsync(factory, cancellationToken, workItem, outbox);
+
+        await DispatchInNewScopeAsync(factory, cancellationToken);
+        factory.Advance(TimeSpan.FromMinutes(15));
+        await DispatchInNewScopeAsync(factory, cancellationToken);
+        factory.Advance(TimeSpan.FromMinutes(60));
+        await DispatchInNewScopeAsync(factory, cancellationToken);
+        factory.Advance(TimeSpan.FromMinutes(60));
+        var fourthSummary = await DispatchInNewScopeAsync(factory, cancellationToken);
+
+        Assert.Equal(1, fourthSummary.NotificationAttemptCount);
+        Assert.Equal(1, fourthSummary.NotificationFailureCount);
+        Assert.Equal(4, providerAttemptCount);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
+        var pendingOutbox = await database.NotificationOutboxes
+            .AsNoTracking()
+            .SingleAsync(cancellationToken);
+        Assert.Equal("Pending", pendingOutbox.Status);
+        Assert.Equal(4, pendingOutbox.AttemptCount);
+        Assert.Null(pendingOutbox.LeaseToken);
+        Assert.Null(pendingOutbox.LeaseExpiresAtUtc);
+    }
+
+    [Fact]
+    public async Task DispatchPendingAsync_WhenAcknowledgedAtLimit_MarksSent()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var factory = new WorkItemsApiFactory(
+            notificationRetryOptions: new NotificationRetryOptions
+            {
+                EnableExhaustion = true,
+                MaximumAttempts = 1
+            });
+        var workItem = CreateOverdueWorkItem(factory.UtcNow);
+        var outbox = NotificationOutbox.Create(workItem.Id, "Overdue", factory.UtcNow);
+        await SeedAsync(factory, cancellationToken, workItem, outbox);
+
+        var summary = await DispatchInNewScopeAsync(factory, cancellationToken);
+
+        Assert.Equal(1, summary.NotificationAttemptCount);
+        Assert.Equal(0, summary.NotificationFailureCount);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<WorkItemsDbContext>();
+        var sentOutbox = await database.NotificationOutboxes
+            .AsNoTracking()
+            .SingleAsync(cancellationToken);
+        Assert.Equal("Sent", sentOutbox.Status);
+        Assert.Equal(1, sentOutbox.AttemptCount);
+        Assert.Equal(factory.UtcNow, sentOutbox.SentAtUtc);
+        Assert.Null(sentOutbox.LeaseToken);
+        Assert.Null(sentOutbox.LeaseExpiresAtUtc);
+    }
+
+    [Fact]
     public async Task DispatchPendingAsync_WhenCanceled_KeepsLeaseAndDoesNotScheduleOrdinaryRetry()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
