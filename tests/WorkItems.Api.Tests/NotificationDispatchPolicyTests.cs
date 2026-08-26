@@ -35,16 +35,35 @@ public sealed class NotificationDispatchPolicyTests
     }
 
     [Theory]
-    [InlineData(true, NotificationDispatchCompletion.MarkSent)]
-    [InlineData(false, NotificationDispatchCompletion.ScheduleRetry)]
-    public void DecideCompletion_ReturnsActionForAcknowledgement(
+    [InlineData(true, true, 3, 3, NotificationDispatchCompletion.MarkSent)]
+    [InlineData(false, false, 3, 3, NotificationDispatchCompletion.ScheduleRetry)]
+    [InlineData(false, true, 2, 3, NotificationDispatchCompletion.ScheduleRetry)]
+    [InlineData(false, true, 3, 3, NotificationDispatchCompletion.MarkExhausted)]
+    [InlineData(false, true, 4, 3, NotificationDispatchCompletion.MarkExhausted)]
+    public void DecideCompletion_ReturnsActionForAcknowledgementAndRetryLimit(
         bool acknowledged,
+        bool enableExhaustion,
+        int attemptCount,
+        int maximumAttempts,
         NotificationDispatchCompletion expectedCompletion)
     {
         var policy = new NotificationDispatchPolicy();
 
-        var completion = policy.DecideCompletion(acknowledged);
+        var completion = policy.DecideCompletion(
+            acknowledged,
+            enableExhaustion,
+            attemptCount,
+            maximumAttempts);
 
         Assert.Equal(expectedCompletion, completion);
+    }
+
+    [Fact]
+    public void NotificationRetryOptions_DefaultsToDisabledWithThreeAttempts()
+    {
+        var options = new NotificationRetryOptions();
+
+        Assert.False(options.EnableExhaustion);
+        Assert.Equal(3, options.MaximumAttempts);
     }
 }

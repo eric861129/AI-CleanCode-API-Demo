@@ -29,7 +29,12 @@ public enum NotificationDispatchCompletion
     /// <summary>
     /// 保留待傳送狀態、安排下次處理時間並釋放目前 Lease。
     /// </summary>
-    ScheduleRetry
+    ScheduleRetry,
+
+    /// <summary>
+    /// 將通知意圖標記為已耗盡重試並釋放目前 Lease。
+    /// </summary>
+    MarkExhausted
 }
 
 /// <summary>
@@ -87,12 +92,26 @@ public sealed class NotificationDispatchPolicy
     }
 
     /// <summary>
-    /// 依通知供應商是否確認成功決定 Outbox 後續動作。
+    /// 依通知供應商結果、重試耗盡設定與累計嘗試次數決定 Outbox 後續動作。
     /// </summary>
     /// <param name="acknowledged">通知供應商是否回傳成功確認。</param>
+    /// <param name="enableExhaustion">是否在達到上限時停止自動重試。</param>
+    /// <param name="attemptCount">本次 Claim 完成後的累計嘗試次數。</param>
+    /// <param name="maximumAttempts">允許的累計嘗試次數上限。</param>
     /// <returns>要套用的 Outbox 狀態動作。</returns>
-    public NotificationDispatchCompletion DecideCompletion(bool acknowledged) =>
-        acknowledged
-            ? NotificationDispatchCompletion.MarkSent
+    public NotificationDispatchCompletion DecideCompletion(
+        bool acknowledged,
+        bool enableExhaustion,
+        int attemptCount,
+        int maximumAttempts)
+    {
+        if (acknowledged)
+        {
+            return NotificationDispatchCompletion.MarkSent;
+        }
+
+        return enableExhaustion && attemptCount >= maximumAttempts
+            ? NotificationDispatchCompletion.MarkExhausted
             : NotificationDispatchCompletion.ScheduleRetry;
+    }
 }

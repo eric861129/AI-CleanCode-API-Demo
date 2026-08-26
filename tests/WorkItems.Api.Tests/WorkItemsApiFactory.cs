@@ -27,6 +27,8 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
     private readonly FixedTimeProvider timeProvider;
     private readonly RecordingNotificationGateway notificationGateway;
     private readonly IInterceptor? saveChangesInterceptor;
+    private readonly bool? enableNotificationExhaustion;
+    private readonly int? maximumNotificationAttempts;
 
     /// <summary>
     /// 初始化測試主機。
@@ -35,18 +37,24 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
     /// <param name="notificationHandler">通知時要執行的可選測試行為。</param>
     /// <param name="idempotentNotificationHandler">可觀察冪等鍵的通知測試行為。</param>
     /// <param name="saveChangesInterceptor">測試期間套用的儲存攔截器。</param>
+    /// <param name="enableNotificationExhaustion">是否覆寫通知重試耗盡開關。</param>
+    /// <param name="maximumNotificationAttempts">是否覆寫通知累計嘗試次數上限。</param>
     public WorkItemsApiFactory(
         DateTimeOffset? utcNow = null,
         Func<WorkItemNotification, CancellationToken, Task<bool>>? notificationHandler = null,
         Func<WorkItemNotification, string, CancellationToken, Task<bool>>?
             idempotentNotificationHandler = null,
-        IInterceptor? saveChangesInterceptor = null)
+        IInterceptor? saveChangesInterceptor = null,
+        bool? enableNotificationExhaustion = null,
+        int? maximumNotificationAttempts = null)
     {
         timeProvider = new FixedTimeProvider(utcNow ?? DefaultUtcNow);
         notificationGateway = new RecordingNotificationGateway(
             notificationHandler,
             idempotentNotificationHandler);
         this.saveChangesInterceptor = saveChangesInterceptor;
+        this.enableNotificationExhaustion = enableNotificationExhaustion;
+        this.maximumNotificationAttempts = maximumNotificationAttempts;
     }
 
     /// <summary>
@@ -71,11 +79,24 @@ public sealed class WorkItemsApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.ConfigureAppConfiguration((_, configuration) =>
         {
-            configuration.AddInMemoryCollection(
-                new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:WorkItems"] = $"Data Source={databasePath};Pooling=False"
-                });
+            var settings = new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:WorkItems"] = $"Data Source={databasePath};Pooling=False"
+            };
+            if (enableNotificationExhaustion.HasValue)
+            {
+                settings["NotificationRetry:EnableExhaustion"] =
+                    enableNotificationExhaustion.Value.ToString();
+            }
+
+            if (maximumNotificationAttempts.HasValue)
+            {
+                settings["NotificationRetry:MaximumAttempts"] =
+                    maximumNotificationAttempts.Value.ToString(
+                        System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            configuration.AddInMemoryCollection(settings);
         });
 
         builder.ConfigureServices(services =>

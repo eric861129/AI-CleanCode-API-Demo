@@ -44,6 +44,13 @@ builder.Services
         options => !options.Enabled || options.IntervalSeconds > 0,
         "啟用排程逾期處理時，執行間隔秒數必須大於零。")
     .ValidateOnStart();
+builder.Services
+    .AddOptions<NotificationRetryOptions>()
+    .BindConfiguration(NotificationRetryOptions.SectionName)
+    .Validate(
+        options => !options.EnableExhaustion || options.MaximumAttempts > 0,
+        "啟用通知重試耗盡時，最大嘗試次數必須大於零。")
+    .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<DemoNotificationGateway>();
 builder.Services.AddScoped<QueuedNotificationGateway>();
