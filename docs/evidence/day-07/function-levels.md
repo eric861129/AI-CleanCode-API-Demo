@@ -276,17 +276,14 @@ git diff --check
 
 ## 人工 Review
 
-| 版本 | 決策 | 主要理由 |
-|---|---|---|
-| 單一 Action | 保留證據，不採用 | 零跳轉，但查詢、狀態、通知、統計、儲存與回應混在 49 行入口；未來規則的落點可找到，周邊 Context 過寬 |
-| 逐步切小 | 保留反例，不採用 | 入口最短、Complexity 最低，卻新增只搬移語法的時間、計數、儲存與回應 Helper；呼叫最深、Diff 最大 |
-| Stepdown | 接受 | 入口由上而下保留四步；每個 Helper 對應一項完整責任；沒有為了短而抽取儲存與回應；未來變更先落在批次處理 Helper |
+| 版本 | 本 Demo 決策 | 主要理由 | 其他情境的判斷方式 |
+|---|---|---|---|
+| 單一 Action | 保留證據，不採用 | 零內部跳轉，但查詢、狀態、通知、統計、儲存與回應混在 49 行入口；未來規則的落點可找到，周邊 Context 過寬 | 流程短、穩定，而且只有一個改變理由時，可以保留單一函式 |
+| 逐步切小 | 保留反例，不採用 | 入口最短、Complexity 最低，卻新增只搬移語法的時間、計數、儲存與回應 Helper；呼叫最深、Diff 最大 | 若每次跳轉跨越真實架構、依賴或測試邊界，就不屬於本次薄 Helper 情境，應另依既有架構判斷 |
+| Stepdown | 接受 | 入口由上而下保留四步；每個 Helper 對應一項完整責任；沒有為了短而抽取儲存與回應；未來變更先落在批次處理 Helper | 作為目前 Demo 的預設方向，不外推成所有專案的固定答案 |
 
 接受 Stepdown 不代表它已是最終架構。`ProcessDueIncompleteWorkItemsAsync` 仍會改變 Entity、呼叫通知並建立摘要；`ApplyOverdueStatusAndAttemptNotificationAsync` 也同時包含狀態修改與外部副作用。這些衝突會留給 Day 8 以參數、CQS、錯誤與副作用矩陣繼續檢查，本次不提前改寫。
 
-本篇主要映射兩項 CLEAN：
-
-- `L — Localized Change 局部變更`：User 不以檔案數或函式行數判斷局部性，而是要求每次抽取都對應一項能說清楚的責任，並用未來變更壓力檢查落點。
-- `E — Explicit Intent and Boundaries 意圖明確`：User 必須先說清楚抽象層次、允許抽取的條件與停止規則，避免 Agent 把「函式越短」誤當唯一目標。
+本篇主要映射 `E — Explicit Intent and Boundaries 意圖明確`：User 必須先說清楚抽象層次、允許抽取的條件與停止規則，避免 Agent 把「函式越短」誤當唯一目標。修改範圍仍是固定實驗條件，不另外對應其他 CLEAN 原則。
 
 Day 7 接受版本固定在 Commit `8fb0953b9e2034dfea57915d0644ef498ed7d1e0`，導覽 Tag 為 `day-07-function-levels`。它目前沒有合併到 `series-v2`；後續 Day 8 應從企劃指定的接受座標另建隔離候選。

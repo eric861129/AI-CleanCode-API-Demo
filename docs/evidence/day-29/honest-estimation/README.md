@@ -1,6 +1,6 @@
 # Day 29 Public Evidence：AI 單點工時與誠實估算
 
-本目錄保存 Day 29 的完整 Prompt、原始 Session、執行後設資料、Repository 基準、校準估算與獨立覆核。
+本目錄保存 Day 29 的完整 Prompt、原始 Session、執行後設資料、Repository 基準、結構化估算與獨立覆核。
 
 本次沒有實作 Production Code。實驗只比較估算輸出是否能揭露假設、未知、風險、範圍與重新估算條件，不能判定哪個工時最接近真實完工時間。
 
@@ -10,7 +10,7 @@
 2. [Repository 基準摘要](./repository-baseline.md)
 3. [實驗結果與限制](./experiment-results.md)
 4. [單點估算 Prompt](./prompts/single-point-estimate.md)
-5. [Repository 校準 Prompt](./prompts/calibrated-estimate.md)
+5. [Repository 結構化估算 Prompt](./prompts/calibrated-estimate.md)
 6. [獨立覆核 Prompt](./prompts/independent-review.md)
 7. [固定 Sol／high 執行腳本](./run-codex-estimator.ps1)
 
@@ -30,9 +30,9 @@
   - [Raw JSONL](./runs/single-point-run-03/raw.jsonl)
   - [Run Metadata](./runs/single-point-run-03/run-metadata.json)
 
-### 校準與覆核
+### 結構化估算與覆核
 
-- [Repository 校準估算](./runs/calibrated-estimate/last-message.md)
+- [Repository 結構化估算](./runs/calibrated-estimate/last-message.md)
   - [Raw JSONL](./runs/calibrated-estimate/raw.jsonl)
   - [Run Metadata](./runs/calibrated-estimate/run-metadata.json)
 - [獨立覆核](./runs/independent-review/last-message.md)
@@ -58,6 +58,7 @@ git switch --detach day-28-team-productivity
 
 - 同一個模型、Prompt 與 Repository 仍可能產生 48、84、156 小時三種答案。
 - 三份答案不能直接取平均，因為它們共享未知，也各自補了不同假設。
-- 校準後的約 130～370 小時仍是工程情境，不是經過歷史資料校準的統計分布。
-- 最值得先核准的是 30 小時 Spike，不是 224 小時或日曆完工日。
+- 結構化 Session 提出的約 130～370 小時仍是工程情境，沒有經過實際工時校準，也不是統計分布。
+- 獨立 Reviewer 指出，精確情境工時、30 小時內部分配、機率與 AI 效率折扣都缺少現有依據。
+- 30 小時只有在 User 選擇它作為限時探索的風險預算時才成立；它不是本實驗驗證出的最佳估算。
 - Agent 的肯定語氣、Token、執行秒數、LOC 與 Commit 數都不能替代交付證據。
